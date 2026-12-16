@@ -124,7 +124,7 @@ footer{border-top:2px solid var(--line);padding:30px 0 50px;color:var(--sub);fon
 </div>
 </div></section>
 
-<section id="s3" data-nav="3 칸이 작을 때"><div class="wrap">
+<section class="alt" id="s3" data-nav="3 칸이 작을 때"><div class="wrap">
 <p class="stepno">3단계 · 칸이 작을 때</p>
 <h2>어림한 값과 직접 센 값</h2>
 <div class="grid2">
@@ -150,8 +150,22 @@ footer{border-top:2px solid var(--line);padding:30px 0 50px;color:var(--sub);fon
 </div>
 </div></section>
 
-<section id="s5" data-nav="5 숫자 둘의 관계"><div class="wrap">
-<p class="stepno">5단계 · 숫자 둘의 관계</p>
+<section id="hm" data-nav="5 얼마나 다른가"><div class="wrap">
+<p class="stepno">5단계 · 얼마나 다른가</p>
+<h2>차이(%p)와 배수, 둘 다 말하기</h2>
+<div class="grid2">
+<div class="txt"><p>카이제곱이나 피셔 검정은 "우연일까?"에 답합니다. 우연이 아니라고 판정한 다음에는 "얼마나 다른가"를 말해야 하는데, 비율의 차이를 말하는 방법이 두 가지 있습니다.</p>
+<p><b>차이(%p):</b> 30%와 80%면 50%p. 1,000명 중 몇 명이 더 그런지로 바로 바뀝니다.<br><b>배수:</b> 80 ÷ 30 ≈ 2.7배. "몇 배"라는 말은 기사 제목에 자주 쓰입니다.</p>
+<p>버튼으로 세 장면을 비교해 보세요. 드문 일에서는 "두 배"라도 1,000명 중 1명 차이일 수 있고, 흔한 일에서는 1.1배라도 1,000명 중 60명 차이일 수 있습니다.</p>
+<div class="say">배수만 말하면 드문 일이 부풀려지고, 차이만 말하면 흔한 일의 변화가 작아 보입니다. 둘을 함께 적고, 원래 비율이 얼마였는지도 밝힙니다.</div></div>
+<div><div class="row" id="hmb"></div>
+<div class="fig"><svg id="hmsvg" role="img" aria-label="두 비율 비교 막대"></svg></div>
+<div class="stats" id="hms"></div></div>
+</div>
+</div></section>
+
+<section class="alt" id="s5" data-nav="6 숫자 둘의 관계"><div class="wrap">
+<p class="stepno">6단계 · 숫자 둘의 관계</p>
 <h2>피어슨과 스피어먼</h2>
 <div class="grid2">
 <div class="txt"><p>두 숫자가 함께 움직이는지 볼 때는 <a href="19-correlation-regression-1.html">상관·회귀 ① 편</a>의 상관계수 r(피어슨 상관)을 씁니다. 짝꿍은 스피어먼 상관 ρ(로)입니다. 두 숫자를 각각 등수로 바꾼 뒤 상관을 구합니다.</p>
@@ -165,22 +179,22 @@ footer{border-top:2px solid var(--line);padding:30px 0 50px;color:var(--sub);fon
 </div>
 </div></section>
 
-<section id="s6" class="alt" data-nav="6 케이스 연습"><div class="wrap">
-<p class="stepno">6단계 · 케이스 연습</p>
+<section id="s6" class="alt" data-nav="7 케이스 연습"><div class="wrap">
+<p class="stepno">7단계 · 케이스 연습</p>
 <h2>일곱 가지 케이스, 하나씩 골라 보기</h2>
 <div class="txt"><p>순서는 이렇습니다. 무엇을 쟀나(이름표·숫자)? 같은 사람인가? 칸이 작거나 신호가 있나? 세기인가, 예측인가?</p></div>
 <p id="csc" class="small" style="font-size:16px;color:var(--ink)"></p>
 <div class="grid2" id="cs"></div>
 </div></section>
 
-<section id="s7" data-nav="7 흔한 오해"><div class="wrap">
-<p class="stepno">7단계 · 흔한 오해</p>
+<section id="s7" data-nav="8 흔한 오해"><div class="wrap">
+<p class="stepno">8단계 · 흔한 오해</p>
 <h2>고를 때 자주 하는 착각</h2>
 <div class="grid3" id="my"></div>
 </div></section>
 
-<section id="s8" class="alt" data-nav="8 정리"><div class="wrap">
-<p class="stepno">8단계 · 정리</p>
+<section id="s8" class="alt" data-nav="9 정리"><div class="wrap">
+<p class="stepno">9단계 · 정리</p>
 <h2>범주와 관계를 물을 때</h2>
 <div class="grid2">
 <div class="txt">
@@ -203,7 +217,7 @@ footer{border-top:2px solid var(--line);padding:30px 0 50px;color:var(--sub);fon
 </div>
 </div></section>
 
-<section><div class="wrap">
+<section class="alt"><div class="wrap">
 <details class="formula"><summary>수식으로 번역하면</summary>
 <div class="fxwrap">
 <p>4단계에서 바뀐 40명만 본 맥니마 검정입니다.</p>
@@ -356,7 +370,17 @@ let usvg='';{const W=300,H=150,X=v=>20+(v-1)/19*270,Y=v=>130-(v-8)/80*115;usvg=`
 myths($('#my'),[
  {claim:'두 집단의 비율을 비교할 때는 카이제곱이 아니라 따로 "비율 z검정"을 써야 정확하다.',exp:'둘은 같은 검정의 다른 얼굴입니다. 카이제곱 ② 편의 서류 전형 표(30% 대 20%)로 비율 z검정을 하면 z ≈ 2.23이고, 이를 제곱하면 4.99로 카이제곱 값과 똑같습니다. 우연이라면 1,000번 중 약 26번이라는 답도 같습니다. 네 칸 표에서는 어느 쪽을 써도 됩니다.'},
  {claim:'피셔 "정확"검정이니까, 거짓 경보도 정확히 5%로 맞춰진다.',exp:'"정확"은 곡선으로 어림하지 않고 직접 센다는 뜻입니다. 3단계처럼 도서관 10곳씩, 효과가 정말 없는 세계를 2만 번 돌려 보면, 피셔 검정의 거짓 경보는 1,000번 중 약 13번으로 5%보다 훨씬 적습니다. 조심스러운 쪽으로 기울어서, 그만큼 진짜 차이도 덜 잡습니다. 칸이 넉넉하면 두 검정이 거의 같아서, 서류 전형 표에서는 카이제곱 약 26번, 피셔 약 27번입니다.'},
- {claim:'스피어먼 상관이 0에 가까우면, 두 숫자는 관계가 없다.',exp:'스피어먼은 "한 방향으로 움직이는 정도"만 잽니다. 과제가 너무 쉬우면 지루하고 너무 어려우면 포기해서, 중간 난이도에서 몰입이 가장 높은 뒤집힌 U자 관계를 보세요. 관계가 이렇게 뚜렷한데도 r = 0.05, ρ = 0.03입니다. 숫자 하나로 판정하기 전에 5단계처럼 점구름부터 그려 봅니다.'+usvg}]);
+ {claim:'스피어먼 상관이 0에 가까우면, 두 숫자는 관계가 없다.',exp:'스피어먼은 "한 방향으로 움직이는 정도"만 잽니다. 과제가 너무 쉬우면 지루하고 너무 어려우면 포기해서, 중간 난이도에서 몰입이 가장 높은 뒤집힌 U자 관계를 보세요. 관계가 이렇게 뚜렷한데도 r = 0.05, ρ = 0.03입니다. 숫자 하나로 판정하기 전에 6단계처럼 점구름부터 그려 봅니다.'+usvg}]);
+
+const HM=[['도서관 시범 도입',0.8,0.3,'이용자 늘어난 곳','도입','미도입'],['부작용 뉴스',0.002,0.001,'부작용','새 약','기존 약'],['투표 독려 문자',0.66,0.60,'투표한 사람','문자 받음','안 받음']];let hi=0;
+$('#hmb').innerHTML=HM.map((h,i)=>`<button type="button" class="chip" data-hm="${i}" aria-pressed="${i===0}">${h[0]}</button>`).join('');
+$$('#hmb .chip').forEach(b=>b.addEventListener('click',()=>{hi=+b.dataset.hm;$$('#hmb .chip').forEach(x=>x.setAttribute('aria-pressed',x===b));drawHm()}));
+const pp=v=>v<0.01?(v*100).toFixed(1)+'%':Math.round(v*100)+'%';
+function drawHm(){const c=HM[hi],s=$('#hmsvg'),W=sw(s),H=140,L=96,R=W-60,X=v=>L+v*(R-L);let h='';
+ [[c[4],c[1],'var(--t)'],[c[5],c[2],'var(--grey)']].forEach((r,i)=>{const y=20+i*56;h+=`<text x="0" y="${y+20}" font-size="15" font-weight="700">${r[0]}</text><rect x="${L}" y="${y}" width="${Math.max(3,X(r[1])-L)}" height="30" rx="6" fill="${r[2]}"/><text class="halo" x="${Math.max(X(r[1]),L+3)+6}" y="${y+21}" font-size="16" font-weight="900">${pp(r[1])}</text>`});
+ s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.innerHTML=h;const d=c[1]-c[2],k=Math.round(d*1000);
+ $('#hms').innerHTML=`<div class="stat"><span>차이</span><b style="color:var(--t)">${(d*100).toFixed(d<0.01?1:0)}%p</b><span>1,000명 중 ${k}명 더</span></div><div class="stat"><span>배수</span><b style="color:var(--t)">${(c[1]/c[2]).toFixed(1)}배</b><span>${c[3]} 비율</span></div>`}
+watch($('#hmsvg'),drawHm);
 
 }</script>
 </body></html>

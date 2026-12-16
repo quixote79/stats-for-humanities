@@ -123,7 +123,7 @@ footer{border-top:2px solid var(--line);padding:30px 0 50px;color:var(--sub);fon
 </div>
 </div></section>
 
-<section id="s3" data-nav="3 짝꿍: 순위로 바꾸기"><div class="wrap">
+<section class="alt" id="s3" data-nav="3 짝꿍: 순위로 바꾸기"><div class="wrap">
 <p class="stepno">3단계 · 짝꿍: 순위로 바꾸기</p>
 <h2>값 대신 등수만 남기면</h2>
 <div class="txt"><p>이번엔 두 동네 주민 8명씩의 아침 통근 시간입니다. 나 동네가 더 오래 걸리는 것 같습니다. 독립표본 t검정은 평균의 차이를 '자'로 잽니다. 그런데 나 동네의 마지막 한 사람이 52분이 아니라 150분이라면 어떻게 될까요? 장거리 출퇴근자 한 명이 끼는 일은 흔합니다.</p>
@@ -149,25 +149,37 @@ footer{border-top:2px solid var(--line);padding:30px 0 50px;color:var(--sub);fon
 <div class="row"><button type="button" class="chip" data-w="n" aria-pressed="true">종 모양 세계</button><button type="button" class="chip" data-w="l" aria-pressed="false">꼬리 긴 세계</button><button type="button" class="btn" id="simgo">1,000번 돌려 보기</button></div>
 <div class="fig" id="simbox"><svg id="simsvg" role="img" aria-label="두 검정이 진짜 차이를 잡은 횟수 막대"></svg></div>
 <div class="txt" style="margin-top:14px"><p>2만 번씩 돌려 1,000번 기준으로 환산하면, 종 모양 세계에서는 t검정이 약 720번, 맨-휘트니가 약 670번 잡습니다. t검정이 조금 낫습니다. 꼬리 긴 세계에서는 t검정이 약 320번, 맨-휘트니가 약 440번으로 뒤집힙니다.</p></div>
-<div class="say">신호가 없으면 t검정, 신호가 보이면 짝꿍. 어느 쪽을 쓸지는 결과를 보기 전에 정합니다. 그 이유는 6단계에서 봅니다.</div>
+<div class="say">신호가 없으면 t검정, 신호가 보이면 짝꿍. 어느 쪽을 쓸지는 결과를 보기 전에 정합니다. 그 이유는 7단계에서 봅니다.</div>
 </div></section>
 
-<section id="s5" data-nav="5 케이스 연습"><div class="wrap">
-<p class="stepno">5단계 · 케이스 연습</p>
+<section id="sw" data-nav="5 흩어짐이 다르면"><div class="wrap">
+<p class="stepno">5단계 · 흩어짐이 크게 다르면</p>
+<h2>웰치 t검정: 흩어짐이 다른 두 묶음</h2>
+<div class="grid2">
+<div class="txt"><p>독립표본 t검정에는 조건이 하나 더 숨어 있습니다. 두 묶음의 흩어짐이 비슷하다고 보고, 둘을 섞어 "자"를 하나 만들거든요. 그런데 한쪽은 10명인데 점수가 들쭉날쭉하고, 다른 쪽은 40명인데 고르다면 어떨까요?</p>
+<p>버튼으로 세 세계를 골라 보세요. 세 세계 모두 <b>두 묶음의 평균이 정말 같은 세계</b>라서, "다르다"가 나오면 모두 거짓 경보입니다. 2만 번씩 돌려 1,000번 기준으로 환산했습니다.</p>
+<p>사람이 적은 쪽이 더 흩어져 있으면 보통 t검정은 거짓 경보를 약 289번이나 냅니다. 사람이 많은 쪽이 더 흩어져 있으면 약 1번으로 지나치게 조심스러워지고요. <mark>웰치 t검정</mark>은 두 묶음의 자를 따로 재서 합치기 때문에 어느 세계에서도 약 50번 근처를 지킵니다.</p>
+<div class="say">흩어짐이 비슷할 때도 웰치는 거의 손해가 없습니다(흩어짐이 같은 세계에서 진짜 8점 차이를 잡는 횟수 약 694 대 약 693). 그래서 R 같은 통계 프로그램은 두 묶음 평균 비교의 기본값으로 웰치를 씁니다.</div></div>
+<div><div class="row" id="wb"></div><div class="fig"><svg id="wsvg" role="img" aria-label="보통 t검정과 웰치 t검정의 거짓 경보 막대"></svg></div><p class="small" id="wtxt" style="color:var(--ink)"></p></div>
+</div>
+</div></section>
+
+<section class="alt" id="s5" data-nav="6 케이스 연습"><div class="wrap">
+<p class="stepno">6단계 · 케이스 연습</p>
 <h2>일곱 가지 케이스, 하나씩 골라 보기</h2>
 <div class="txt"><p>순서는 늘 같습니다. 무엇과 비교하나? 같은 사람인가? 갈아타는 신호가 있나?</p></div>
 <p id="csc" class="small" style="font-size:16px;color:var(--ink)"></p>
 <div class="grid2" id="cs"></div>
 </div></section>
 
-<section id="s6" class="alt" data-nav="6 흔한 오해"><div class="wrap">
-<p class="stepno">6단계 · 흔한 오해</p>
+<section id="s6" class="alt" data-nav="7 흔한 오해"><div class="wrap">
+<p class="stepno">7단계 · 흔한 오해</p>
 <h2>고를 때 자주 하는 착각</h2>
 <div class="grid3" id="my"></div>
 </div></section>
 
-<section id="s7" data-nav="7 정리"><div class="wrap">
-<p class="stepno">7단계 · 정리</p>
+<section id="s7" data-nav="8 정리"><div class="wrap">
+<p class="stepno">8단계 · 정리</p>
 <h2>두 집단을 비교할 때, 세 질문</h2>
 <div class="grid2">
 <div class="txt">
@@ -178,7 +190,7 @@ footer{border-top:2px solid var(--line);padding:30px 0 50px;color:var(--sub);fon
 </div>
 <div class="scroll"><table class="t stack"><thead><tr><th>갈림길</th><th>신호 없음</th><th>신호 있음</th></tr></thead><tbody>
 <tr><td>정해진 숫자와</td><td>한 표본 t</td><td>윌콕슨 부호순위</td></tr>
-<tr><td>다른 사람들과</td><td>독립표본 t</td><td>맨-휘트니 U</td></tr>
+<tr><td>다른 사람들과</td><td>독립표본 t (흩어짐이 다르면 웰치 t)</td><td>맨-휘트니 U</td></tr>
 <tr><td>같은 사람 전후</td><td>대응표본 t</td><td>윌콕슨 부호순위</td></tr>
 </tbody></table></div>
 </div>
@@ -280,12 +292,12 @@ $$('.sym').forEach(b=>b.addEventListener('click',()=>{const o=b.closest('.fxwrap
 $$('table.stack').forEach(t=>{const hs=$$('thead th',t).map(h=>h.textContent);$$('tbody tr',t).forEach(r=>$$('td',r).forEach((c,i)=>c.dataset.l=hs[i]||''))});
 
 
-quiz($('#pred'),{q:'수강생 10명이 강좌 첫날과 마지막 날 같은 글쓰기 시험을 봤습니다. "점수가 올랐다"고 말해도 되는지 보려면 어떤 검정을 써야 할까요?',opts:['독립표본 t검정 — 첫날 묶음과 마지막 날 묶음을 비교','대응표본 t검정 — 한 사람씩 전후 차이를 본다','한 표본 t검정 — 마지막 날 평균을 60점과 비교'],ans:1,exp:'같은 10명을 두 번 잰 자료라서, 사람마다 "얼마나 올랐나"를 먼저 구해 봅니다. 왜 그래야 하는지는 1단계 그림에서, 독립표본으로 하면 무슨 일이 생기는지는 6단계에서 봅니다.'});
+quiz($('#pred'),{q:'수강생 10명이 강좌 첫날과 마지막 날 같은 글쓰기 시험을 봤습니다. "점수가 올랐다"고 말해도 되는지 보려면 어떤 검정을 써야 할까요?',opts:['독립표본 t검정 — 첫날 묶음과 마지막 날 묶음을 비교','대응표본 t검정 — 한 사람씩 전후 차이를 본다','한 표본 t검정 — 마지막 날 평균을 60점과 비교'],ans:1,exp:'같은 10명을 두 번 잰 자료라서, 사람마다 "얼마나 올랐나"를 먼저 구해 봅니다. 왜 그래야 하는지는 1단계 그림에서, 독립표본으로 하면 무슨 일이 생기는지는 7단계에서 봅니다.'});
 
 const pre=[48,55,62,41,70,58,52,66,45,59],dif=[8,6,5,9,4,7,3,6,8,7],post=pre.map((v,i)=>v+dif[i]),wait=[50,57,63,44,68,54,49,61,58,47];
 const V={a:{b:'정해진 기준과 비교',t:'한 표본 t검정',q:'수강생의 마지막 날 평균(61.9점)이 성인 평균 60점(가상)보다 높은가?',d:'비교 상대가 사람이 아니라 숫자 하나입니다. 그 숫자는 흔들리지 않으니, 흔들리는 쪽은 수강생 평균 하나뿐입니다.',l:'<a href="10-t-distribution.html">t분포 편</a>의 "흔들리는 자"를 씁니다.'},
 b:{b:'다른 사람들과 비교',t:'독립표본 t검정',q:'수강생(61.9점)이 대기자(55.1점)보다 잘 썼나?',d:'서로 다른 20명입니다. 짝이 없으니 두 묶음의 평균이 각자 흔들리고, 차이는 그 두 흔들림을 모두 떠안습니다.',l:'<a href="14-t-test.html">t검정 편</a>의 기본형입니다.'},
-c:{b:'같은 사람의 전후 비교',t:'대응표본 t검정',q:'수강생 한 사람 한 사람이 첫날보다 나아졌나?',d:'같은 사람을 이은 선을 보세요. 사람마다 출발점은 41점부터 70점까지 제각각이지만, 선은 모두 오른쪽으로 기웁니다. 사람 차이를 빼고 "올라간 폭"만 보면 신호가 또렷해집니다.',l:'<a href="14-t-test.html">t검정 편</a> 7단계 "같은 사람을 두 번 재면"과 같은 생각입니다.'}};
+c:{b:'같은 사람의 전후 비교',t:'대응표본 t검정',q:'수강생 한 사람 한 사람이 첫날보다 나아졌나?',d:'같은 사람을 이은 선을 보세요. 사람마다 출발점은 41점부터 70점까지 제각각이지만, 선은 모두 오른쪽으로 기웁니다. 사람 차이를 빼고 "올라간 폭"만 보면 신호가 또렷해집니다.',l:'<a href="14-t-test.html">t검정 편</a> 8단계 "같은 사람을 두 번 재면"과 같은 생각입니다.'}};
 let view='a';
 $('#q3b').innerHTML=Object.entries(V).map(([k,v])=>`<button type="button" class="chip" data-v="${k}" aria-pressed="${k==='a'}">${v.b}</button>`).join('');
 $$('#q3b .chip').forEach(b=>b.addEventListener('click',()=>{view=b.dataset.v;$$('#q3b .chip').forEach(x=>x.setAttribute('aria-pressed',x===b));drawQ3()}));
@@ -306,7 +318,7 @@ tree($('#tr'),{
  two:{q:'두 묶음이 같은 사람인가요?',hint:'같은 사람을 두 번 쟀거나, 부부·쌍둥이처럼 하나씩 짝지어 모았나요?',opts:[['예, 같은 사람이거나 짝지은 쌍','pair'],['아니요, 서로 다른 사람들','ind']]},
  one:{leaf:1,name:'한 표본 t검정',pair:'윌콕슨 부호순위 검정',note:'예: 신입생 30명의 독서량이 전국 평균 연 8권과 다른가?'},
  pair:{leaf:1,name:'대응표본 t검정',pair:'윌콕슨 부호순위 검정',note:'사람마다 전후 차이를 먼저 구하면, 결국 "차이들의 평균이 0과 다른가"라는 한 표본 문제가 됩니다. 그래서 짝꿍이 한 표본과 같습니다.'},
- ind:{leaf:1,name:'독립표본 t검정',pair:'맨-휘트니 U 검정',note:'예: 무작위로 나눈 두 반의 토론 점수 비교.'}},'s');
+ ind:{leaf:1,name:'독립표본 t검정',pair:'맨-휘트니 U 검정',note:'예: 무작위로 나눈 두 반의 토론 점수 비교. 두 묶음의 흩어짐이 크게 다르면 웰치 t검정으로 갑니다(5단계).'}},'s');
 
 const A=[22,25,28,30,31,33,35,38],B0=[34,37,40,42,44,46,49,52];let last=52;
 $$('[data-o]').forEach(b=>b.addEventListener('click',()=>{last=+b.dataset.o;$$('[data-o]').forEach(x=>x.setAttribute('aria-pressed',x===b));drawRk()}));
@@ -350,6 +362,14 @@ myths($('#my'),[
  {claim:'같은 사람의 전후 자료라도 독립표본 t검정으로 계산하면 결과는 비슷하다.',exp:'1단계의 이은 선 그림처럼 사람마다 출발점이 제각각이면, 독립표본은 그 사람 차이를 모두 잡음으로 떠안습니다. 10명을 두 번 재고 진짜로 5점씩 오른 세계(사람 차이 표준편차 12점, 그날의 흔들림 4점)를 2만 번 돌려 1,000번으로 환산하면, 대응표본은 약 710번 잡고 독립표본은 약 16번만 잡습니다.'},
  {claim:'비모수 검정은 조건이 덜 필요하니, 늘 비모수를 쓰는 편이 안전하다.',exp:'4단계 종 모양 세계를 다시 보세요. 신호가 없으면 t검정이 약 720번, 맨-휘트니가 약 670번으로 t검정이 진짜 차이를 더 잘 잡습니다. 값을 등수로 바꾸면 "얼마나 차이 나는지"라는 정보를 조금 버리기 때문입니다. 비모수에도 "서로 따로 뽑힌 자료"라는 조건은 그대로 있습니다.'},
  {claim:'t검정과 맨-휘트니를 둘 다 돌려 보고, 유의하게 나온 쪽을 보고하면 된다.',exp:'두 묶음이 정말 똑같은 세계(종 모양, 10명씩)에서 2만 번 돌려 1,000번으로 환산해 보면, 한 가지만 미리 정해 쓰면 거짓 경보가 약 50번(t검정 약 51번, 맨-휘트니 약 45번)입니다. 둘 중 작은 쪽을 고르면 약 57번으로 늘어납니다. 고를 길이 많을수록 더 늘어납니다. <a href="12-hypothesis-test-2.html">가설검정 ② 편</a>의 "여러 번 검정"과 같은 문제입니다.'}]);
+
+const WW=[['흩어짐 같음 · 20명씩',51.6,50.9],['적은 쪽이 더 흩어짐 · 10명 대 40명',288.6,47.9],['많은 쪽이 더 흩어짐 · 40명 대 10명',1.0,52.2]];let wi=1;
+$('#wb').innerHTML=WW.map((w,i)=>`<button type="button" class="chip" data-wi="${i}" aria-pressed="${i===wi}">${w[0]}</button>`).join('');
+$$('#wb .chip').forEach(b=>b.addEventListener('click',()=>{wi=+b.dataset.wi;$$('#wb .chip').forEach(x=>x.setAttribute('aria-pressed',x===b));drawW()}));
+function drawW(){const s=$('#wsvg'),W=sw(s),H=170,L=96,R=W-56,X=v=>L+v/300*(R-L),w=WW[wi];let h=`<line x1="${X(50)}" x2="${X(50)}" y1="12" y2="${H-26}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="5 4"/><text class="halo" x="${X(50)+4}" y="${H-8}" font-size="14" fill="var(--sub)">약속한 50번</text>`;
+ [['보통 t검정',w[1],'var(--t)'],['웰치 t검정',w[2],'var(--t2)']].forEach((r,i)=>{const y=26+i*56;h+=`<text x="0" y="${y+20}" font-size="15" font-weight="700">${r[0]}</text><rect x="${L}" y="${y}" width="${Math.max(2,X(r[1])-L)}" height="30" rx="6" fill="${r[2]}"/><text class="halo" x="${X(r[1])+6}" y="${y+21}" font-size="16" font-weight="900">약 ${Math.round(r[1])}번</text>`});
+ s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.innerHTML=h;$('#wtxt').textContent='두 묶음의 평균이 같은 세계에서 "다르다"가 나온 횟수(1,000번 중). 점선이 약속한 5%입니다.'}
+watch($('#wsvg'),drawW);
 
 }</script>
 </body></html>

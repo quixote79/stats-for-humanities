@@ -124,7 +124,7 @@ footer{border-top:2px solid var(--line);padding:30px 0 50px;color:var(--sub);fon
 </div>
 </div></section>
 
-<section id="s3" data-nav="3 다시 뽑기"><div class="wrap">
+<section class="alt" id="s3" data-nav="3 다시 뽑기"><div class="wrap">
 <p class="stepno">3단계 · 가진 표본에서 다시 뽑기</p>
 <h2>부트스트랩: 30장 중 30장을, 돌려 넣으며</h2>
 <div class="txt"><p>발상은 이렇습니다. 30곳의 소득을 카드 30장에 적어 상자에 넣고, <b>한 장 뽑아 적고 다시 넣기</b>를 30번 합니다. 어떤 카드는 두세 번 나오고, 어떤 카드는 한 번도 안 나옵니다. 그렇게 만든 "새 30곳"의 중앙값을 잽니다. 이것을 수천 번 되풀이하면, 중앙값이 얼마나 흔들리는지가 보입니다. 이 방법이 <mark>부트스트랩</mark>입니다.</p></div>
@@ -173,14 +173,28 @@ footer{border-top:2px solid var(--line);padding:30px 0 50px;color:var(--sub);fon
 </div>
 </div></section>
 
-<section id="s7" data-nav="7 흔한 오해"><div class="wrap">
-<p class="stepno">7단계 · 흔한 오해</p>
+<section class="alt" id="df" data-nav="7 차이에도 그물"><div class="wrap">
+<p class="stepno">7단계 · 두 묶음의 차이에도</p>
+<h2>차이에 그물을 던져 0이 들어 있나 보기</h2>
+<div class="grid2">
+<div class="txt"><p>이웃 동네의 청년 가구 30곳도 조사했더니 소득 중앙값이 245만 원이었습니다. 우리 동네(210만 원)보다 35만 원 높아요. 이 차이는 얼마나 믿을 만할까요?</p>
+<p>방법은 같습니다. 두 동네에서 <b>각각</b> 돌려 넣으며 30곳씩 다시 뽑고, 중앙값의 차이를 잽니다. 이것을 1,000번 되풀이하면 차이의 그물이 나옵니다. 1만 번 다시 뽑으면 그물은 −75~100만 원입니다.</p>
+<p>그물 안에 0이 들어 있습니다. "이웃 동네가 더 높다"고 말하기에는 차이가 흔들리는 폭이 너무 크다는 뜻이에요. 다시 뽑은 차이 1,000개 중 약 400개가 0 이하였습니다(뽑을 때마다 몇십 개씩 달라집니다).</p>
+<div class="say">순열 검정은 "우연일까?"를, 차이의 그물은 "얼마나, 어느 쪽으로?"를 답합니다. 둘을 함께 보면 판정과 크기를 한 번에 말할 수 있습니다.</div></div>
+<div><div class="row"><button type="button" class="btn" id="dfb">차이 1,000번 다시 뽑기</button></div>
+<div class="fig"><svg id="dfsvg" role="img" aria-label="두 동네 중앙값 차이의 벽돌 막대"></svg><div class="legend"><span><i style="background:var(--t)"></i>가운데 95%</span><span>점선 = 차이 0</span></div></div>
+<div class="stats" id="dfs"></div></div>
+</div>
+</div></section>
+
+<section id="s7" data-nav="8 흔한 오해"><div class="wrap">
+<p class="stepno">8단계 · 흔한 오해</p>
 <h2>다시 뽑기에 대한 착각</h2>
 <div class="grid2" id="my"></div>
 </div></section>
 
-<section id="s8" class="alt" data-nav="8 정리"><div class="wrap">
-<p class="stepno">8단계 · 정리</p>
+<section id="s8" class="alt" data-nav="9 정리"><div class="wrap">
+<p class="stepno">9단계 · 정리</p>
 <h2>판정은 섞기, 그물은 다시 뽑기</h2>
 <div class="grid2">
 <div class="txt">
@@ -200,7 +214,7 @@ footer{border-top:2px solid var(--line);padding:30px 0 50px;color:var(--sub);fon
 </div>
 </div></section>
 
-<section><div class="wrap">
+<section class="alt"><div class="wrap">
 <details class="formula"><summary>수식으로 번역하면</summary>
 <div class="fxwrap">
 <p>1단계 순열 검정입니다.</p>
@@ -352,6 +366,17 @@ watch($('#any'),drawAny);
 myths($('#my'),[
  {claim:'다시 뽑기를 1,000번이 아니라 1만 번 하면, 그물이 더 좁아지고 더 정확해진다.',exp:'다시 뽑는 횟수는 그물의 폭을 줄이지 못합니다. 이 30곳으로 그물을 200번씩 던져 보면, 평균 폭은 100번 다시 뽑을 때 약 136만 원, 1,000번 약 139만 원, 1만 번 약 136만 원으로 그대로입니다. 횟수를 늘리면 그물이 던질 때마다 덜 흔들릴 뿐입니다(폭의 흔들림 약 22 → 8 → 2만 원). 그물을 좁히는 것은 조사한 곳의 수입니다. 30곳을 120곳으로 늘리면 그물 폭이 평균 약 113만 원에서 약 57만 원으로 절반이 됩니다.'},
  {claim:'표본이 한쪽으로 치우쳐 있어도, 부트스트랩으로 수천 번 다시 뽑으면 그 치우침이 고르게 풀린다.',exp:'부트스트랩은 가진 표본을 세상의 축소판으로 믿고 출발합니다. 축소판이 처음부터 비뚤면, 다시 뽑은 것도 모두 비뚤어집니다. 소득이 높은 동네 쪽으로 치우쳐 조사한 가상 세계를 4,000번 돌려 보면, 그물이 진짜 중앙값을 잡는 횟수가 1,000번 중 약 938번에서 약 382번으로 떨어집니다. <a href="09-confidence-interval.html">신뢰구간 편</a>의 "치우친 그물은 계속 빗나간다"는 컴퓨터를 써도 그대로입니다.'}]);
+
+const INC2=[70,90,130,130,130,140,160,170,180,190,190,190,200,200,240,250,250,250,280,290,290,300,310,380,390,420,560,570,840,1200];let dres=[];const dr=rng(262);
+$('#dfb').addEventListener('click',()=>{for(let k=0;k<1000;k++)dres.push(med(resample(dr).map(i=>INC2[i]))-med(resample(dr).map(i=>INC[i])));if(dres.length>3000)dres=dres.slice(-1000);drawDf()});
+function drawDf(){const s=$('#dfsvg'),W=sw(s),H=220,L=10,R=W-10,B=180,T=22,lo=-200,hi=250,X=v=>L+(v-lo)/(hi-lo)*(R-L);let h=`<text x="${L}" y="14" font-size="14" fill="var(--sub)">이웃 동네 − 우리 동네 (중앙값, 만 원)</text><line x1="${L}" x2="${R}" y1="${B}" y2="${B}" stroke="var(--line)" stroke-width="2"/>`;
+ for(let v=-200;v<=250;v+=100)h+=`<text x="${X(v)}" y="${B+20}" font-size="14" text-anchor="middle" fill="var(--sub)">${v}</text>`;
+ const band=dres.length>=200?[pct(dres,.025),pct(dres,.975)]:null;
+ if(dres.length){const bins={},st=10;dres.forEach(v=>{const k=Math.floor(v/st)*st;bins[k]=(bins[k]||0)+1});const mx=Math.max(...Object.values(bins)),bw=(R-L)*st/(hi-lo)*.88;Object.entries(bins).forEach(([k,c])=>{k=+k;if(k<lo||k>hi)return;const hh=c/mx*(B-T-8),inb=band&&k+st>band[0]&&k<=band[1];h+=`<rect x="${X(k)}" y="${B-hh}" width="${bw}" height="${hh}" fill="${inb?'var(--t)':'var(--grey)'}"/>`})}
+ h+=`<line x1="${X(0)}" x2="${X(0)}" y1="${T}" y2="${B}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="5 4"/>`;
+ s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.innerHTML=h;
+ $('#dfs').innerHTML=band?`<div class="stat"><span>차이의 95% 그물</span><b style="color:var(--t)">${Math.round(band[0])}~${Math.round(band[1])}만 원</b><span>0이 ${band[0]<=0&&band[1]>=0?'들어 있음':'들어 있지 않음'}</span></div><div class="stat"><span>0 이하인 차이</span><b>${dres.filter(v=>v<=0).length.toLocaleString('ko-KR')}개</b><span>다시 뽑은 ${dres.length.toLocaleString('ko-KR')}개 중</span></div>`:'<div class="stat"><span>실제 차이</span><b>+35만 원</b><span>245 − 210</span></div>'}
+watch($('#dfsvg'),drawDf);
 
 }</script>
 </body></html>

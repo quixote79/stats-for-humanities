@@ -124,7 +124,7 @@ footer{border-top:2px solid var(--line);padding:30px 0 50px;color:var(--sub);fon
 </div>
 </div></section>
 
-<section id="s3" data-nav="3 같은 사람을 여러 번"><div class="wrap">
+<section class="alt" id="s3" data-nav="3 같은 사람을 여러 번"><div class="wrap">
 <p class="stepno">3단계 · 같은 사람을 여러 번</p>
 <h2>사람 차이를 빼면 신호가 보인다</h2>
 <div class="txt"><p>이번엔 주민 15명이 세 안내문을 모두 차례로 읽고, 읽을 때마다 이해도 시험을 봤습니다. 선 하나가 한 사람입니다. 원래 그림에서는 사람마다 높이가 제각각이라 안내문의 차이가 잘 안 보입니다. 버튼을 눌러 사람마다 자기 평균에 맞춰 보세요.</p></div>
@@ -161,22 +161,35 @@ footer{border-top:2px solid var(--line);padding:30px 0 50px;color:var(--sub);fon
 </div>
 </div></section>
 
-<section id="s6" class="alt" data-nav="6 케이스 연습"><div class="wrap">
-<p class="stepno">6단계 · 케이스 연습</p>
+<section class="alt" id="tr2" data-nav="6 묶음에 순서가 있으면"><div class="wrap">
+<p class="stepno">6단계 · 묶음에 순서가 있으면</p>
+<h2>연령대처럼 차례가 있는 묶음</h2>
+<div class="grid2">
+<div class="txt"><p>안내문 종류(문자·우편·방문)에는 순서가 없습니다. 그런데 20대·30대·40대·50대처럼 <b>묶음 자체에 차례가 있는</b> 경우도 많죠. 일원 분산분석은 이 차례를 모릅니다. "어딘가 다른가"만 물어요.</p>
+<p>차례를 아는 방법은 "나이가 많을수록 높아지는가"라는 한 방향만 묻습니다. 그런 경향이 진짜 있다면 이쪽이 더 잘 잡습니다. 연령대마다 15명, 평균이 60·62·64·66점으로 고르게 오르는 세계(흩어짐 10점)를 2만 번 돌려 1,000번 기준으로 환산하면, 일원 분산분석은 약 259번, 차례를 아는 방법은 약 399번 잡습니다. 차이가 없는 세계에서는 둘 다 약 50번으로 정직합니다.</p>
+<p class="small">이런 방법을 추세 검정(선형 대비)이라고 부릅니다. 계산은 <a href="20-correlation-regression-2.html">상관·회귀 ② 편</a>의 기울기와 같은 생각이고, 자세한 내용은 별도 주제로 다룹니다.</p>
+<div class="say">묶음에 차례가 있고 "올라가는가, 내려가는가"가 궁금하다면, 그 질문을 그대로 묻는 방법을 고르세요.</div></div>
+<div><div class="row"><button type="button" class="chip" data-tw="1" aria-pressed="true">고르게 오르는 세계</button><button type="button" class="chip" data-tw="0" aria-pressed="false">차이가 없는 세계</button></div>
+<div class="fig"><svg id="trsvg" role="img" aria-label="연령대별 평균과 두 방법이 잡은 횟수"></svg></div></div>
+</div>
+</div></section>
+
+<section id="s6" class="alt" data-nav="7 케이스 연습"><div class="wrap">
+<p class="stepno">7단계 · 케이스 연습</p>
 <h2>일곱 가지 케이스, 하나씩 골라 보기</h2>
 <div class="txt"><p>순서는 이렇습니다. 묶음이 몇 개? 기준이 몇 개? 같은 사람인가? 갈아타는 신호가 있나?</p></div>
 <p id="csc" class="small" style="font-size:16px;color:var(--ink)"></p>
 <div class="grid2" id="cs"></div>
 </div></section>
 
-<section id="s7" data-nav="7 흔한 오해"><div class="wrap">
-<p class="stepno">7단계 · 흔한 오해</p>
+<section id="s7" data-nav="8 흔한 오해"><div class="wrap">
+<p class="stepno">8단계 · 흔한 오해</p>
 <h2>고를 때 자주 하는 착각</h2>
 <div class="grid3" id="my"></div>
 </div></section>
 
-<section id="s8" class="alt" data-nav="8 정리"><div class="wrap">
-<p class="stepno">8단계 · 정리</p>
+<section id="s8" class="alt" data-nav="9 정리"><div class="wrap">
+<p class="stepno">9단계 · 정리</p>
 <h2>셋 이상을 비교할 때, 네 질문</h2>
 <div class="grid2">
 <div class="txt">
@@ -199,7 +212,7 @@ footer{border-top:2px solid var(--line);padding:30px 0 50px;color:var(--sub);fon
 </div>
 </div></section>
 
-<section><div class="wrap">
+<section class="alt"><div class="wrap">
 <details class="formula"><summary>수식으로 번역하면</summary>
 <div class="fxwrap">
 <p>5단계 표에서 사람 안에서 등수를 매긴 뒤, 안내문마다 등수를 더하면 문자 7, 우편 12, 방문 17입니다. 프리드먼 검정은 이 합들이 "아무 차이 없을 때의 기대(모두 12)"에서 얼마나 벌어졌는지를 한 숫자로 만듭니다.</p>
@@ -352,9 +365,18 @@ cases($('#cs'),[
  {q:'시민 12명이 세 후보의 토론 영상을 모두 보고 0~100점 호감도를 매겼다. 몇 명은 한 후보에게만 0점, 다른 후보에겐 100점을 줬다.',a:'프리드먼 검정',exp:'같은 사람이 세 후보를 모두 평가했으니 반복측정의 자리이고, 극단적인 점수가 있으니 짝꿍 프리드먼으로 갑니다.'}],OP,$('#csc'));
 
 myths($('#my'),[
- {claim:'크루스칼-월리스 검정이 유의하게 나오면, 세 묶음이 모두 서로 다르다는 뜻이다.',exp:'판정이 말해 주는 것은 "적어도 어딘가 하나는 다르다"까지입니다. 묶음 A와 B는 같고 C만 높은 세계(12명씩)를 2만 번 돌려 보면, 크루스칼-월리스는 1,000번 중 약 946번 유의합니다. 그런데 그 유의한 경우들만 모아 A와 B를 맨-휘트니로 비교하면, 1,000번 기준 약 47번만 "다르다"가 나옵니다. 어디가 다른지는 8단계의 사후 비교로 봐야 합니다.'},
+ {claim:'크루스칼-월리스 검정이 유의하게 나오면, 세 묶음이 모두 서로 다르다는 뜻이다.',exp:'판정이 말해 주는 것은 "적어도 어딘가 하나는 다르다"까지입니다. 묶음 A와 B는 같고 C만 높은 세계(12명씩)를 2만 번 돌려 보면, 크루스칼-월리스는 1,000번 중 약 946번 유의합니다. 그런데 그 유의한 경우들만 모아 A와 B를 맨-휘트니로 비교하면, 1,000번 기준 약 47번만 "다르다"가 나옵니다. 어디가 다른지는 9단계의 사후 비교로 봐야 합니다.'},
  {claim:'이원 분산분석은 기준마다 일원 분산분석을 한 번씩 하는 것과 같다.',exp:'4단계의 "상호작용 있음" 그림을 떠올려 보세요. 연령대를 무시하면 두 안내문 평균은 똑같이 65점입니다. 칸마다 10명, 흩어짐 10점인 그 세계를 2만 번 돌리면, 안내문만 본 일원 분산분석은 1,000번 중 약 28번만 "차이 있음"이 나와 사실상 아무것도 찾지 못하지만, 이원 분산분석은 상호작용을 약 870번 잡아냅니다. 엇갈림은 두 기준을 함께 볼 때만 보입니다.'},
  {claim:'같은 사람을 여러 번 잰 자료라도, 비모수로 갈 때는 크루스칼-월리스를 쓰면 된다.',exp:'크루스칼-월리스는 모두를 한 줄로 세우니, 사람 차이가 그대로 남습니다. 5단계 표에 그대로 쓰면 1,000번 중 약 188번이 나와 판정을 못 하지만, 프리드먼은 약 16번입니다. 3단계와 같은 세계를 2만 번 돌리면 프리드먼은 약 650번, 크루스칼-월리스는 약 51번 잡습니다.'}]);
+
+let tw=1;$$('[data-tw]').forEach(b=>b.addEventListener('click',()=>{tw=+b.dataset.tw;$$('[data-tw]').forEach(x=>x.setAttribute('aria-pressed',x===b));drawTr()}));
+function drawTr(){const s=$('#trsvg'),W=sw(s),H=300,L=40,R=W-14,m=tw?[60,62,64,66]:[60,60,60,60],xs=[0,1,2,3].map(i=>L+30+i*(R-L-60)/3),Y=v=>130-(v-56)/12*100;let h='';
+ m.forEach((v,i)=>h+=`<circle cx="${xs[i]}" cy="${Y(v)}" r="8" fill="var(--t)"/><text x="${xs[i]}" y="152" font-size="14" text-anchor="middle" fill="var(--sub)">${20+i*10}대</text><text class="halo" x="${xs[i]}" y="${Y(v)-14}" font-size="14" text-anchor="middle" font-weight="700">${v}</text>`);
+ h+=`<polyline points="${m.map((v,i)=>xs[i]+','+Y(v)).join(' ')}" fill="none" stroke="var(--t)" stroke-width="2"/>`;
+ const r=tw?[[ '일원 분산분석',259],['차례를 아는 방법',399]]:[['일원 분산분석',52],['차례를 아는 방법',49]],BL=120,BR=W-60,X=v=>BL+v/500*(BR-BL);
+ r.forEach((q,i)=>{const y=180+i*50;h+=`<text x="0" y="${y+20}" font-size="15" font-weight="700">${q[0]}</text><rect x="${BL}" y="${y}" width="${X(q[1])-BL}" height="30" rx="6" fill="${i?'var(--t)':'var(--grey)'}"/><text class="halo" x="${X(q[1])+6}" y="${y+21}" font-size="16" font-weight="900">약 ${q[1]}번</text>`});
+ s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.innerHTML=h}
+watch($('#trsvg'),drawTr);
 
 }</script>
 </body></html>

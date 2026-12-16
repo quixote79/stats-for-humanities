@@ -125,21 +125,32 @@ footer{border-top:2px solid var(--line);padding:30px 0 50px;color:var(--sub);fon
 <div class="grid2" id="cs"></div>
 </div></section>
 
-<section id="s3" data-nav="3 시리즈 지도"><div class="wrap">
+<section class="alt" id="s3" data-nav="3 시리즈 지도"><div class="wrap">
 <p class="stepno">3단계 · 시리즈 지도</p>
 <h2>시리즈 전체, 한 장에</h2>
 <div class="txt"><p>시리즈 전체 목차입니다. 묶음은 번호가 아니라 내용으로 나눴습니다(나중에 쓴 27편은 "추정" 묶음에 있어요). 위에서 아래로 읽으면 "확률 → 분포 → 추정 → 판정 → 도구 → 고르기 → 계획과 컴퓨터"로 이어지고, 마지막 칸은 다음 시리즈의 예고편입니다. 각 편에는 그 편이 답하는 질문을 한 줄씩 붙였습니다.</p></div>
 <div id="toc"></div>
 </div></section>
 
-<section id="s4" class="alt" data-nav="4 흔한 오해"><div class="wrap">
-<p class="stepno">4단계 · 흔한 오해</p>
+<section id="rp" data-nav="4 고른 다음에"><div class="wrap">
+<p class="stepno">4단계 · 고른 다음에</p>
+<h2>결과는 이렇게 적는다</h2>
+<div class="grid2">
+<div class="txt"><p>검정을 잘 골랐어도, 결과를 한 줄로 줄여 적으면 읽는 사람이 판단할 재료가 사라집니다. 다섯 가지를 함께 적어 주세요.</p>
+<p><b>1. 누구를 몇 명:</b> 어떻게 모은 사람들인지(<a href="09-confidence-interval.html">치우친 그물</a>은 검정이 못 고칩니다).<br><b>2. 쓴 방법과 이유:</b> 지도의 세 질문에 어떻게 답했는지.<br><b>3. 차이의 크기와 그물:</b> "몇 점 차이, 95% 그물은 ○~○점".<br><b>4. 우연이라면:</b> 1,000번 중 몇 번(p값).<br><b>5. 한계:</b> 원인을 말할 수 있는 설계인지, 무엇을 모르는지.</p>
+<div class="say">"유의했다" 한 마디는 4번 하나뿐입니다. 1·3·5번이 빠지면 같은 결과도 과장되거나 축소되어 읽힙니다.</div></div>
+<div class="card" id="rq"></div>
+</div>
+</div></section>
+
+<section id="s4" class="alt" data-nav="5 흔한 오해"><div class="wrap">
+<p class="stepno">5단계 · 흔한 오해</p>
 <h2>고르기 전에, 고른 뒤에</h2>
 <div class="grid3" id="my"></div>
 </div></section>
 
-<section id="s5" data-nav="5 정리"><div class="wrap">
-<p class="stepno">5단계 · 정리</p>
+<section class="alt" id="s5" data-nav="6 정리"><div class="wrap">
+<p class="stepno">6단계 · 정리</p>
 <h2>네 편을 이으면</h2>
 <div class="scroll"><table class="t stack"><thead><tr><th>편</th><th>맡은 질문</th><th>갈림길</th><th>짝꿍의 뜻</th></tr></thead><tbody>
 <tr><td><a href="21-which-test-1.html">① 두 집단</a></td><td>평균, 묶음 둘</td><td>무엇과 비교? 같은 사람?</td><td>값 ↔ 등수</td></tr>
@@ -155,7 +166,7 @@ footer{border-top:2px solid var(--line);padding:30px 0 50px;color:var(--sub);fon
 </div>
 </div></section>
 
-<section class="alt"><div class="wrap">
+<section><div class="wrap">
 <details class="formula"><summary>수식으로 번역하면</summary>
 <div class="fxwrap">
 <p>정리의 연결 카드에 나온 세 숫자는 같은 틀의 세 가지 자입니다. 어느 것이든 "어긋남 ÷ 우연히 생기는 흔들림"이고, 마지막에 꼬리의 넓이를 봅니다.</p>
@@ -252,7 +263,8 @@ const LK={1:'01-bayes.html',2:'02-probability-distribution.html',3:'03-bernoulli
 const ln=(n,t)=>`<a href="${LK[n]}">${t}</a>`;
 tree($('#tr'),{
  s:{q:'무엇을 쟀나요?',opts:[['숫자(점수·시간·금액, 등수 포함)','num'],['이름표(지지 후보·합격 여부 같은 범주)','cat']]},
- num:{q:'무엇을 묻나요?',opts:[['한 묶음을 정해진 숫자와 비교','n1'],['묶음끼리 평균 비교','grp'],['묶음끼리 흩어짐(들쭉날쭉함) 비교','var'],['두 숫자의 관계','rel']]},
+ num:{q:'무엇을 묻나요?',opts:[['한 묶음을 정해진 숫자와 비교','n1'],['묶음끼리 평균 비교','grp'],['묶음끼리 흩어짐(들쭉날쭉함) 비교','var'],['두 숫자의 관계','rel'],['공식이 없는 값(중앙값 등)의 범위나 차이','boot']]},
+ boot:{leaf:1,name:'부트스트랩(범위) · 순열 검정(판정)',note:'가진 표본에서 다시 뽑아 그물을 던지고, 이름표를 섞어 판정합니다.',link:ln(26,'26. 컴퓨터로 섞어 보는 통계')},
  n1:{leaf:1,name:'한 표본 t검정',pair:'윌콕슨 부호순위 검정',note:'신호가 보이면 짝꿍으로.',link:ln(21,'① 두 집단')+' · '+ln(10,'t분포 편')},
  grp:{q:'묶음이 몇 개인가요?',opts:[['둘','g2'],['셋 이상','g3']]},
  g2:{q:'두 묶음이 같은 사람(또는 짝지은 쌍)인가요?',opts:[['예','pr'],['아니요','in']]},
@@ -269,7 +281,7 @@ tree($('#tr'),{
  reg:{leaf:1,name:'회귀',note:'예측은 범위로 말합니다.',link:ln(23,'③ 범주와 관계')+' · '+ln(20,'상관·회귀 ② 편')},
  cat:{q:'이름표가 몇 종류인가요?',opts:[['한 종류','c1'],['두 종류의 관련','c2']]},
  c1:{q:'답이 두 가지(예/아니오)인가요?',opts:[['예 — 한 비율을 기준과 비교','prop'],['아니요 — 여러 칸을 기대 비율과 비교','gof']]},
- prop:{leaf:1,name:'비율 검정(이항 검정)',note:'예: 100번 중 62번 맞힌 예측가는 찍기(50%)와 다른가?',link:ln(11,'가설검정 ① 편')},
+ prop:{leaf:1,name:'비율 검정(이항 검정)',note:'예: 100번 중 62번 맞힌 예측가는 찍기(50%)와 다른가? 지난 경험까지 함께 써서 "얼마쯤인가"를 묻는다면 베이즈 추정입니다.',link:ln(11,'가설검정 ① 편')+' · '+ln(27,'27. 베이즈 정리 ②')},
  gof:{leaf:1,name:'카이제곱 적합도 검정',link:ln(23,'③ 범주와 관계')+' · '+ln(15,'카이제곱 ① 편')},
  c2:{q:'같은 사람에게 두 번 물었나요?',opts:[['예, 전후(예/아니오)','mc'],['아니요','sz']]},
  mc:{leaf:1,name:'맥니마 검정',link:ln(23,'③ 범주와 관계')},
@@ -308,6 +320,8 @@ myths($('#my'),[
  {claim:'검정은 자료를 다 모은 뒤, 결과를 보면서 맞는 것을 고르면 된다.',exp:'결과를 보고 고르면 고를 길이 하나 늘 때마다 거짓 경보가 늘어납니다. <a href="21-which-test-1.html">① 편</a>에서 두 묶음이 똑같은 세계를 돌려 보니, 한 가지만 정해 쓰면 1,000번 중 약 50번이던 거짓 경보가 t검정과 맨-휘트니 중 유리한 쪽을 고르면 약 57번이 됐습니다. 이 지도의 세 질문은 자료를 보기 전에 답할 수 있는 질문입니다.'},
  {claim:'질문에 맞는 검정을 제대로 골랐다면, 결론도 믿을 만하다.',exp:'검정이 걸러 주는 것은 "우연인가"뿐입니다. 표본이 한쪽으로 치우치면(<a href="09-confidence-interval.html">신뢰구간 편</a>의 치우친 그물), 숨은 원인이 있으면(<a href="19-correlation-regression-1.html">상관·회귀 ① 편</a>의 수면), 극단적인 곳만 골라 다시 재면(<a href="13-regression-to-the-mean.html">평균으로의 회귀 편</a>) 어떤 검정을 골라도 결론이 틀립니다. 자료가 어떻게 모였는지는 검정 밖에서 따져야 합니다.'},
  {claim:'이름이 어렵고 복잡한 검정일수록 더 믿을 만하다.',exp:'질문과 조건에 맞는 가장 단순한 검정이 가장 좋습니다. ① 편의 종 모양 세계에서는 평범한 t검정이 1,000번 중 약 720번, 비모수인 맨-휘트니가 약 670번을 잡아 t검정이 나았고, ③ 편에서 "정확"검정인 피셔는 작은 표에서 거짓 경보가 약 13번에 그칠 만큼 조심스러워 그만큼 진짜 차이도 덜 잡았습니다.'}]);
+
+quiz($('#rq'),{q:'독서 토론 수업 효과를 보고하는 문장으로 가장 좋은 것은?',opts:['토론 수업의 효과가 통계적으로 유의했다(p < 0.05).','제비뽑기로 나눈 두 반(각 150명)에서 토론 반의 독해 점수가 평균 5점 높았다(95% 그물 1.6~8.4점, 차이가 없다면 1,000번 중 약 4번 나올 결과). 한 학교의 결과라 다른 학교에서도 같을지는 따로 확인해야 한다.','토론 수업이 독해 실력을 높인다는 것이 증명되었다.'],ans:1,exp:'누구를 몇 명(제비뽑기, 150명씩), 차이의 크기와 그물, 우연이라면 몇 번, 한계까지 다섯 가지가 다 들어 있습니다. 첫 문장은 4번만, 셋째 문장은 검정이 할 수 없는 "증명"을 말합니다.'});
 
 }</script>
 </body></html>

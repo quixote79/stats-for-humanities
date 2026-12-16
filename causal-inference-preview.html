@@ -121,7 +121,7 @@ footer{border-top:2px solid var(--line);padding:30px 0 50px;color:var(--sub);fon
 <div class="txt"><p>현실에서 한 사람은 한 세계만 삽니다. 줄인 사람의 "안 줄였다면"은 영영 볼 수 없죠. 이 보이지 않는 쪽을 <mark>반사실</mark>이라고 부릅니다. 인과추론은 보이지 않는 반사실을 어떻게든 그럴듯하게 채워 넣는 기술입니다. 한 사람의 효과는 못 보더라도, 여러 사람의 <b>평균 효과</b>는 잘만 비교하면 볼 수 있습니다.</p></div>
 </div></section>
 
-<section id="s3" data-nav="3 제비뽑기의 힘"><div class="wrap">
+<section class="alt" id="s3" data-nav="3 제비뽑기의 힘"><div class="wrap">
 <p class="stepno">3단계 · 제비뽑기의 힘</p>
 <h2>누가 줄일지를 누가 정했나</h2>
 <div class="grid2">
@@ -134,22 +134,34 @@ footer{border-top:2px solid var(--line);padding:30px 0 50px;color:var(--sub);fon
 </div>
 </div></section>
 
-<section id="s4" class="alt" data-nav="4 실험할 수 없을 때"><div class="wrap">
-<p class="stepno">4단계 · 실험할 수 없을 때</p>
+<section id="sm" data-nav="4 사람이 적으면"><div class="wrap">
+<p class="stepno">4단계 · 제비뽑기도 사람이 적으면</p>
+<h2>제비뽑기는 평균적으로만 공정하다</h2>
+<div class="grid2">
+<div class="txt"><p>제비뽑기는 수면 같은 숨은 원인을 양쪽에 <b>평균적으로</b> 고르게 나눕니다. 사람이 적으면 우연히 한쪽에 잠 잘 자는 학생이 몰릴 수 있어요.</p>
+<p>같은 세계에서 제비뽑기 실험을 1만 번 되풀이해 1,000번 기준으로 환산했습니다. 1,000명이면 약 936번이 진짜 효과 근처(0.05~0.15점)에 들어오고, 효과가 거꾸로(0보다 작게) 나온 적은 사실상 없습니다. 40명이면 진짜 효과 근처는 약 280번뿐이고, 약 233번은 오히려 "줄인 쪽이 더 낮다"는 결과가 나옵니다.</p>
+<div class="say">제비뽑기는 치우침을 없애 주지만, 흔들림까지 없애 주지는 않습니다. 몇 명이 필요한지는 <a href="25-sample-size.html">25편</a>의 계산으로 미리 정합니다.</div></div>
+<div><div class="row"><button type="button" class="chip" data-sm="0" aria-pressed="true">40명</button><button type="button" class="chip" data-sm="1" aria-pressed="false">1,000명</button></div>
+<div class="fig"><svg id="smsvg" role="img" aria-label="제비뽑기 실험 1,000번의 결과 막대"></svg></div></div>
+</div>
+</div></section>
+
+<section id="s4" class="alt" data-nav="5 실험할 수 없을 때"><div class="wrap">
+<p class="stepno">5단계 · 실험할 수 없을 때</p>
 <h2>제비뽑기 없이 원인에 다가가는 도구들</h2>
 <div class="txt"><p>제비뽑기는 가장 확실한 방법이지만, 늘 쓸 수는 없습니다. 최저임금을 지역마다 제비뽑기로 정할 수도, 누구를 대학에 보낼지 추첨할 수도 없죠. 다음 시리즈에서는 실험할 수 없을 때 쓰는 도구들을 하나씩 다룰 예정입니다. 아래 순서는 계획이고, 바뀔 수 있습니다.</p></div>
 <div class="grid3" id="tools" style="margin-top:14px"></div>
 <div class="real" style="margin-top:22px"><p class="tag">실제 사례 카드</p><h3>자연이 해 준 실험에 노벨상</h3><p>2021년 노벨 경제학상은 이 분야에 돌아갔습니다. 데이비드 카드는 최저임금·이민·교육처럼 실험할 수 없는 문제를, 우연히 생긴 "자연 실험"으로 분석한 공로를 인정받았습니다. 조슈아 앵그리스트와 귀도 임번스는 그런 자연 실험에서 원인과 결과를 어떻게 읽어 내야 하는지 방법을 세운 공로로 상을 함께 받았습니다.</p><p class="small">출처: The Royal Swedish Academy of Sciences (2021). The Sveriges Riksbank Prize in Economic Sciences in Memory of Alfred Nobel 2021, 보도자료. NobelPrize.org</p></div>
 </div></section>
 
-<section id="s5" data-nav="5 흔한 오해"><div class="wrap">
-<p class="stepno">5단계 · 흔한 오해</p>
+<section class="alt" id="s5" data-nav="6 흔한 오해"><div class="wrap">
+<p class="stepno">6단계 · 흔한 오해</p>
 <h2>원인을 말할 때 자주 하는 착각</h2>
 <div class="grid2" id="my"></div>
 </div></section>
 
-<section id="s6" class="alt" data-nav="6 정리"><div class="wrap">
-<p class="stepno">6단계 · 정리</p>
+<section id="s6" class="alt" data-nav="7 정리"><div class="wrap">
+<p class="stepno">7단계 · 정리</p>
 <h2>원인을 말하려면</h2>
 <div class="grid2">
 <div class="txt">
@@ -283,6 +295,13 @@ $('#tools').innerHTML=TL.map((t,i)=>`<div class="card"><p class="small" style="m
 myths($('#my'),[
  {claim:'상관계수가 0.9쯤 될 만큼 아주 강하면, 원인이라고 봐도 된다.',exp:'숨은 원인이 강하면 상관도 얼마든지 강해집니다. <a href="19-correlation-regression-1.html">상관·회귀 ① 편</a>의 실제 사례 카드에서, 나라별 초콜릿 소비량과 노벨상 수상자 수의 상관은 0.791이었습니다. 상관의 크기는 "얼마나 함께 움직이나"이지 "왜"가 아닙니다.'},
  {claim:'조건을 더 많이 맞춰서(통제해서) 비교할수록 원인에 가까워진다.',exp:'맞추면 안 되는 조건도 있습니다. 배우 지망생 1,000명의 연기력과 외모가 서로 아무 관련 없는 가상 세계를 만들고(상관 약 0), 둘의 합이 상위 10%인 사람만 데뷔시켜 봅니다. 데뷔한 배우들만 놓고 보면 상관이 약 −0.71로 나옵니다(4,000번 되풀이한 평균). "잘생긴 배우는 연기를 못한다"는 엉뚱한 결론이 "데뷔한 사람"이라는 조건에서 생긴 것이죠. 무엇을 맞추고 무엇을 맞추면 안 되는지가 다음 시리즈의 "원인 그림" 편 주제입니다.'}]);
+
+const SM=[[280,233],[936,0]];let smi=0;
+$$('[data-sm]').forEach(b=>b.addEventListener('click',()=>{smi=+b.dataset.sm;$$('[data-sm]').forEach(x=>x.setAttribute('aria-pressed',x===b));drawSm()}));
+function drawSm(){const s=$('#smsvg'),W=sw(s),H=150,L=112,R=W-80,X=v=>L+v/1000*(R-L),v=SM[smi];let h='';
+ [['진짜 효과 근처',v[0],'var(--t)'],['효과가 거꾸로',v[1],'var(--grey)']].forEach((r,i)=>{const y=24+i*56;h+=`<text x="0" y="${y+20}" font-size="15" font-weight="700">${r[0]}</text><rect x="${L}" y="${y}" width="${Math.max(3,X(r[1])-L)}" height="30" rx="6" fill="${r[2]}"/><text class="halo" x="${Math.max(X(r[1]),L+3)+6}" y="${y+21}" font-size="16" font-weight="900">${r[1]?'약 '+r[1]+'번':'1번 미만'}</text>`});
+ s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.innerHTML=h}
+watch($('#smsvg'),drawSm);
 
 }</script>
 </body></html>
