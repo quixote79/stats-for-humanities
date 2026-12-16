@@ -128,7 +128,7 @@ footer{border-top:2px solid var(--line);padding:30px 0 50px;color:var(--sub);fon
 <section id="s3" data-nav="3 시리즈 지도"><div class="wrap">
 <p class="stepno">3단계 · 시리즈 지도</p>
 <h2>시리즈 전체, 한 장에</h2>
-<div class="txt"><p>시리즈 전체 목차입니다. 위에서 아래로 읽으면 "확률 → 분포 → 추정 → 판정 → 도구 → 고르기 → 계획과 컴퓨터"로 이어지고, 마지막 칸은 다음 시리즈의 예고편입니다. 각 편에는 그 편이 답하는 질문을 한 줄씩 붙였습니다.</p></div>
+<div class="txt"><p>시리즈 전체 목차입니다. 묶음은 번호가 아니라 내용으로 나눴습니다(나중에 쓴 27편은 "추정" 묶음에 있어요). 위에서 아래로 읽으면 "확률 → 분포 → 추정 → 판정 → 도구 → 고르기 → 계획과 컴퓨터"로 이어지고, 마지막 칸은 다음 시리즈의 예고편입니다. 각 편에는 그 편이 답하는 질문을 한 줄씩 붙였습니다.</p></div>
 <div id="toc"></div>
 </div></section>
 
@@ -248,7 +248,7 @@ $$('table.stack').forEach(t=>{const hs=$$('thead th',t).map(h=>h.textContent);$$
 
 quiz($('#pred'),{q:'두 신문사의 기사 400건씩을 모아, "익명 취재원을 인용했나(예/아니오)"의 비율을 비교하려 합니다. 어떤 검정일까요?',opts:['독립표본 t검정 — 두 신문사를 비교하니까','카이제곱 독립성 검정 — 신문사 × 인용 여부','맨-휘트니 U 검정 — 비모수라 안전하니까'],ans:1,exp:'첫 질문 "무엇을 쟀나?"에서 갈립니다. 잰 것은 점수가 아니라 예/아니오 이름표이고, 이름표 둘(신문사, 인용 여부)의 관련을 묻습니다. "두 묶음 비교"라는 말에 끌려 t검정으로 가기 쉽습니다.'});
 
-const LK={1:'01-bayes.html',2:'02-probability-distribution.html',3:'03-bernoulli.html',4:'04-binomial.html',5:'05-poisson.html',6:'06-exponential.html',7:'07-normal-1.html',8:'08-normal-2.html',9:'09-confidence-interval.html',10:'10-t-distribution.html',11:'11-hypothesis-test-1.html',12:'12-hypothesis-test-2.html',13:'13-regression-to-the-mean.html',14:'14-t-test.html',15:'15-chi-square-1.html',16:'16-chi-square-2.html',17:'17-f-distribution-1.html',18:'18-f-distribution-2.html',19:'19-correlation-regression-1.html',20:'20-correlation-regression-2.html',21:'21-which-test-1.html',22:'22-which-test-2.html',23:'23-which-test-3.html',25:'25-sample-size.html',26:'26-permutation-bootstrap.html',90:'causal-inference-preview.html'};
+const LK={1:'01-bayes.html',2:'02-probability-distribution.html',3:'03-bernoulli.html',4:'04-binomial.html',5:'05-poisson.html',6:'06-exponential.html',7:'07-normal-1.html',8:'08-normal-2.html',9:'09-confidence-interval.html',10:'10-t-distribution.html',11:'11-hypothesis-test-1.html',12:'12-hypothesis-test-2.html',13:'13-regression-to-the-mean.html',14:'14-t-test.html',15:'15-chi-square-1.html',16:'16-chi-square-2.html',17:'17-f-distribution-1.html',18:'18-f-distribution-2.html',19:'19-correlation-regression-1.html',20:'20-correlation-regression-2.html',21:'21-which-test-1.html',22:'22-which-test-2.html',23:'23-which-test-3.html',25:'25-sample-size.html',26:'26-permutation-bootstrap.html',27:'27-bayes-2.html',90:'causal-inference-preview.html'};
 const ln=(n,t)=>`<a href="${LK[n]}">${t}</a>`;
 tree($('#tr'),{
  s:{q:'무엇을 쟀나요?',opts:[['숫자(점수·시간·금액, 등수 포함)','num'],['이름표(지지 후보·합격 여부 같은 범주)','cat']]},
@@ -295,9 +295,9 @@ function renderCases(){cases($('#cs'),order.map(i=>CS[i]),null,$('#csc'))}
 $('#shuf').addEventListener('click',()=>{for(let i=order.length-1;i>0;i--){const j=Math.floor(sr()*(i+1));[order[i],order[j]]=[order[j],order[i]]}renderCases()});
 renderCases();
 
-const TOC=[['확률의 기초',[[1,'베이즈 정리','증거 하나로 생각을 얼마나 고칠까?'],[2,'확률분포','하루 신고 32건은 이상한 날일까?']]],
+const TOC=[['확률의 기초',[[1,'베이즈 정리 ①','증거 하나로 생각을 얼마나 고칠까?'],[2,'확률분포','하루 신고 32건은 이상한 날일까?']]],
  ['분포들',[[3,'베르누이 분포','예/아니오 하나를 숫자로 다루려면?'],[4,'이항분포','배심원 12명 중 여성 1명은 우연일까?'],[5,'포아송분포','사고가 몰린 교차로는 정말 위험할까?'],[6,'지수분포','100년 빈도 홍수를 내가 만날까?'],[7,'정규분포 ①','내 점수는 1,000명 중 몇 등일까?'],[8,'정규분포 ②','왜 어디에나 종 모양일까?']]],
- ['추정',[[9,'신뢰구간','조사 결과 43%를 얼마나 믿을까?'],[10,'t분포','사람이 적으면 그물을 어떻게 고칠까?']]],
+ ['추정',[[9,'신뢰구간','조사 결과 43%를 얼마나 믿을까?'],[10,'t분포','사람이 적으면 그물을 어떻게 고칠까?'],[27,'베이즈 정리 ②','조사 결과와 지난 경험, 무엇을 믿을까?']]],
  ['판정의 틀',[[11,'가설검정 ①','우연이라면 얼마나 드문가?'],[12,'가설검정 ②','판정은 얼마나 자주 틀릴까?'],[13,'평균으로의 회귀','꼴찌 학교가 오른 건 정책 덕일까?']]],
  ['검정 도구',[[14,'t검정','두 반의 평균 차이는 진짜일까?'],[15,'카이제곱 ①','끝자리 숫자가 너무 고르지 않다면?'],[16,'카이제곱 ②','성별과 합격은 관련이 있을까?'],[17,'F분포 ①','판결이 덜 들쭉날쭉해졌을까?'],[18,'F분포 ②','평균 셋을 한 번에 비교하려면?'],[19,'상관·회귀 ①','두 숫자는 얼마나 함께 움직일까?'],[20,'상관·회귀 ②','선 하나로 얼마나 예측할까?']]],
  ['검정 고르기',[[21,'어떤 검정을 쓸까 ①','묶음 둘의 평균'],[22,'어떤 검정을 쓸까 ②','묶음 셋 이상의 평균'],[23,'어떤 검정을 쓸까 ③','이름표와 두 숫자의 관계'],[24,'어떤 검정을 쓸까 ④','지금 보는 이 지도']]],
