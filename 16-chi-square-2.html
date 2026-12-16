@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>16. 카이제곱 ② — 두 가지는 관련이 있을까</title>
-<meta name="claude:search" content="카이제곱 독립성 검정을 문과 성인 눈높이로 풀어 주는 인터랙티브 학습 페이지입니다. 한 회사 서류 전형의 성별과 합격 여부를 엇갈려 센 표를 두고, 표의 가장자리 합으로 관련 없는 세계의 기대 개수를 만들고, 성별 이름표를 섞어 보고, 네 칸의 어긋남을 카이제곱 값으로 모아 판정합니다. 점 격자, 정사각형 넓이 그림, 벽돌 막대, 표 크기와 사람 수 칩, 판별 카드와 흔한 오해 카드가 있습니다. 통계 입문 강의, 교차표 분석 인터랙티브 교재에 해당합니다.">
+<meta name="claude:search" content="카이제곱 독립성 검정을 문과 성인 눈높이로 풀어 주는 인터랙티브 학습 페이지입니다. 한 회사 서류 전형의 성별과 합격 여부를 엇갈려 센 표를 두고, 표의 가장자리 합으로 관련 없는 세계의 기대 개수를 만들고, 성별 이름표를 섞어 보고, 네 칸의 어긋남을 카이제곱 값으로 모아 판정합니다. 관련의 세기는 파이 계수로 따로 잽니다. 점 격자, 정사각형 넓이 그림, 벽돌 막대, 표 크기와 사람 수 칩, 판별 카드와 흔한 오해 카드가 있습니다. 통계 입문 강의, 교차표 분석 인터랙티브 교재에 해당합니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -103,7 +103,7 @@ svg.ov{position:absolute;inset:-24px 0 0 0;width:100%;height:calc(100% + 24px);p
       <div class="kick">문과를 위한 확률·통계 · 16 · 카이제곱 ②</div>
       <h1>카이제곱 ②<br>두 가지는 관련이 있을까</h1>
       <p>한 회사의 신입 공채 서류 전형에 400명이 지원했습니다. 남성 240명 중 <b>72명(30%)</b>, 여성 160명 중 <b>32명(20%)</b>이 합격했어요. 합격률이 <b>10%p</b> 차이 납니다.</p>
-      <p>노동조합은 "성별과 합격 여부가 관련 있다"며 설명을 요구했습니다. 회사는 "그 정도 차이는 우연"이라고 답했고요. 누구 말이 맞을까요? 약 28분 걸려요.</p>
+      <p>노동조합은 "성별과 합격 여부가 관련 있다"며 설명을 요구했습니다. 회사는 "그 정도 차이는 우연"이라고 답했고요. 누구 말이 맞을까요? 약 31분 걸려요.</p>
     </div>
     <div class="card">
       <div class="step">1단계 · 예측</div>
@@ -130,7 +130,7 @@ nav.top a{flex:none;color:var(--ink);text-decoration:none;font-size:15px;font-we
 nav.top a:hover{background:var(--tint)}
 </style>
 <nav class="top" aria-label="단계">
-  <div class="w"><a href="#top">1 예측</a><a href="#s2">2 관련 없는 세계</a><a href="#s3">3 이름표 섞기</a><a href="#s4">4 네 칸을 하나로</a><a href="#s5">5 산에서 판정</a><a href="#s6">6 표가 커지면</a><a href="#s7">7 사람 수</a><a href="#s8">8 써도 될까</a><a href="#s9">9 흔한 오해</a><a href="#s10">10 정리</a></div>
+  <div class="w"><a href="#top">1 예측</a><a href="#s2">2 관련 없는 세계</a><a href="#s3">3 이름표 섞기</a><a href="#s4">4 네 칸을 하나로</a><a href="#s5">5 산에서 판정</a><a href="#s6">6 표가 커지면</a><a href="#s7">7 사람 수</a><a href="#s8">8 관련의 크기</a><a href="#s9">9 써도 될까</a><a href="#s10">10 흔한 오해</a><a href="#s11">11 정리</a></div>
 </nav>
 
 <section id="s2">
@@ -277,7 +277,7 @@ nav.top a:hover{background:var(--tint)}
       <div class="step">6단계 · 표가 커지면</div>
       <h2>자유도 = (행 − 1) × (열 − 1)</h2>
       <p>2×2 표에서 자유롭게 정할 수 있는 칸은 몇 개일까요? 가장자리 합이 정해져 있으니, <b>남성 합격자 수 하나</b>만 정하면 나머지 세 칸은 저절로 정해집니다. 남성 불합격은 240에서 빼면 되고, 여성 합격은 104에서 빼면 되니까요. 그래서 자유도는 <b>1</b>이에요.</p>
-      <p>표가 커지면 어떨까요? 예를 들어 지원 부서 3곳(영업·개발·디자인) × 결과 3가지(서류 탈락·면접 탈락·최종 합격)라면, 마지막 행과 마지막 열을 뺀 <b>2×2 = 4칸</b>만 자유롭습니다. 오른쪽에서 표 크기를 바꿔 보세요.</p>
+      <p>표가 커지면 어떨까요? 예를 들어 지원 부서 3곳(영업·개발·디자인) × 결과 3가지(서류 탈락·면접 탈락·최종 합격)라면, 마지막 행과 마지막 열을 뺀 <b>2×2 = 4칸</b>만 자유롭습니다. 옆(휴대폰에서는 아래) 그림의 칩으로 표 크기를 바꿔 보세요.</p>
       <p>자유도가 커지면 지난 편에서 본 것처럼 산이 오른쪽으로 옮겨 가고, 5% 선도 멀어집니다. 같은 카이제곱 값이라도 <b>표의 크기에 따라</b> 판정이 달라지는 이유예요.</p>
       <p class="say">교차표의 자유도 = <mark>가장자리 합이 정해진 뒤에도 자유롭게 정할 수 있는 칸의 수</mark>.</p>
     </div>
@@ -330,9 +330,47 @@ nav.top a:hover{background:var(--tint)}
 .mini th,.mini td{border-bottom:2px solid var(--line);padding:6px 4px}
 .mini th{color:var(--sub);font-size:14px}
 </style>
+<style>
+.phi{position:relative;height:72px;margin:26px 0 34px}
+.phi .tr{position:absolute;left:0;right:0;top:18px;height:26px;border-radius:6px;background:color-mix(in srgb,var(--soft) 45%,transparent)}
+.phi .tr i{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:var(--acc);transition:width .5s}
+.phi .mk{position:absolute;top:10px;bottom:14px;border-left:2px dashed var(--ink)}
+.phi .mk span{position:absolute;top:-22px;left:0;transform:translateX(-50%);font-size:14px;font-weight:700;white-space:nowrap}
+.phi .ax{position:absolute;left:0;right:0;bottom:-6px;font-size:14px;color:var(--sub)}
+.phi .ax span{position:absolute;transform:translateX(-50%)}
+</style>
 <section id="s8">
+  <div class="w two">
+    <div>
+      <div class="step">8단계 · 관련의 크기는 따로 잰다</div>
+      <h2>"관련이 있나"와 "얼마나 강한가"는 다른 질문입니다</h2>
+      <p>7단계에서 같은 30% 대 20%라도 사람 수에 따라 카이제곱 값이 1.25에서 19.96까지 움직였죠. 그러니 카이제곱 값을 <b>관련의 세기</b>로 읽을 수는 없어요. 사람이 많으면 커지는 숫자니까요.</p>
+      <p>해결책은 간단합니다. 사람 수만큼 나눠서 없애면 돼요. 카이제곱 값을 사람 수로 나누고 제곱근을 씌운 값을 <b>파이 계수</b>라고 부릅니다. 400명 표에서는 √(4.99 ÷ 400) ≈ <b>0.11</b>이에요. 지원자 수 칩을 100명이나 1,600명으로 바꿔도 파이 계수는 0.11 그대로입니다. 계산은 수식 상자에 있어요.</p>
+      <p>파이 계수는 사실 <a href="19-correlation-regression-1.html">상관·회귀 ①</a>의 상관계수와 같은 것이에요. 남성 = 1·여성 = 0, 합격 = 1·불합격 = 0으로 바꿔 상관계수를 재면 0.11이 나옵니다. 0이면 관련이 전혀 없고, 1이면 성별만 알면 합격 여부를 맞힐 수 있을 만큼 완전히 함께 움직여요.</p>
+      <p>흔히 쓰는 어림 기준은 0.1이면 작은, 0.3이면 중간, 0.5면 큰 관련입니다. 합격률 칩을 바꿔 보세요. 40% 대 10%면 <b>0.33</b>, 60% 대 5%면 <b>0.56</b>이에요. 서류 전형의 0.11은 "관련이 있다고 볼 만하지만, 그 세기는 작다"고 읽습니다.</p>
+      <p>표가 2×2보다 크면, 같은 생각을 넓힌 <b>크라메르 V</b>를 씁니다. 읽는 법은 파이 계수와 같아요.</p>
+      <p class="say"><mark>"우연일까?"는 카이제곱 판정으로, "얼마나 강할까?"는 파이 계수로.</mark> 보고서에는 둘을 함께 적습니다.</p>
+    </div>
+    <div class="fig">
+      <div class="row"><span class="figt" style="margin:0">지원자 수</span><div class="chiprow" id="n8"></div></div>
+      <div class="row"><span class="figt" style="margin:0">합격률 (남 · 여)</span><div class="chiprow" id="r8"></div></div>
+      <p class="sm" style="margin:0 0 8px">설명용 가상 수치입니다. 지원자는 언제나 남 60%·여 40%예요.</p>
+      <table class="tb" id="tb8" aria-label="지원자 수와 합격률을 바꾼 교차표"></table>
+      <div class="stats" style="margin-bottom:0">
+        <div><span>카이제곱 값 (사람 수에 따라 커짐)</span><b id="x8">–</b></div>
+        <div><span>판정 (5% 선 3.84)</span><b id="v8" style="font-size:19px">–</b></div>
+      </div>
+      <div class="figt" style="margin-top:12px">파이 계수 (사람 수와 상관없음)</div>
+      <div class="phi"><div class="tr"><i id="ph8"></i></div><i class="mk" style="left:10%"><span>작음</span></i><i class="mk" style="left:30%"><span>중간</span></i><i class="mk" style="left:50%"><span>큼</span></i><div class="ax"><span style="left:0">0</span><span style="left:50%">0.5</span><span style="left:100%">1</span></div></div>
+      <div class="stats" style="margin-bottom:0"><div><span>파이 계수</span><b class="big" id="f8">–</b></div></div>
+      <p class="sm" style="margin:8px 0 0">작음·중간·큼 기준: Jacob Cohen, <i>Statistical Power Analysis for the Behavioral Sciences</i>, 2판, 1988.</p>
+    </div>
+  </div>
+</section>
+
+<section id="s9" class="alt">
   <div class="w">
-    <div class="step">8단계 · 독립성 검정을 써도 될까</div>
+    <div class="step">9단계 · 독립성 검정을 써도 될까</div>
     <h2>표만 있으면 계산은 됩니다. 믿어도 되는지가 문제예요</h2>
     <p>교차표의 카이제곱 검정도 지난 편과 같은 세 가지를 확인합니다. 칸에 <b>사람 수</b>를 넣었는가, 한 사람이 <b>한 칸에만</b> 들어갔는가, 칸마다 <b>기대 개수가 5 이상</b>인가. 아래 세 사례를 판정해 보세요. 사례 속 숫자도 설명용 가상 수치입니다.</p>
     <div class="grid3">
@@ -355,9 +393,9 @@ nav.top a:hover{background:var(--tint)}
   </div>
 </section>
 
-<section id="s9" class="alt">
+<section id="s10">
   <div class="w">
-    <div class="step">9단계 · 흔한 오해</div>
+    <div class="step">10단계 · 흔한 오해</div>
     <h2>맞는 말일까요?</h2>
     <p>교차표는 신문 기사와 보고서에 가장 흔히 나오는 표인 만큼 자주 잘못 읽힙니다. 카드마다 먼저 답해 보고 해설을 확인하세요.</p>
     <div class="grid3">
@@ -382,7 +420,7 @@ nav.top a:hover{background:var(--tint)}
         <h3>"칸을 잘게 나눌수록 정확하다. 연령을 한 살 단위로 나눠 교차표를 만들자."</h3>
         <div class="choice" data-q><button type="button">맞는 말이다</button><button type="button" data-ok="1">아니다</button></div>
         <div class="ex" hidden>
-          <p><b class="vd"></b>8단계 첫 카드의 1,200명을 20~59세 한 살 단위 40칸 × 찬반 2칸으로 나누면, 칸마다 기대 개수가 15명 안팎으로 줄어요. 응답자가 적은 나이에서는 5명 아래로 내려가기도 합니다.</p>
+          <p><b class="vd"></b>9단계 첫 카드의 1,200명을 20~59세 한 살 단위 40칸 × 찬반 2칸으로 나누면, 칸마다 기대 개수가 15명 안팎으로 줄어요. 응답자가 적은 나이에서는 5명 아래로 내려가기도 합니다.</p>
           <p>게다가 자유도가 3에서 39로 커져서, 6단계처럼 5% 선이 7.81에서 약 54.6으로 멀어집니다. 연령대에 따른 차이가 있어도 39칸에 묽게 퍼져서 <mark>오히려 잡아내기 어려워져요.</mark></p>
         </div>
       </div>
@@ -406,9 +444,9 @@ details summary{cursor:pointer;font-weight:900;font-size:21px;min-height:44px;di
 #fxo{border-left:5px solid var(--acc);padding:6px 0 6px 14px;margin-top:14px;font-size:16px}
 footer{border-top:2px solid var(--line);padding:28px 0 40px;font-size:14px;color:var(--sub)}
 </style>
-<section id="s10">
+<section id="s11" class="alt">
   <div class="w">
-    <div class="step">10단계 · 정리</div>
+    <div class="step">11단계 · 정리</div>
     <h2>독립성 검정은 "관련 없는 세계와 얼마나 다른가"를 잰다</h2>
     <div class="card">
       <ol class="sum">
@@ -416,7 +454,7 @@ footer{border-top:2px solid var(--line);padding:28px 0 40px;font-size:14px;color
         <li>칸마다 어긋남을 자(√기대 개수)로 재서 제곱해 더하면 카이제곱 값입니다. 400명 표에서는 4.99였어요.</li>
         <li>자유도는 <b>(행 − 1) × (열 − 1)</b>. 2×2 표는 1이고, 5% 선은 3.84입니다.</li>
         <li>4.99는 선을 넘어, 관련이 없다면 1,000번 중 30번 안팎 나올 값이에요. 5% 기준으로 "관련이 없다고 보기 어렵다"고 판정합니다.</li>
-        <li>같은 비율이라도 사람 수가 4배면 카이제곱 값도 4배입니다. <mark>판정과 차이의 크기는 따로 읽어요.</mark></li>
+        <li>같은 비율이라도 사람 수가 4배면 카이제곱 값도 4배입니다. <mark>판정과 관련의 크기는 따로 읽어요.</mark> 크기는 사람 수를 나눠 없앤 <b>파이 계수</b>로 잽니다. 서류 전형은 0.11, 작은 관련이었어요.</li>
         <li>관련이 있다는 것은 원인이나 방향을 말해 주지 않습니다. 한 사람은 한 칸에, 칸마다 기대 5 이상인지도 확인합니다.</li>
       </ol>
     </div>
@@ -448,6 +486,8 @@ footer{border-top:2px solid var(--line);padding:28px 0 40px;font-size:14px;color
           <div class="m"><button type="button" data-x="df">자유도</button> = (2 − 1) × (2 − 1) = 1, 3×3 표는 (3 − 1) × (3 − 1) = 4<br><button type="button" data-x="p">p</button> = P(χ²<sub>1</sub> ≥ 4.99) ≈ 0.026 → 1,000번 중 약 26번<br>2×2 표: √4.99 ≈ 2.23칸 (두 비율 차이를 자로 잰 값)</div></div>
         <div><div class="k">7단계 · 사람 수가 4배면 카이제곱 값도 4배</div>
           <div class="m">100명: 4.99 ÷ 4 ≈ 1.25, 400명: 4.99, 1,600명: 4.99 × 4 ≈ 19.96</div></div>
+        <div><div class="k">8단계 · 파이 계수</div>
+          <div class="m"><button type="button" data-x="phi">φ</button> = √(<button type="button" data-x="x2">χ²</button> ÷ <button type="button" data-x="n">n</button>) = √(4.99 ÷ 400) ≈ 0.112<br>100명: √(1.25 ÷ 100) ≈ 0.112, 1,600명: √(19.96 ÷ 1,600) ≈ 0.112<br>40% 대 10% (400명): √(42.86 ÷ 400) ≈ 0.33, 60% 대 5%: √(123.26 ÷ 400) ≈ 0.56</div></div>
       </div>
       <div id="fxo" aria-live="polite">기호를 눌러 보세요.</div>
     </details>
@@ -589,6 +629,22 @@ function draw7(){
 }
 $('#n7').onclick=e=>{const b=e.target.closest('[data-n]');if(!b)return;n7=+b.dataset.n;draw7()};
 
+/* 8단계: 파이 계수 */
+const N8=[[60,40],[240,160],[960,640]],RT8=[[.3,.2],[.4,.1],[.6,.05]];let n8=1,r8=0;
+$('#n8').innerHTML=N8.map((v,i)=>`<button type="button" class="btn sec" data-i="${i}" aria-pressed="${i===1}">${fmt(v[0]+v[1])}명</button>`).join('');
+$('#r8').innerHTML=RT8.map((v,i)=>`<button type="button" class="btn sec" data-i="${i}" aria-pressed="${i===0}">${v[0]*100}% · ${v[1]*100}%</button>`).join('');
+function draw8(){
+  const [m,w]=N8[n8],[pm,pw]=RT8[r8],a=Math.round(m*pm),c=Math.round(w*pw),t=tab(m,w,a+c,a),ph=Math.sqrt(t.x/(m+w));
+  table($('#tb8'),t.O,m,w,a+c,0);
+  $('#x8').textContent=t.x.toFixed(2);$('#v8').textContent=t.x>=3.84?'관련 있음':'우연일 수 있음';
+  $('#f8').textContent=ph.toFixed(2);$('#ph8').style.width=ph*100+'%';
+  for(const b of $$('#n8 [data-i]'))b.setAttribute('aria-pressed',+b.dataset.i===n8);
+  for(const b of $$('#r8 [data-i]'))b.setAttribute('aria-pressed',+b.dataset.i===r8);
+}
+$('#n8').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;n8=+b.dataset.i;draw8()};
+$('#r8').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;r8=+b.dataset.i;draw8()};
+draw8();
+
 /* 확인 문제·오해 카드 */
 for(const q of $$('[data-q]'))q.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   for(const x of q.children)x.className='';const ok=!!b.dataset.ok;b.className=ok?'ok':'no';
@@ -602,6 +658,8 @@ const FX={O:'O는 실제로 센 사람 수예요. 남성 합격 72명, 남성 �
 E:'E는 관련 없는 세계의 기대 개수예요. 2단계에서 「관련 없는 세계」를 눌렀을 때의 표, 62.4·177.6·41.6·118.4명입니다.',
 x2:'χ²(카이제곱)는 4단계에서 네 칸의 정사각형 넓이를 더한 값, 4.99예요.',
 df:'자유도는 가장자리 합이 정해진 뒤 자유롭게 정할 수 있는 칸의 수예요. 6단계에서 2×2 표는 1칸, 3×3 표는 4칸이었습니다.',
+phi:'φ(파이 계수)는 관련의 세기예요. 8단계에서 서류 전형 표는 0.11이었고, 지원자 수를 바꿔도 그대로였습니다.',
+n:'n은 표에 든 전체 사람 수예요. 서류 전형에서는 400명입니다.',
 p:'p는 관련이 없다면 이만큼 이상 어긋날 확률, 곧 5단계에서 칠한 꼬리의 넓이예요. 곡선으로 약 0.026, 이름표를 섞으면 0.03 남짓입니다.'};
 for(const b of $$('.fx button'))b.onclick=()=>{for(const x of $$('.fx button'))x.setAttribute('aria-pressed',x.dataset.x===b.dataset.x);$('#fxo').textContent=FX[b.dataset.x]};
 

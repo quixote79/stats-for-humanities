@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>15. 카이제곱 ① — 어긋남을 한 숫자로</title>
-<meta name="claude:search" content="카이제곱 분포와 적합도 검정을 문과 성인 눈높이로 풀어 주는 인터랙티브 학습 페이지입니다. 투표소 200곳 득표수의 끝자리 0~9가 고르게 나왔는지를 두고, 공정한 개표를 직접 돌려 보고, 칸마다 어긋남을 자로 재서 제곱해 더하고, 그 값이 쌓여 생기는 카이제곱 분포의 산과 자유도를 확인합니다. 벽돌 막대, 정사각형 넓이 그림, 칸 수 칩, 판별 카드와 흔한 오해 카드가 있습니다. 통계 입문 강의, 카이제곱 적합도 검정 인터랙티브 교재에 해당합니다.">
+<meta name="claude:search" content="카이제곱 분포와 적합도 검정을 문과 성인 눈높이로 풀어 주는 인터랙티브 학습 페이지입니다. 투표소 200곳 득표수의 끝자리 0~9가 고르게 나왔는지를 두고, 공정한 개표를 직접 돌려 보고, 칸마다 어긋남을 자로 재서 제곱해 더하고, 그 값이 쌓여 생기는 카이제곱 분포의 산과 자유도를 확인합니다. 출구조사 응답자의 연령 구성처럼 기대 비율이 고르지 않은 경우도 다룹니다. 벽돌 막대, 정사각형 넓이 그림, 칸 수 칩, 판별 카드와 흔한 오해 카드가 있습니다. 통계 입문 강의, 카이제곱 적합도 검정 인터랙티브 교재에 해당합니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -91,7 +91,7 @@ svg.ov{position:absolute;inset:-24px 0 0 0;width:100%;height:calc(100% + 24px);p
       <div class="kick">문과를 위한 확률·통계 · 15 · 카이제곱 ①</div>
       <h1>카이제곱 ①<br>어긋남을 한 숫자로</h1>
       <p>어느 도시의 구청장 선거가 끝났습니다. 한 시민단체가 투표소 200곳에서 1위 후보가 받은 표를 모아 <b>끝자리 숫자</b>만 세어 봤어요. 423표면 3, 1,087표면 7을 세는 식이에요.</p>
-      <p>공정한 개표라면 끝자리 0~9는 각각 200곳의 10%, 즉 <b>20곳 안팎</b>이어야 합니다. 그런데 끝자리 7이 <b>31곳</b>이나 나왔어요. 시민단체는 "숫자를 지어낸 흔적"이라고 주장합니다. 정말 그럴까요? 약 28분 걸려요.</p>
+      <p>공정한 개표라면 끝자리 0~9는 각각 200곳의 10%, 즉 <b>20곳 안팎</b>이어야 합니다. 그런데 끝자리 7이 <b>31곳</b>이나 나왔어요. 시민단체는 "숫자를 지어낸 흔적"이라고 주장합니다. 정말 그럴까요? 약 31분 걸려요.</p>
     </div>
     <div class="card">
       <div class="step">1단계 · 예측</div>
@@ -118,7 +118,7 @@ nav.top a{flex:none;color:var(--ink);text-decoration:none;font-size:15px;font-we
 nav.top a:hover{background:var(--tint)}
 </style>
 <nav class="top" aria-label="단계">
-  <div class="w"><a href="#top">1 예측</a><a href="#s2">2 공정한 개표</a><a href="#s3">3 자로 재기</a><a href="#s4">4 제곱해서 더하기</a><a href="#s5">5 카이제곱 분포</a><a href="#s6">6 칸 수와 자유도</a><a href="#s7">7 몇부터 이상할까</a><a href="#s8">8 써도 될까</a><a href="#s9">9 흔한 오해</a><a href="#s10">10 정리</a></div>
+  <div class="w"><a href="#top">1 예측</a><a href="#s2">2 공정한 개표</a><a href="#s3">3 자로 재기</a><a href="#s4">4 제곱해서 더하기</a><a href="#s5">5 카이제곱 분포</a><a href="#s6">6 칸 수와 자유도</a><a href="#s7">7 몇부터 이상할까</a><a href="#s8">8 기대가 고르지 않을 때</a><a href="#s9">9 써도 될까</a><a href="#s10">10 흔한 오해</a><a href="#s11">11 정리</a></div>
 </nav>
 
 <section id="s2">
@@ -285,9 +285,9 @@ nav.top a:hover{background:var(--tint)}
     <div>
       <div class="step">6단계 · 칸 수가 모양을 정한다</div>
       <h2>칸이 많을수록 산은 오른쪽으로</h2>
-      <p>카이제곱 값은 칸마다의 넓이를 더한 것이니, 칸이 많으면 더할 것도 많아집니다. 오른쪽에서 칸 수를 바꿔 보세요. 공정한 동전 던지기처럼 칸이 2개면 0 근처에 몰린 가파른 산, 칸이 20개면 20 근처에 솟은 완만한 산이 됩니다.</p>
+      <p>카이제곱 값은 칸마다의 넓이를 더한 것이니, 칸이 많으면 더할 것도 많아집니다. 옆(휴대폰에서는 아래) 그림의 칩으로 칸 수를 바꿔 보세요. 공정한 동전 던지기처럼 칸이 2개면 0 근처에 몰린 가파른 산, 칸이 20개면 20 근처에 솟은 완만한 산이 됩니다.</p>
       <p>규칙이 하나 보여요. 칸이 10개일 때 평균은 10이 아니라 <b>9</b>, 칸이 20개면 <b>19</b>입니다. 왜 하나씩 모자랄까요?</p>
-      <p>투표소가 모두 200곳으로 정해져 있기 때문이에요. 앞의 아홉 칸이 정해지면 마지막 칸은 저절로 정해집니다. 오른쪽 아래 상자처럼요. <b>자유롭게 움직이는 칸은 9개</b>뿐이고, 이 수를 <b>자유도</b>라고 부릅니다. 자유로운 칸 하나가 평균 1씩 보태니, 산의 평균이 곧 자유도예요.</p>
+      <p>투표소가 모두 200곳으로 정해져 있기 때문이에요. 앞의 아홉 칸이 정해지면 마지막 칸은 저절로 정해집니다. 그림 밑의 「우리 도시」 상자처럼요. <b>자유롭게 움직이는 칸은 9개</b>뿐이고, 이 수를 <b>자유도</b>라고 부릅니다. 자유로운 칸 하나가 평균 1씩 보태니, 산의 평균이 곧 자유도예요.</p>
       <p>사실 카이제곱 분포는 종 모양으로 흔들리는 '자로 몇 칸'을 제곱해서 자유도 개수만큼 더한 값의 분포입니다. 그래서 <mark>자유도 하나로 모양이 정해져요.</mark> 5% 선도 자유도마다 다릅니다.</p>
       <p class="say">카이제곱 값을 읽을 때는 언제나 <mark>"자유도 몇짜리 산에서?"</mark>를 함께 물어야 합니다.</p>
     </div>
@@ -347,9 +347,59 @@ nav.top a:hover{background:var(--tint)}
 @media(min-width:900px){.grid3{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .grid3 h3{font-size:19px}
 </style>
+<style>
+.fitrows{display:grid;gap:10px;margin-top:6px}
+.fitrows>div{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:8px;align-items:center;font-size:15px}
+.fitrows>div>span{font-weight:700}
+.fitrows .tr{position:relative;height:30px;background:color-mix(in srgb,var(--soft) 35%,transparent);border-radius:6px}
+.fitrows .tr i{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:var(--soft);transition:width .5s}
+.fitrows .tr i.up{background:var(--acc)}.fitrows .tr i.dn{background:color-mix(in srgb,var(--pair) 15%,var(--card));border:2px solid var(--pair)}
+.fitrows .tr u{position:absolute;top:-4px;bottom:-4px;border-left:3px solid var(--ink);transition:left .5s}
+.fitrows .tr b{position:absolute;left:8px;top:3px;font-size:14px;white-space:nowrap;paint-order:stroke;-webkit-text-stroke:0}
+.zr2 .tr{height:26px}
+.zr2>div{grid-template-columns:4.2em minmax(0,1fr)}
+#zax8{margin-left:calc(4.2em + 6px)}
+</style>
 <section id="s8">
+  <div class="w two">
+    <div>
+      <div class="step">8단계 · 기대가 고르지 않을 때</div>
+      <h2>기대 비율만 바꾸면, 같은 방법이 어디에나</h2>
+      <p>지금까지는 칸마다 기대가 똑같이 20곳이었죠. 하지만 적합도 검정의 기대는 무엇이든 될 수 있어요. 같은 선거의 <b>출구조사</b>를 봅시다. 조사원이 투표소 앞에서 400명에게 답을 받았는데, 결과를 내기 전에 응답자의 연령대가 실제 투표자 구성과 맞는지부터 확인해야 합니다. 어느 연령대가 덜 응답했다면 결과가 한쪽으로 치우치니까요.</p>
+      <p>선거관리위원회 집계로 이 도시 투표자는 18~29세 18%, 30대 15%, 40대 18%, 50대 20%, 60세 이상 29%였다고 해 봅시다. 400명이면 기대는 <b>72·60·72·80·116명</b>이에요. 실제 응답자는 48·56·78·90·128명이었습니다.</p>
+      <p>방법은 그대로입니다. 칸마다 자(√기대 개수)로 재고, 제곱해서 더하면 <b>11.3</b>. 칸이 5개라 자유도는 4, 5% 선은 <b>9.49</b>예요. 투표자 구성 그대로 400명을 뽑는 일을 20만 번 흉내 내 보면, 11.3 이상은 1,000번 중 <b>약 23번</b>뿐입니다. 응답자 구성은 투표자 구성과 다르다고 판정해요.</p>
+      <p>그럼 어느 칸 때문일까요? 「자로 재기」를 누르면 18~29세만 <b>−2.8칸</b>이고 나머지는 모두 1.1칸 안쪽입니다. 11.3 중 8.0이 이 한 칸에서 나와요. 젊은 층이 덜 응답한 거죠. 다만 순서가 중요합니다. 전체를 한꺼번에 판정한 <b>다음에</b> 칸을 들여다봐야, 7단계의 '콕 집기 함정'에 빠지지 않아요.</p>
+      <p>이번엔 「다섯 칸 똑같이」를 눌러 보세요. 기대를 80명씩 고르게 잡으면 카이제곱 값이 <b>50.1</b>로 치솟습니다. 60세 이상이 많은 건 원래 투표자가 많아서인데, 그것까지 '이상하다'고 세어 버린 거예요.</p>
+      <p class="say">적합도 검정 = <mark>실제 개수를 "이래야 한다"는 기대 비율과 맞대 보기</mark>. 그 기대를 무엇으로 잡느냐가 판정의 절반입니다. 계산은 수식 상자에 있어요.</p>
+    </div>
+    <div class="fig">
+      <div class="row">
+        <button class="btn" type="button" id="e8a" aria-pressed="true">투표자 구성으로 기대</button>
+        <button class="btn" type="button" id="e8b" aria-pressed="false">다섯 칸 똑같이 (80명씩)</button>
+        <button class="btn sec" type="button" id="z8" aria-pressed="false">자로 재기</button>
+      </div>
+      <p class="sm" style="margin:0 0 8px">설명용 가상 수치입니다.</p>
+      <div class="figt" id="t8">출구조사 응답자 400명 (세로 굵은 선 = 기대)</div>
+      <div class="fitrows" id="fr8"></div>
+      <div id="zp8" hidden>
+        <div class="figt" style="margin-top:14px">기대에서 자로 몇 칸 벗어났나</div>
+        <div class="zax" id="zax8"></div>
+        <div class="zr zr2" id="zr8"></div>
+      </div>
+      <div class="chips"><span><i class="sw u"></i>기대보다 많음</span><span><i class="sw d"></i>기대보다 모자람</span><span>굵은 세로선 = 기대 개수</span></div>
+      <div class="stats" style="margin-bottom:0">
+        <div><span>카이제곱 값</span><b id="x8">–</b></div>
+        <div><span>자유도 4의 5% 선</span><b>9.49</b></div>
+        <div><span>이만큼 이상 나올 확률</span><b class="big" id="p8">–</b></div>
+      </div>
+      <p class="verdict" id="v8"></p>
+    </div>
+  </div>
+</section>
+
+<section id="s9" class="alt">
   <div class="w">
-    <div class="step">8단계 · 카이제곱 검정을 써도 될까</div>
+    <div class="step">9단계 · 카이제곱 검정을 써도 될까</div>
     <h2>숫자만 넣으면 계산은 됩니다. 믿어도 되는지가 문제예요</h2>
     <p>카이제곱 검정은 세 가지를 먼저 확인합니다. 하나, 표에 넣은 것이 <b>개수</b>인가. 둘, 칸마다 <b>기대 개수가 5 이상</b>인가(그래야 벽돌 산과 곡선이 맞아요). 셋, 하나하나가 <b>서로 따로</b> 정해졌는가. 아래 세 사례를 판정해 보세요. 사례 속 숫자도 설명용 가상 수치입니다.</p>
     <div class="grid3">
@@ -372,9 +422,9 @@ nav.top a:hover{background:var(--tint)}
   </div>
 </section>
 
-<section id="s9" class="alt">
+<section id="s10">
   <div class="w">
-    <div class="step">9단계 · 흔한 오해</div>
+    <div class="step">10단계 · 흔한 오해</div>
     <h2>맞는 말일까요?</h2>
     <p>카이제곱 검정은 선거, 회계 감사, 설문 분석에서 자주 쓰이는 만큼 자주 잘못 읽힙니다. 카드마다 먼저 답해 보고 해설을 확인하세요.</p>
     <div class="grid3">
@@ -422,9 +472,9 @@ details summary{cursor:pointer;font-weight:900;font-size:21px;min-height:44px;di
 #fxo{border-left:5px solid var(--acc);padding:6px 0 6px 14px;margin-top:14px;font-size:16px}
 footer{border-top:2px solid var(--line);padding:28px 0 40px;font-size:14px;color:var(--sub)}
 </style>
-<section id="s10">
+<section id="s11" class="alt">
   <div class="w">
-    <div class="step">10단계 · 정리</div>
+    <div class="step">11단계 · 정리</div>
     <h2>카이제곱은 "여러 칸의 어긋남을 한 숫자로" 잰다</h2>
     <div class="card">
       <ol class="sum">
@@ -432,7 +482,8 @@ footer{border-top:2px solid var(--line);padding:28px 0 40px;font-size:14px;color
         <li>칸마다 어긋남을 <b>자(√기대 개수)</b>로 재고, <b>제곱해서 모두 더한 값</b>이 카이제곱 값입니다. 우리 도시는 11.0이었어요.</li>
         <li>공정한 세계에서 카이제곱 값이 쌓여 만드는 산이 <b>카이제곱 분포</b>입니다. 모양은 <b>자유도(칸 수 − 1)</b> 하나로 정해지고, 평균이 곧 자유도예요.</li>
         <li>실제 값이 산의 어디에 서 있는지 보는 것이 <b>적합도 검정</b>입니다. 11.0 이상은 1,000번 중 약 280번(p ≈ 0.28), 5% 선 16.9 안쪽이라 우연으로 충분히 설명돼요.</li>
-        <li>결과를 보고 튀는 칸 하나를 골라 검정하지 말고, <mark>열 칸을 한꺼번에</mark> 잽니다.</li>
+        <li>결과를 보고 튀는 칸 하나를 골라 검정하지 말고, <mark>열 칸을 한꺼번에</mark> 잽니다. 전체 판정 뒤에야 어느 칸이 크게(2칸 넘게) 벗어났는지 들여다봅니다.</li>
+        <li>기대 비율은 고르지 않아도 됩니다. 출구조사 응답자를 투표자 구성(18%·15%·18%·20%·29%)과 맞대 보면 11.3, 1,000번 중 약 23번이었어요. <b>기대를 무엇으로 잡느냐</b>가 판정을 정합니다.</li>
         <li>개수로 넣고, 칸마다 기대가 5 이상인지 확인하고, 드문 값은 판결이 아니라 경보로 읽습니다. 너무 잘 맞는 것도 드문 일이에요.</li>
       </ol>
     </div>
@@ -464,6 +515,8 @@ footer{border-top:2px solid var(--line);padding:28px 0 40px;font-size:14px;color
           <div class="m"><button type="button" data-x="k">자유도</button> = 칸 수 − 1 = 10 − 1 = 9<br><button type="button" data-x="x2">χ²</button><sub>9</sub> ≈ Z<sub>1</sub>² + Z<sub>2</sub>² + … + Z<sub>9</sub>², 평균 = 9</div></div>
         <div><div class="k">5·7단계 · 꼬리의 넓이와 5% 선</div>
           <div class="m">A구: <button type="button" data-x="p">p</button> = P(<button type="button" data-x="x2">χ²</button><sub>9</sub> ≥ 11.0) ≈ 0.276 → 1,000번 중 약 276번<br>5% 선: P(χ²<sub>9</sub> ≥ 16.92) = 0.05<br>B구: (121 + 4 + 16 + 9 + 1 + 64 + 1 + 196 + 0 + 16) ÷ 20 = 21.4, <button type="button" data-x="p">p</button> ≈ 0.011</div></div>
+        <div><div class="k">8단계 · 기대가 고르지 않을 때 (자유도 = 5 − 1 = 4)</div>
+          <div class="m"><button type="button" data-x="E">E</button> = 400 × (0.18, 0.15, 0.18, 0.20, 0.29) = 72, 60, 72, 80, 116<br><button type="button" data-x="x2">χ²</button> = 24² ÷ 72 + 4² ÷ 60 + 6² ÷ 72 + 10² ÷ 80 + 12² ÷ 116<br>= 8.00 + 0.27 + 0.50 + 1.25 + 1.24 ≈ 11.26<br>18~29세: (48 − 72) ÷ √72 ≈ −2.83칸<br>80명씩으로 잡으면: (32² + 24² + 2² + 10² + 48²) ÷ 80 = 50.1</div></div>
       </div>
       <div id="fxo" aria-live="polite">기호를 눌러 보세요.</div>
     </details>
@@ -471,7 +524,7 @@ footer{border-top:2px solid var(--line);padding:28px 0 40px;font-size:14px;color
 </section>
 
 <footer>
-  <div class="w">이 페이지의 도시와 구, 투표소 수와 끝자리 개수, 판별 카드 사례는 모두 설명용 가상 수치입니다. 모의실험은 투표소마다 끝자리를 0~9 중 하나로 똑같은 확률로 뽑습니다. 실제 사례 카드의 숫자는 출처에 적힌 자료에서 왔습니다.<br>문과를 위한 확률·통계 · 15. 카이제곱 ① 어긋남을 한 숫자로</div>
+  <div class="w">이 페이지의 도시와 구, 투표소 수와 끝자리 개수, 출구조사 응답자와 투표자 연령 구성, 판별 카드 사례는 모두 설명용 가상 수치입니다. 모의실험은 투표소마다 끝자리를 0~9 중 하나로 똑같은 확률로 뽑습니다. 실제 사례 카드의 숫자는 출처에 적힌 자료에서 왔습니다.<br>문과를 위한 확률·통계 · 15. 카이제곱 ① 어긋남을 한 숫자로</div>
 </footer>
 
 <script>
@@ -599,6 +652,25 @@ function draw7(){
   for(const b of $$('#z7 [data-z]'))b.setAttribute('aria-pressed',+b.dataset.z===z7);
 }
 $('#z7').onclick=e=>{const b=e.target.closest('[data-z]');if(!b)return;z7=+b.dataset.z;draw7()};
+
+/* 8단계: 기대가 고르지 않을 때 */
+const AG=['18~29세','30대','40대','50대','60세 이상'],OB8=[48,56,78,90,128],PR8=[.18,.15,.18,.20,.29];let e8=0,z8=false;
+$('#zax8').innerHTML=[-3,-2,-1,0,1,2,3].map(k=>`<span style="left:${50+k/3.5*50}%">${k>0?'+'+k:k<0?'−'+(-k):'0'}</span>`).join('');
+function draw8(){
+  const Ex=e8?OB8.map(()=>80):PR8.map(p=>400*p),x=OB8.reduce((s,o,i)=>s+(o-Ex[i])**2/Ex[i],0);
+  $('#fr8').innerHTML=OB8.map((o,i)=>`<div><span>${AG[i]}</span><div class="tr"><i class="${o>Ex[i]?'up':'dn'}" style="width:${o/140*100}%"></i><u style="left:${Ex[i]/140*100}%"></u><b>${o}명 · 기대 ${r0(Ex[i])}</b></div></div>`).join('');
+  $('#zr8').innerHTML=OB8.map((o,i)=>{const z=(o-Ex[i])/Math.sqrt(Ex[i]),w=Math.min(Math.abs(z),3.5)/3.5*50;
+    const pos=z<0?'right:50%':'left:50%',inn=w>30,lp=inn?(z<0?`left:calc(${50-w}% + 6px);z-index:1`:`right:calc(${50-w}% + 6px);z-index:1;color:var(--on)`):(z<0?`right:calc(50% + ${w}% + 4px)`:`left:calc(50% + ${w}% + 4px)`);
+    return `<div><span style="font-size:14px">${AG[i].replace('세 이상','+').replace('~29세','~29')}</span><div class="tr"><i class="${z<0?'n':''}" style="${pos};width:${w}%"></i><b style="${lp}">${(z>0?'+':z<0?'−':'')+Math.abs(z).toFixed(1)}칸</b></div></div>`}).join('');
+  $('#zp8').hidden=!z8;
+  $('#x8').textContent=x.toFixed(1);$('#p8').textContent=e8?'1,000번 중 0.1번 미만':'1,000번 중 약 23번';
+  $('#v8').textContent=e8?'기대를 잘못 잡아 판정이 과장됨':'5% 선을 넘음: 응답자 구성이 투표자 구성과 다르다';$('#v8').style.color='var(--acc)';
+  $('#t8').textContent=e8?'출구조사 응답자 400명 (세로 굵은 선 = 80명씩 기대)':'출구조사 응답자 400명 (세로 굵은 선 = 투표자 구성 기대)';
+  $('#e8a').setAttribute('aria-pressed',!e8);$('#e8b').setAttribute('aria-pressed',!!e8);$('#z8').setAttribute('aria-pressed',z8);
+}
+const r0=v=>Math.abs(v-Math.round(v))<1e-6?Math.round(v):v.toFixed(1);
+$('#e8a').onclick=()=>{e8=0;draw8()};$('#e8b').onclick=()=>{e8=1;draw8()};$('#z8').onclick=()=>{z8=!z8;draw8()};
+draw8();
 
 /* 확인 문제·오해 카드 */
 for(const q of $$('[data-q]'))q.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
