@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>13. 평균으로의 회귀 — 올랐다고 효과일까</title>
+<meta name="claude:search" content="평균으로의 회귀와 비교 집단의 필요성을 문과 성인 눈높이로 풀어 주는 인터랙티브 학습 페이지입니다. 학력평가 하위 학교에 지원했더니 점수가 오른 상황에서, 지원 없이 1년을 돌려 보고, 점수를 실력과 운으로 나눠 운 순으로 다시 늘어놓고, 무작위로 반반 나눈 비교 집단으로 진짜 효과를 잽니다. 작년·올해 벽돌 막대, 흔한 오해 카드, 헤드라인 판정 문제로 정리합니다. 통계 입문 강의, 회귀 효과와 무작위 대조 실험 인터랙티브 교재에 해당합니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121419);--ink:light-dark(#171a22,#eef0f5);--sub:light-dark(#5b6273,#a5acbc);--line:light-dark(#dfe2ea,#2c313e);--card:light-dark(#ffffff,#1a1d25);--acc:light-dark(#d9661f,#ff9a52);--pair:#2f6fd8;--hl:#ffd54a;--ok:light-dark(#2a8a57,#4cc27e);--tint:light-dark(color-mix(in srgb,#d9661f 6%,#fff),color-mix(in srgb,#ff9a52 8%,#121419));--band:light-dark(#d9661f,#9a4512);--on:light-dark(#fff,#171a22);--soft:light-dark(#c9cdd8,#4a5163)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all;overflow-x:clip}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+.w{max-width:1120px;margin:0 auto;padding:0 18px}
+section{padding:60px 0}section.alt{background:var(--tint)}
+h1,h2,h3{font-weight:900;line-height:1.2;margin:0 0 .5em}
+h2{font-size:clamp(27px,4.6vw,40px)}h3{font-size:21px;line-height:1.4}
+p{max-width:40em;margin:0 0 1em}small,.sm{font-size:14px;color:var(--sub)}
+.step{color:var(--acc);font-size:15px;font-weight:700;margin-bottom:6px}
+mark{background:linear-gradient(transparent 60%,var(--hl) 60%);color:inherit}
+.say{border-left:5px solid var(--acc);padding:6px 0 6px 16px;margin:18px 0;font-weight:500;max-width:40em}
+.card,.fig{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:20px}
+.btn{min-height:44px;border-radius:12px;padding:6px 18px;font:inherit;font-size:16px;font-weight:700;border:2px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+.btn.sec{background:transparent;color:var(--ink)}
+.btn[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
+.big{font-size:clamp(46px,8vw,56px);font-weight:900;color:var(--acc);line-height:1}
+.two{display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}}
+.choice{display:grid;gap:10px;margin:12px 0}
+.choice button{text-align:left;min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:16px;padding:10px 14px;cursor:pointer}
+.choice button.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card))}
+.choice button.no{border-color:var(--acc);border-width:3px;background:color-mix(in srgb,var(--acc) 12%,var(--card))}
+.ex p:last-child{margin-bottom:0}.vd{margin-right:4px}.vd.y{color:var(--ok)}.vd.n{color:var(--acc)}
+.stats{display:flex;flex-wrap:wrap;gap:14px 26px;margin:14px 0}
+.stats div{display:grid}.stats span{font-size:14px;color:var(--sub)}.stats b{font-size:26px;font-weight:900}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;font-size:14px}
+.chips span{border:2px solid var(--line);border-radius:999px;padding:3px 12px;display:inline-flex;align-items:center;gap:6px}
+.dot{width:12px;height:12px;border-radius:3px;display:inline-block;background:var(--soft)}
+.dot.lo{background:var(--acc)}.dot.hi{background:repeating-linear-gradient(90deg,var(--pair) 0 2px,transparent 2px 3px);border:1px solid var(--pair)}
+.figt{font-weight:700;font-size:15px;margin-bottom:6px}
+a{color:var(--acc);font-weight:700}
+:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--band);color:#fff;padding:56px 0}
+.hero .g{display:grid;gap:28px;grid-template-columns:minmax(0,1fr);align-items:center}
+@media(min-width:860px){.hero .g{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.hero h1{font-size:clamp(34px,5.4vw,54px)}
+.kick{font-size:15px;font-weight:700;opacity:.9;margin-bottom:10px}
+.hero p{font-size:18px}
+.hero .card{color:var(--ink)}
+</style>
+<header class="hero" id="top">
+  <div class="w g">
+    <div>
+      <div class="kick">문과를 위한 확률·통계 · 쉬어 가기</div>
+      <h1>평균으로의 회귀<br>올랐다고 효과일까</h1>
+      <p>교육청이 학교 1,000곳 가운데 작년 학력평가 <b>하위 100곳</b>에 특별 지원을 했습니다. 1년 뒤 이 100곳의 평균이 <b>41점에서 51점으로, 10점</b> 올랐어요. 보도자료에는 "지원 효과 10점"이라고 적혔습니다.</p>
+      <p>정말 그럴까요? 이번 편은 쉬어 가는 편이라 새 공식 없이 그림으로만 갑니다. 약 18분 걸려요.</p>
+    </div>
+    <div class="card">
+      <div class="step">1단계 · 예측</div>
+      <p class="sm" style="margin:0 0 10px">설명용 가상 수치입니다. 점수는 100점 만점인 학교별 평균 점수예요.</p>
+      <h3>지원 효과는 몇 점일까요?</h3>
+      <div class="choice" id="pred" data-q>
+        <button type="button" data-fb="많은 사람의 첫 직관이에요. 그런데 지원이 없었어도 오를 수 있지 않았을까요? 2단계에서 직접 돌려 봅시다.">10점이다. 지원 뒤에 10점 올랐으니까</button>
+        <button type="button" data-ok="1" data-fb="좋은 감이에요. 이 페이지의 세계에서 진짜 효과는 그보다 훨씬 작습니다. 나머지는 어디서 왔는지 2단계부터 확인해 봐요.">10점보다 작다. 일부는 다른 이유로 올랐다</button>
+        <button type="button" data-ok="1" data-fb="가장 정확한 답이에요. 비교할 대상이 없으니까요. 4단계에서 비교 대상을 세워 실제로 재 봅니다.">이것만으로는 알 수 없다</button>
+      </div>
+      <div class="ex" hidden><p class="sm" style="color:inherit"><b class="vd"></b><span class="ft"></span></p></div>
+    </div>
+  </div>
+</header>
+
+<style>
+nav.top{background:var(--bg);border-bottom:2px solid var(--line);z-index:5}
+@media(min-width:900px){nav.top{position:sticky;top:0}}
+nav.top .w{display:flex;gap:6px;overflow-x:auto;padding-top:8px;padding-bottom:8px}
+nav.top a{flex:none;color:var(--ink);text-decoration:none;font-size:15px;font-weight:700;padding:10px 12px;border-radius:10px;min-height:44px;display:flex;align-items:center}
+nav.top a:hover{background:var(--tint)}
+</style>
+<nav class="top" aria-label="단계">
+  <div class="w"><a href="#top">1 예측</a><a href="#s2">2 1년 돌려 보기</a><a href="#s3">3 실력 + 운</a><a href="#s4">4 비교 집단</a><a href="#s5">5 흔한 오해</a><a href="#s6">6 정리</a></div>
+</nav>
+
+<style>
+.pairw{position:relative}
+.bk{position:relative;height:230px;border-bottom:2px solid var(--line)}
+.bk .cols{position:absolute;inset:0;display:flex;align-items:flex-end;gap:1px}
+.bk .cols>div{flex:1;height:100%;display:flex;flex-direction:column-reverse;cursor:pointer}
+.bk .cols i{display:block;background:var(--soft);border-top:1px solid var(--card)}
+.bk .cols.thin i{border-top:0}
+.bk .cols i.lo{background:var(--acc)}
+.bk .cols i.hi{background:repeating-linear-gradient(90deg,var(--pair) 0 2px,transparent 2px 3px)}
+.bk .cols i.f{background:var(--ink)}
+.bk .empty{position:absolute;inset:0;display:grid;place-items:center;font-size:15px;color:var(--sub);text-align:center;padding:10px}
+.axis{position:relative;height:26px;font-size:14px;color:var(--sub);margin-bottom:10px}
+.axis span{position:absolute;transform:translateX(-50%);top:3px;white-space:nowrap}
+#ln2{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.pick{border:2px solid var(--line);border-radius:14px;padding:10px 14px;margin-top:6px;font-size:15px}
+</style>
+<section id="s2">
+  <div class="w two">
+    <div>
+      <div class="step">2단계 · 지원 없이 1년 돌려 보기</div>
+      <h2>아무것도 안 해도, 바닥은 올라옵니다</h2>
+      <p>지원이 없었다면 어땠을지, 모의실험 세계에서 직접 돌려 봅시다. 학교 1,000곳의 작년 점수를 벽돌로 쌓았어요. 벽돌 하나가 학교 하나입니다.</p>
+      <p>먼저 하위 100곳을 칠하고, <b>아무 지원 없이</b> 올해 시험을 치러 보세요.</p>
+      <div class="stats">
+        <div><span>하위 100곳 작년 평균</span><b id="s2a">–</b></div>
+        <div><span>올해 평균 (지원 없음)</span><b id="s2b">–</b></div>
+        <div><span>변화</span><b class="big" id="s2c">–</b></div>
+      </div>
+      <p>지원을 하나도 안 했는데 하위 100곳의 평균이 약 8점 오릅니다. 「상위 100곳도 보기」를 누르면 반대쪽도 보여요. 작년 상위 100곳은 약 8점 <b>내려갑니다</b>.</p>
+      <p id="s2top" class="sm" hidden></p>
+      <p class="say">극단에서 고른 집단은 아무 일이 없어도 다음번엔 평균 쪽으로 돌아옵니다. 이것을 <mark>평균으로의 회귀</mark>라고 불러요.</p>
+      <p class="sm">「새 1,000곳으로 다시」를 여러 번 눌러 보세요. 매번 비슷하게 돌아옵니다. 페이지가 같은 조건으로 새 1,000곳을 1,000번 만들어 돌린 평균: <b id="bt2">계산 중…</b></p>
+    </div>
+    <div class="fig">
+      <div class="row">
+        <button class="btn" type="button" id="p2">하위 100곳 칠하기</button>
+        <button class="btn" type="button" id="r2">지원 없이 올해 시험 치르기</button>
+        <button class="btn sec" type="button" id="t2" aria-pressed="false">상위 100곳도 보기</button>
+        <button class="btn sec" type="button" id="f2">학교 하나 따라가기</button>
+        <button class="btn sec" type="button" id="n2">새 1,000곳으로 다시</button>
+      </div>
+      <div class="pairw" id="pw2">
+        <div class="figt">작년 점수</div>
+        <div class="bk" id="b2a"></div><div class="axis"></div>
+        <div class="figt">올해 점수</div>
+        <div class="bk" id="b2b"></div><div class="axis"></div>
+        <svg id="ln2" aria-hidden="true"></svg>
+      </div>
+      <div class="chips"><span><i class="dot"></i>학교 1곳</span><span><i class="dot lo"></i>작년 하위 100곳</span><span><i class="dot hi"></i>작년 상위 100곳 (줄무늬)</span></div>
+      <div class="pick" id="pk2" aria-live="polite"><span class="sm">벽돌 기둥을 누르면 그 기둥의 학교 하나가 작년에서 올해로 어디로 갔는지 선으로 이어집니다.</span></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.luck{position:relative;height:220px;display:flex;gap:1px;border-top:1px dashed var(--line);border-bottom:1px dashed var(--line)}
+.luck::after{content:"";position:absolute;left:0;right:0;top:50%;border-top:2px solid var(--ink)}
+.luck>div{flex:1;position:relative}
+.luck i{position:absolute;left:0;right:0;display:block}
+.luck i.n{background:var(--acc)}
+.luck i.p{background:repeating-linear-gradient(90deg,var(--pair) 0 2px,transparent 2px 3px)}
+.lk{display:flex;justify-content:space-between;font-size:14px;color:var(--sub);margin:4px 0}
+.eq{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px;font-size:17px;margin:10px 0;padding:12px 14px;border:2px solid var(--line);border-radius:14px}
+.eq b{font-size:28px;font-weight:900}.eq b.a{color:var(--acc)}
+.eq .lb{font-size:14px;color:var(--sub);width:100%}
+</style>
+<section id="s3" class="alt">
+  <div class="w two">
+    <div>
+      <div class="step">3단계 · 왜 돌아올까: 점수 = 실력 + 운</div>
+      <h2>바닥에는 운 나쁜 학교가 모여 있습니다</h2>
+      <p>한 학교의 점수는 두 가지를 더한 것이라고 생각해 봅시다. 해마다 크게 변하지 않는 <b>실력</b>, 그리고 그해의 출제 운이나 시험 날 컨디션 같은 <b>운</b>이에요. 현실에서는 둘을 나눠 볼 수 없지만, 모의실험 세계에서는 학교마다 실력과 운을 따로 알고 있습니다.</p>
+      <p>오른쪽은 작년 하위 100곳의 <b>작년 운</b>입니다. 지금은 작년 점수 순으로 서 있어요. 운 순으로 다시 늘어놓아 보세요.</p>
+      <p>하위 100곳 가운데 <b id="n3">약 93곳</b>이 작년에 운이 나빴습니다. 점수가 낮은 학교를 고르면 실력이 낮은 학교와 함께 <b>운이 나빴던 학교</b>까지 골라지기 때문이에요. 그런데 운은 해마다 새로 뽑힙니다. 올해 운은 좋은 쪽과 나쁜 쪽이 반반이니, 작년의 −8점이 사라지고 실력 근처로 돌아오죠.</p>
+      <p>이 세계에서 학교끼리의 점수 차이 가운데 약 57%는 실력, 나머지는 운에서 옵니다. 그래서 평균(60점)보다 19점 낮았던 하위 학교도, 다음 해에 기대되는 거리는 그 57%인 약 11점뿐이에요. 41점이 약 49점으로 돌아오는 셈입니다. 계산은 수식 상자에 있어요.</p>
+      <p class="say">운이 섞인 점수라면 회귀는 반드시 일어납니다. <mark>실력이 변해서가 아니라, 운이 다시 뽑혀서</mark>예요.</p>
+    </div>
+    <div class="fig">
+      <div class="row"><button class="btn sec" type="button" id="o3" aria-pressed="false">운 순으로 다시 늘어놓기</button></div>
+      <div class="figt" id="t3">작년 하위 100곳의 작년 운 (작년 점수 순)</div>
+      <div class="lk"><span>↑ 좋은 운</span></div>
+      <div class="luck" id="l3" aria-hidden="true"></div>
+      <div class="lk"><span>↓ 나쁜 운</span><span>막대 하나 = 학교 하나</span></div>
+      <div class="eq" id="e3a"></div>
+      <div class="eq" id="e3b"></div>
+      <div class="chips"><span><i class="dot lo"></i>나쁜 운 (아래로)</span><span><i class="dot hi"></i>좋은 운 (위로, 줄무늬)</span></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.g100{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;max-width:340px;margin:6px 0 14px}
+.g100 i{aspect-ratio:1;border-radius:4px;background:var(--soft);display:block;border:2px solid transparent}
+.g100 i.t{background:var(--acc)}
+.g100 i.c{background:transparent;border-color:var(--sub)}
+.bars{display:grid;gap:10px;margin:10px 0}
+.bars div{display:grid;grid-template-columns:8.2em minmax(0,1fr) 3.6em;align-items:center;gap:10px;font-size:15px;font-weight:700}
+.bars i{display:block;height:24px;border-radius:6px;transition:width .4s}
+.bars i.t{background:var(--acc)}.bars i.c{background:var(--card);border:2px solid var(--sub)}.bars i.d{background:var(--ink)}
+.bars b{text-align:right;font-size:18px}
+.quiz{border-top:2px solid var(--line);margin-top:26px;padding-top:20px}
+.quiz h3{margin-top:18px}
+</style>
+<section id="s4">
+  <div class="w two">
+    <div>
+      <div class="step">4단계 · 비교 집단을 세운다</div>
+      <h2>지원하지 않은 하위 학교와 나란히 놓아야 합니다</h2>
+      <p>그렇다면 지원 효과는 어떻게 잴까요? 지원을 받은 학교의 변화에서 <b>지원이 없었어도 일어났을 변화</b>를 빼야 합니다. 그 "없었다면"을 보여 주는 쪽이 비교 집단이에요.</p>
+      <p>하위 100곳을 동전 던지듯 무작위로 50곳씩 나누고, 한쪽만 지원해 봅시다. 이 세계의 진짜 지원 효과는 2점으로 정해 두었어요.</p>
+      <p>두 쪽 모두 많이 오르지만, 지원 쪽이 <b>더</b> 오른 만큼만 지원 덕분입니다. 지원 쪽이 오른 약 10점 가운데 약 8점은 회귀, 약 2점이 효과예요. 계산은 수식 상자에 있어요.</p>
+      <p class="say">「무작위로 반반 나누기」를 다시 눌러 몇 번 돌려 보세요. 차이가 들쭉날쭉합니다. 50곳씩이면 한 번의 비교에서 차이가 대략 −1점에서 +5점 사이로 흔들려요. 100번 중 약 13번은 지원 쪽이 오히려 덜 오릅니다. <mark>비교 집단도 충분히 커야</mark> 효과가 또렷해져요.</p>
+      <p>왜 <b>무작위로</b> 나눌까요? 의욕 있는 교장이 있는 학교만 신청을 받으면, 두 쪽은 지원 말고도 다른 점이 생깁니다. 동전으로 나누면 실력도 운도 두 쪽에 고르게 섞여서, 남는 차이는 지원뿐이에요.</p>
+    </div>
+    <div class="fig">
+      <div class="row">
+        <button class="btn" type="button" id="s4b">무작위로 반반 나누기</button>
+        <button class="btn" type="button" id="r4">한쪽만 지원하고 1년 돌리기</button>
+      </div>
+      <div class="figt">작년 하위 100곳 (작년 점수 순)</div>
+      <div class="g100" id="g4" aria-hidden="true"></div>
+      <div class="chips" style="margin-top:0"><span><i class="dot lo"></i>지원 50곳 (채움)</span><span><i class="dot" style="background:transparent;border:2px solid var(--sub)"></i>미지원 50곳 (테두리)</span></div>
+      <div class="figt" style="margin-top:18px">1년 뒤 평균 변화</div>
+      <div class="bars" id="br4"><p class="sm" style="margin:0">반반 나눈 뒤 1년을 돌려 보세요.</p></div>
+      <p class="sm" id="bt4" style="margin:0">같은 나누기를 새 1,000곳으로 1,000번 반복한 평균: 계산 중…</p>
+    </div>
+  </div>
+  <div class="w">
+    <div class="quiz">
+      <div class="step">확인 문제 · 헤드라인 판정 연습</div>
+      <h3>"성적 최하위 팀, 감독 경질 뒤 다음 시즌 반등." 이 기사만으로 경질이 효과 있었다고 할 수 있을까요?</h3>
+      <div class="choice" data-q>
+        <button type="button">그렇다. 경질 뒤에 성적이 올랐으니까</button>
+        <button type="button" data-ok="1">알 수 없다. 최하위 팀은 경질하지 않아도 반등하기 쉽다</button>
+        <button type="button">경질은 오히려 손해였다</button>
+      </div>
+      <div class="ex" hidden><p><b class="vd"></b>최하위로 뽑힌 팀에는 그 시즌 운이 나빴던 팀이 몰려 있어요. 하위 학교처럼, 아무 일이 없어도 다음 시즌엔 평균 쪽으로 돌아옵니다. 효과를 말하려면 감독을 바꾸지 않은 비슷한 하위 팀들과 비교해야 해요.</p></div>
+      <h3>"두통이 가장 심한 날 먹은 약, 다음 날 깨끗이 나았다." 이 약의 효과를 확인하려면 무엇이 필요할까요?</h3>
+      <div class="choice" data-q>
+        <button type="button">더 심하게 아픈 날 먹어 보기</button>
+        <button type="button" data-ok="1">두통이 심한 날들을 무작위로 나눠, 한쪽만 진짜 약을 먹고 비교하기</button>
+        <button type="button">다음 날 나은 사람들의 후기를 더 모으기</button>
+      </div>
+      <div class="ex" hidden><p><b class="vd"></b>가장 심한 날은 두통의 극단이라, 약이 없어도 다음 날은 덜 아프기 쉬워요. 심한 날을 무작위로 나눠 한쪽은 진짜 약, 한쪽은 가짜 약을 먹으면, 두 쪽 모두 회귀만큼 나아지고 <b>차이</b>만 약의 몫으로 남습니다. 나은 사람의 후기만 모으면 회귀가 그대로 효과처럼 보여요.</p></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.myths{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.myths{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.myths h3{font-size:19px}
+.mini{display:grid;gap:8px;margin:12px 0}
+.mini div{display:grid;grid-template-columns:5.6em minmax(0,1fr) 3em;align-items:center;gap:8px;font-size:15px;font-weight:700}
+.mini i{display:block;height:20px;border-radius:5px;background:var(--acc)}
+.mini i.c{background:var(--soft)}
+.mini b{text-align:right}
+</style>
+<section id="s5" class="alt">
+  <div class="w">
+    <div class="step">5단계 · 흔한 오해</div>
+    <h2>맞는 말일까요?</h2>
+    <p>회귀는 이름 때문에 오해를 많이 삽니다. 카드마다 먼저 답해 보고 해설을 확인하세요.</p>
+    <div class="myths">
+      <div class="card">
+        <h3>"결국 모든 학교가 평균 60점으로 모여든다."</h3>
+        <div class="choice" data-q><button type="button">맞는 말이다</button><button type="button" data-ok="1">아니다</button></div>
+        <div class="ex" hidden>
+          <p><b class="vd"></b>2단계의 작년 막대와 올해 막대는 폭이 같아요. 지금 세계에서 학교 점수의 흩어짐(표준편차)은 작년 <b id="m1a"></b>, 올해 <b id="m1b"></b>입니다.</p>
+          <p>바닥이 올라오는 동안, 작년엔 운이 좋았던 다른 학교들이 새로 바닥으로 내려가기 때문이에요. 올해 하위 100곳 가운데 작년에도 하위 100곳이었던 학교는 <b id="m1c"></b>뿐입니다. 회귀는 <mark>극단에서 고른 집단</mark>의 이야기이지, 모두가 같아진다는 뜻이 아니에요.</p>
+        </div>
+      </div>
+      <div class="card">
+        <h3>"작년 상위 학교가 올해 떨어진 건 자만해서다."</h3>
+        <div class="choice" data-q><button type="button">맞는 말이다</button><button type="button" data-ok="1">이 자료만으로는 알 수 없다</button></div>
+        <div class="ex" hidden>
+          <p><b class="vd"></b>2단계 모의실험에는 자만이라는 게 없었습니다. 실력은 그대로이고 운만 다시 뽑았는데도 작년 상위 100곳이 약 8점 떨어졌어요. 작년에 운이 좋았던 학교가 많이 섞여 있었을 뿐입니다.</p>
+          <p>자만이 정말 이유인지 알려면, 여기서도 비교 집단이 필요해요. 같은 상위권인데 다른 조건인 학교들과 견주어 봐야 합니다.</p>
+        </div>
+      </div>
+      <div class="card">
+        <h3>"평균으로 끌어당기는 힘이 있어서, 낮았던 학교는 올라가게 되어 있다."</h3>
+        <div class="choice" data-q><button type="button">맞는 말이다</button><button type="button" data-ok="1">아니다</button></div>
+        <div class="ex" hidden>
+          <p><b class="vd"></b>시간을 거꾸로 돌려 봅시다. 이번엔 <b>올해</b> 하위 100곳을 골라 그 학교들의 <b>작년</b> 점수를 봅니다.</p>
+          <button class="btn sec" type="button" id="rv5" aria-pressed="false">거꾸로 보기</button>
+          <div class="mini" id="mn5" hidden></div>
+          <p id="rv5t" hidden>작년이 더 높았어요. 과거 쪽으로 가도 평균 쪽으로 '돌아오는' 겁니다. 끌어당기는 힘이라면 과거로 작용할 리 없죠. 회귀는 힘이 아니라 <mark>극단에서 골랐기 때문에 생기는 현상</mark>이에요. 학교 하나하나의 다음 운은 지난 운을 기억하지 않습니다.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.sum{display:grid;gap:12px;margin:0;padding-left:1.3em}
+.cases{display:grid;gap:20px;grid-template-columns:minmax(0,1fr);margin-top:24px}
+@media(min-width:860px){.cases{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tag{display:inline-block;font-size:14px;font-weight:700;color:var(--acc);margin-bottom:6px}
+.src{font-size:14px;color:var(--sub);margin:0}
+details.card{margin-top:28px}
+details summary{cursor:pointer;font-weight:900;font-size:21px;min-height:44px;display:flex;align-items:center}
+.fx{display:grid;gap:14px;margin-top:14px}
+.fx div{border:2px solid var(--line);border-radius:14px;padding:12px 14px}
+.fx .k{font-size:15px;color:var(--sub);margin-bottom:6px}
+.fx .m{font-size:19px;line-height:2;font-family:"Times New Roman",serif}
+.fx button{font:inherit;font-style:italic;min-width:44px;min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;padding:0 8px}
+.fx button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on)}
+#fxo{border-left:5px solid var(--acc);padding:6px 0 6px 14px;margin-top:14px;font-size:16px}
+footer{border-top:2px solid var(--line);padding:28px 0 40px;font-size:14px;color:var(--sub)}
+</style>
+<section id="s6">
+  <div class="w">
+    <div class="step">6단계 · 정리</div>
+    <h2>올랐다는 것만으로는 효과를 말할 수 없습니다</h2>
+    <div class="card">
+      <ol class="sum">
+        <li>극단에서 고른 집단은 아무 일이 없어도 다음번에 평균 쪽으로 돌아옵니다. 이것이 <b>평균으로의 회귀</b>예요. 하위 100곳은 지원 없이도 약 8점 올랐습니다.</li>
+        <li>이유는 점수에 섞인 <b>운</b>입니다. 극단에는 운이 한쪽으로 쏠린 학교가 모이고, 운은 해마다 다시 뽑혀요. 힘이 끌어당기는 게 아닙니다.</li>
+        <li>그래서 효과를 재려면 <b>비교 집단</b>이 필요합니다. 가능하면 무작위로 나누고, 충분히 크게요. <mark>효과 = 지원 쪽 변화 − 비교 쪽 변화</mark>. 이 세계에서는 10점 − 8점 = 2점이었어요.</li>
+      </ol>
+    </div>
+    <div class="cases">
+      <div class="card">
+        <span class="tag">실제 사례 · 칭찬과 꾸중</span>
+        <h3>"칭찬하면 못하고, 꾸짖으면 잘한다"</h3>
+        <p>심리학자 대니얼 카너먼은 1960년대 이스라엘 공군 비행 교관들에게 강의하다가 이런 반론을 들었습니다. 착륙을 멋지게 한 훈련생을 칭찬하면 다음엔 대개 더 못하고, 엉망으로 한 훈련생을 꾸짖으면 다음엔 대개 나아지니, 칭찬은 해롭고 꾸중이 약이라는 거였죠.</p>
+        <p>카너먼의 설명은 평균으로의 회귀였어요. 유난히 잘한 비행 뒤에는 칭찬이 없어도 평범한 비행이 오기 쉽고, 유난히 못한 비행 뒤도 마찬가지입니다. 교관이 본 것은 말의 효과가 아니라 운의 되돌아옴이었어요.</p>
+        <p class="src">출처: Daniel Kahneman, <i>Thinking, Fast and Slow</i> (2011), 17장 "Regression to the Mean" (국역 『생각에 관한 생각』). 이름의 유래: Francis Galton, "Regression towards mediocrity in hereditary stature" (1886). 키가 아주 큰 부모의 자녀는 부모보다 평균에 가까운 경향을 보고 붙인 이름입니다.</p>
+      </div>
+      <div class="card">
+        <span class="tag">다른 편과 잇기 · 포아송분포</span>
+        <h3>사고 다발 교차로에 카메라를 달았더니</h3>
+        <p>포아송분포 편에서는 교차로 100곳 가운데 한 해 사고가 유난히 많이 난 곳을 "사고 다발 교차로"로 지정할지 고민했습니다. 그런 곳에 단속 카메라를 달았더니 이듬해 사고가 줄었다면, 카메라 덕분일까요?</p>
+        <p>사고 건수에도 운이 크게 섞여 있어서, 카메라가 없었어도 줄었을 가능성이 큽니다. 그래서 교통 안전 연구에서는 카메라를 달지 않은 비슷한 교차로와 비교하거나, 회귀로 줄어들 몫을 따로 빼고 효과를 잽니다.</p>
+        <p class="src"><a href="https://claude.ai/artifact/CEEZTLFGfVHzSdZ24Gw8bk">포아송분포 편 보기</a></p>
+      </div>
+    </div>
+
+    <details class="card">
+      <summary>수식으로 번역하면</summary>
+      <p class="sm">기호를 누르면 본문의 어느 숫자인지 알려 드려요. 숫자는 본문과 같은 설명용 가상 수치입니다.</p>
+      <div class="fx">
+        <div><div class="k">3단계 · 점수 = 실력 + 운</div>
+          <div class="m"><button type="button" data-x="X">X</button> = <button type="button" data-x="T">T</button> + <button type="button" data-x="E">E</button></div></div>
+        <div><div class="k">3단계 · 점수 차이 가운데 실력이 차지하는 몫 (약 57%)</div>
+          <div class="m"><button type="button" data-x="rho">ρ</button> = <button type="button" data-x="sT">σ<sub>T</sub></button>² ÷ (<button type="button" data-x="sT">σ<sub>T</sub></button>² + <button type="button" data-x="sE">σ<sub>E</sub></button>²) = 8² ÷ (8² + 7²) = 64 ÷ 113 ≈ 0.57</div></div>
+        <div><div class="k">3단계 · 다음 해 기대 점수: 평균에서 떨어진 거리의 57%만 남는다</div>
+          <div class="m">다음 해 기대 점수 = <button type="button" data-x="mu">μ</button> + <button type="button" data-x="rho">ρ</button> × (작년 점수 − <button type="button" data-x="mu">μ</button>)<br>= 60 + 0.57 × (41 − 60) = 60 − 10.8 ≈ 49<br>49 − 41 ≈ 8점 회복 (= 3단계의 운 −8점이 사라진 만큼)</div></div>
+        <div><div class="k">4단계 · 비교 집단으로 잰 효과</div>
+          <div class="m">효과 = <button type="button" data-x="dT">Δ<sub>지원</sub></button> − <button type="button" data-x="dC">Δ<sub>비교</sub></button> ≈ 10 − 8 = 2</div></div>
+      </div>
+      <div id="fxo" aria-live="polite">기호를 눌러 보세요.</div>
+    </details>
+  </div>
+</section>
+
+<footer>
+  <div class="w">이 페이지의 학교, 점수, 지원 효과는 모두 설명용 가상 수치입니다. 모의실험 세계에서 학교 실력은 평균 60점, 표준편차 8점이고, 해마다 운이 표준편차 7점만큼 더해지며, 점수는 0~100점으로 자릅니다. 진짜 지원 효과는 2점이에요.<br>문과를 위한 확률·통계 · 13. 평균으로의 회귀 (쉬어 가기)</div>
+</footer>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+let spare=null;
+function rn(){if(spare!==null){const s=spare;spare=null;return s}let u=0;while(!u)u=Math.random();const v=Math.random(),r=Math.sqrt(-2*Math.log(u));spare=r*Math.sin(2*Math.PI*v);return r*Math.cos(2*Math.PI*v)}
+const clip=x=>Math.max(0,Math.min(100,x));
+const N=1000,K=100,EFF=2,B0=20,BW=2,NB=40;
+const mean=(ix,f)=>ix.reduce((s,i)=>s+f(i),0)/ix.length;
+const sg=(x,d=0)=>(x>=0?'+':'−')+Math.abs(x).toFixed(d);
+const r0=x=>Math.round(x);
+function make(){const a=[],y1=[],y2=[],e1=[],e2=[];for(let i=0;i<N;i++){a[i]=60+8*rn();e1[i]=7*rn();e2[i]=7*rn();y1[i]=clip(a[i]+e1[i]);y2[i]=clip(a[i]+e2[i])}
+  const idx=[...Array(N).keys()],o=idx.slice().sort((p,q)=>y1[p]-y1[q]),o2=idx.slice().sort((p,q)=>y2[p]-y2[q]);
+  return {a,e1,e2,y1,y2,lo:o.slice(0,K),hi:o.slice(N-K),lo2:o2.slice(0,K)}}
+function split(w){const p=w.lo.slice();for(let i=p.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[p[i],p[j]]=[p[j],p[i]]}return {t:p.slice(0,50),c:p.slice(50)}}
+function effects(w,s){const tr=mean(s.t,i=>clip(w.y2[i]+EFF)-w.y1[i]),cr=mean(s.c,i=>w.y2[i]-w.y1[i]);return {tr,cr,d:tr-cr}}
+const sd=v=>{const m=v.reduce((s,x)=>s+x,0)/v.length;return Math.sqrt(v.reduce((s,x)=>s+(x-m)**2,0)/v.length)};
+
+let W,loS,hiS;
+const st={paint:false,run:false,top:false,follow:null};
+let s3sort=false,S4=null,R4=null,rv=false;
+
+function newWorld(){W=make();loS=new Set(W.lo);hiS=new Set(W.hi);st.follow=null;S4=null;R4=null}
+
+/* 2단계 */
+const bin=y=>Math.min(NB-1,Math.max(0,Math.floor((y-B0)/BW)));
+function maxc(ys){const c=new Array(NB).fill(0);for(const y of ys)c[bin(y)]++;return Math.max(...c)}
+const cls2=i=>st.paint&&loS.has(i)?'lo':st.top&&hiS.has(i)?'hi':'';
+const rank=c=>c==='lo'?0:c==='hi'?1:2;
+function bricks(el,ys,H){
+  const cols=Array.from({length:NB},()=>[]);for(let i=0;i<N;i++)cols[bin(ys[i])].push(i);
+  cols.forEach(c=>c.sort((p,q)=>rank(cls2(p))-rank(cls2(q))));
+  el.innerHTML=`<div class="cols${H<4?' thin':''}">`+cols.map((c,k)=>`<div data-b="${k}">`+c.map(i=>`<i data-i="${i}" class="${cls2(i)}${st.follow===i?' f':''}" style="height:${H}px"></i>`).join('')+'</div>').join('')+'</div>';
+}
+for(const ax of $$('#s2 .axis'))ax.innerHTML=[20,40,60,80,100].map(v=>`<span style="left:${(v-B0)/(BW*NB)*100}%">${v}점</span>`).join('');
+function draw2(){
+  const H=Math.max(1.5,216/Math.max(maxc(W.y1),maxc(W.y2)));
+  bricks($('#b2a'),W.y1,H);
+  if(st.run)bricks($('#b2b'),W.y2,H);else $('#b2b').innerHTML='<div class="empty">아직 올해 시험을 치르지 않았어요.</div>';
+  const l1=mean(W.lo,i=>W.y1[i]),l2=mean(W.lo,i=>W.y2[i]);
+  $('#s2a').textContent=st.paint?r0(l1)+'점':'–';
+  $('#s2b').textContent=st.paint&&st.run?r0(l2)+'점':'–';
+  $('#s2c').textContent=st.paint&&st.run?sg(l2-l1,1)+'점':'–';
+  const tp=$('#s2top');
+  if(st.top&&st.run){const h1=mean(W.hi,i=>W.y1[i]),h2=mean(W.hi,i=>W.y2[i]);tp.hidden=false;tp.textContent=`이번 세계의 작년 상위 100곳: 작년 ${r0(h1)}점 → 올해 ${r0(h2)}점 (${sg(h2-h1,1)}점)`}else tp.hidden=true;
+  $('#p2').setAttribute('aria-pressed',st.paint);$('#r2').setAttribute('aria-pressed',st.run);
+  requestAnimationFrame(line2);
+}
+function line2(){
+  const svg=$('#ln2'),wr=$('#pw2'),k=st.follow,pk=$('#pk2');
+  svg.innerHTML='';if(k===null)return;
+  const R=wr.getBoundingClientRect(),c=el=>{const r=el.getBoundingClientRect();return [r.left+r.width/2-R.left,r.top+r.height/2-R.top]};
+  const e1=$(`#b2a [data-i="${k}"]`),e2=st.run?$(`#b2b [data-i="${k}"]`):null;
+  if(!e1)return;
+  const p1=c(e1);let s=`<circle cx="${p1[0]}" cy="${p1[1]}" r="6" fill="none" stroke="currentColor" stroke-width="2.5"/>`;
+  if(e2){const p2=c(e2);s+=`<line x1="${p1[0]}" y1="${p1[1]}" x2="${p2[0]}" y2="${p2[1]}" stroke="currentColor" stroke-width="2.5" stroke-dasharray="6 4"/><circle cx="${p2[0]}" cy="${p2[1]}" r="6" fill="none" stroke="currentColor" stroke-width="2.5"/>`}
+  svg.style.color='var(--ink)';svg.innerHTML=s;
+  const y1=W.y1[k],y2=W.y2[k],g=loS.has(k)?' (작년 하위 100곳)':hiS.has(k)?' (작년 상위 100곳)':'';
+  pk.innerHTML=`<b>학교 ${k+1}번${g}</b> · 작년 ${r0(y1)}점`+(st.run?` → 올해 ${r0(y2)}점 (<b>${sg(r0(y2)-r0(y1))}점</b>)`:' → 올해 시험을 치르면 선이 이어져요.');
+}
+const ro2=new ResizeObserver(()=>line2());ro2.observe($('#pw2'));
+function pickCol(e){const col=e.target.closest('[data-b]');if(!col)return;const is=[...col.children].map(x=>+x.dataset.i);if(!is.length)return;
+  const pr=is.filter(i=>cls2(i));const pool=pr.length?pr:is;st.follow=pool[Math.floor(Math.random()*pool.length)];draw2()}
+$('#b2a').addEventListener('click',pickCol);$('#b2b').addEventListener('click',pickCol);
+$('#p2').onclick=()=>{st.paint=true;draw2()};
+$('#r2').onclick=()=>{st.paint=true;st.run=true;draw2()};
+$('#t2').onclick=()=>{st.top=!st.top;$('#t2').setAttribute('aria-pressed',st.top);draw2()};
+$('#f2').onclick=()=>{const pool=st.paint?W.lo:[...Array(N).keys()];st.follow=pool[Math.floor(Math.random()*pool.length)];draw2()};
+$('#n2').onclick=()=>{newWorld();all()};
+
+/* 3단계 */
+function draw3(){
+  const ids=W.lo.slice();if(s3sort)ids.sort((p,q)=>W.e1[p]-W.e1[q]);
+  const M=Math.max(5,...ids.map(i=>Math.abs(W.e1[i])));
+  $('#l3').innerHTML=ids.map(i=>{const e=W.e1[i];return `<div><i class="${e<0?'n':'p'}" style="${e<0?'top':'bottom'}:50%;height:${Math.abs(e)/M*50}%"></i></div>`}).join('');
+  $('#t3').textContent=`작년 하위 100곳의 작년 운 (${s3sort?'운 순':'작년 점수 순'})`;
+  const neg=W.lo.filter(i=>W.e1[i]<0).length;$('#n3').textContent=`${neg}곳`;
+  const l1=mean(W.lo,i=>W.y1[i]),sk=mean(W.lo,i=>W.a[i]),lk=mean(W.lo,i=>W.e1[i]),l2=mean(W.lo,i=>W.y2[i]),lk2=mean(W.lo,i=>W.e2[i]);
+  $('#e3a').innerHTML=`<span class="lb">작년 (하위 100곳 평균)</span>점수 <b>${r0(l1)}</b> = 실력 <b>${r0(sk)}</b> + 운 <b class="a">${sg(lk)}</b>`;
+  $('#e3b').innerHTML=`<span class="lb">올해 (운을 새로 뽑음)</span>점수 <b>${r0(l2)}</b> = 실력 <b>${r0(sk)}</b> + 운 <b class="a">${sg(lk2)}</b>`;
+}
+$('#o3').onclick=()=>{s3sort=!s3sort;$('#o3').setAttribute('aria-pressed',s3sort);draw3()};
+
+/* 4단계 */
+function draw4(){
+  const ts=S4?new Set(S4.t):null;
+  $('#g4').innerHTML=W.lo.map(i=>`<i class="${ts?(ts.has(i)?'t':'c'):''}"></i>`).join('');
+  if(!R4){$('#br4').innerHTML='<p class="sm" style="margin:0">'+(S4?'이제 한쪽만 지원하고 1년을 돌려 보세요.':'반반 나눈 뒤 1년을 돌려 보세요.')+'</p>';return}
+  const sc=v=>Math.max(0,v)/14*100;
+  $('#br4').innerHTML=`<div><span>지원 50곳</span><i class="t" style="width:${sc(R4.tr)}%"></i><b>${sg(R4.tr,1)}</b></div><div><span>미지원 50곳</span><i class="c" style="width:${sc(R4.cr)}%"></i><b>${sg(R4.cr,1)}</b></div><div><span>차이 = 효과 추정</span><i class="d" style="width:${sc(R4.d)}%"></i><b>${sg(R4.d,1)}</b></div>`;
+}
+$('#s4b').onclick=()=>{S4=split(W);R4=null;draw4()};
+$('#r4').onclick=()=>{if(!S4)S4=split(W);R4=effects(W,S4);draw4()};
+
+/* 5단계 */
+function draw5(){
+  $('#m1a').textContent=sd(W.y1).toFixed(1)+'점';$('#m1b').textContent=sd(W.y2).toFixed(1)+'점';
+  $('#m1c').textContent=W.lo2.filter(i=>loS.has(i)).length+'곳';
+  const a=mean(W.lo2,i=>W.y2[i]),b=mean(W.lo2,i=>W.y1[i]);
+  $('#mn5').innerHTML=`<div><span>올해 점수</span><i style="width:${a}%"></i><b>${r0(a)}점</b></div><div><span>작년 점수</span><i class="c" style="width:${b}%"></i><b>${r0(b)}점</b></div>`;
+}
+$('#rv5').onclick=()=>{rv=true;$('#rv5').setAttribute('aria-pressed','true');$('#mn5').hidden=false;$('#rv5t').hidden=false};
+
+/* 확인 문제·오해 카드 */
+for(const q of $$('[data-q]'))q.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  for(const x of q.children)x.className='';const ok=!!b.dataset.ok;b.className=ok?'ok':'no';
+  const ex=q.nextElementSibling;ex.hidden=false;const vd=ex.querySelector('.vd');
+  if(q.id==='pred'){vd.textContent='';ex.querySelector('.ft').textContent=b.dataset.fb;return}
+  vd.className='vd '+(ok?'y':'n');vd.textContent=ok?'맞아요.':'다시 볼까요?';
+  if(!ok)for(const x of q.children)if(x.dataset.ok)x.className='ok';});
+
+/* 수식 상자 */
+const FX={X:'X는 한 학교의 점수예요. 3단계에서 하위 100곳의 작년 평균 점수는 약 41점이었습니다.',
+T:'T는 실력이에요. 해마다 거의 그대로인 부분으로, 하위 100곳의 평균 실력은 약 49점이었습니다.',
+E:'E는 운이에요. 해마다 새로 뽑히고 평균은 0점이에요. 하위 100곳의 작년 운은 평균 약 −8점이었습니다.',
+rho:'ρ는 학교끼리의 점수 차이 가운데 실력이 차지하는 몫이에요. 본문의 "약 57%"입니다.',
+sT:'σ_T는 학교끼리 실력이 얼마나 다른지를 재는 표준편차예요. 이 세계에서는 8점입니다.',
+sE:'σ_E는 운이 해마다 얼마나 흔들리는지를 재는 표준편차예요. 이 세계에서는 7점입니다.',
+mu:'μ는 전체 학교의 평균 점수예요. 이 세계에서는 60점입니다.',
+dT:'Δ지원은 지원을 받은 학교들의 1년 변화예요. 4단계에서 약 +10점이었습니다.',
+dC:'Δ비교는 지원을 받지 않은 비교 집단의 1년 변화예요. 회귀만으로 생긴 변화로, 약 +8점이었습니다.'};
+for(const b of $$('.fx button'))b.onclick=()=>{for(const x of $$('.fx button'))x.setAttribute('aria-pressed',x.dataset.x===b.dataset.x);$('#fxo').textContent=FX[b.dataset.x]};
+
+function all(){draw2();draw3();draw4();draw5()}
+newWorld();all();
+
+/* 같은 조건으로 1,000번 */
+setTimeout(()=>{let lo=0,hi=0,tr=0,cr=0,neg=0;const ds=[];const R=1000;
+  for(let r=0;r<R;r++){const w=make();lo+=mean(w.lo,i=>w.y2[i]-w.y1[i]);hi+=mean(w.hi,i=>w.y2[i]-w.y1[i]);const e=effects(w,split(w));tr+=e.tr;cr+=e.cr;ds.push(e.d);if(e.d<0)neg++}
+  ds.sort((a,b)=>a-b);
+  $('#bt2').textContent=`하위 100곳 ${sg(lo/R,1)}점, 상위 100곳 ${sg(hi/R,1)}점`;
+  $('#bt4').textContent=`같은 나누기를 새 1,000곳으로 1,000번 반복한 평균: 지원 ${sg(tr/R,1)}점, 미지원 ${sg(cr/R,1)}점, 차이 ${sg((tr-cr)/R,1)}점. 한 번의 차이는 100번 중 90번이 ${sg(ds[50],1)}~${sg(ds[949],1)}점 사이였고, ${Math.round(neg/R*100)}%는 지원 쪽이 덜 올랐습니다.`;
+},400);
+}
+</script>
+</body>
+</html>

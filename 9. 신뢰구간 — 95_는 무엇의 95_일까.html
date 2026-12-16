@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>9. 신뢰구간 — 95%는 무엇의 95%일까</title>
+<meta name="claude:search" content="신뢰구간의 뜻을 문과 성인 눈높이로 풀어 주는 인터랙티브 학습 페이지입니다. 독서율 조사 뉴스를 출발점으로, 참값을 아는 가상 세계에서 그물(구간)을 100번 던져 놓친 그물을 직접 세어 봅니다. 신뢰수준과 표본 크기, 치우친 표본의 효과를 슬라이더로 바꿔 보고 흔한 오해 카드와 확인 문제로 정리합니다. 확률·통계 강의, 통계 입문 인터랙티브 교재에 해당합니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121419);--ink:light-dark(#171a22,#eef0f5);--sub:light-dark(#5b6273,#a5acbc);--line:light-dark(#dfe2ea,#2c313e);--card:light-dark(#ffffff,#1a1d25);--acc:light-dark(#2f4fd8,#7d93ff);--pair:#f0a020;--hl:#ffd54a;--ok:light-dark(#2a8a57,#4cc27e);--tint:light-dark(color-mix(in srgb,#2f4fd8 6%,#fff),color-mix(in srgb,#7d93ff 8%,#121419));--band:light-dark(#2f4fd8,#26389c);--on:light-dark(#fff,#171a22)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all;overflow-x:clip}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+.w{max-width:1120px;margin:0 auto;padding:0 18px}
+section{padding:60px 0}section.alt{background:var(--tint)}
+h1,h2,h3{font-weight:900;line-height:1.2;margin:0 0 .5em}
+h2{font-size:clamp(27px,4.6vw,40px)}h3{font-size:21px;line-height:1.4}
+p{max-width:40em;margin:0 0 1em}small,.sm{font-size:14px;color:var(--sub)}
+.step{color:var(--acc);font-size:15px;font-weight:700;margin-bottom:6px}
+mark{background:linear-gradient(transparent 60%,var(--hl) 60%);color:inherit}
+.say{border-left:5px solid var(--acc);padding:6px 0 6px 16px;margin:18px 0;font-weight:500;max-width:40em}
+.card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:20px}
+.btn{min-height:44px;border-radius:12px;padding:6px 18px;font:inherit;font-size:16px;font-weight:700;border:2px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+.btn.sec{background:transparent;color:var(--ink)}
+.btn[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}
+.big{font-size:clamp(46px,8vw,56px);font-weight:900;color:var(--acc);line-height:1}
+.two{display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}}
+.choice{display:grid;gap:10px;margin:12px 0}
+.choice button{text-align:left;min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:16px;padding:10px 14px;cursor:pointer}
+.choice button.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card))}
+.choice button.no{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--card))}
+.fb{margin-top:10px}.fb:empty{display:none}
+input[type=range]{width:100%;height:44px;accent-color:var(--acc);margin:0}
+.lab{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-weight:700}
+.lab output{font-size:26px;font-weight:900;color:var(--acc)}
+.stats{display:flex;flex-wrap:wrap;gap:18px 28px;margin:14px 0}
+.stats div{display:grid}.stats span{font-size:14px;color:var(--sub)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;font-size:14px}
+.chips span{border:2px solid var(--line);border-radius:999px;padding:3px 12px;display:inline-flex;align-items:center;gap:6px}
+.dot{width:12px;height:12px;border-radius:3px;display:inline-block}
+:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--band);color:#fff;padding:48px 0 56px}
+.hero .w{display:grid;gap:28px;grid-template-columns:minmax(0,1fr);align-items:center}
+@media(min-width:860px){.hero .w{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.hero h1{font-size:clamp(34px,5.4vw,54px)}
+.kick{font-size:15px;font-weight:700;opacity:.85;margin-bottom:10px}
+.hero p{font-size:18px}
+.hero .card{color:var(--ink)}
+.news{border:2px solid var(--line);border-radius:14px;padding:14px 16px;margin:6px 0 14px}
+.news strong{display:block;font-size:19px;line-height:1.45}
+</style>
+<header class="hero" id="top">
+  <div class="w">
+    <div>
+      <div class="kick">문과를 위한 확률·통계</div>
+      <h1>신뢰구간<br>95%는 무엇의 95%일까</h1>
+      <p>뉴스는 조사 결과 옆에 "95% 신뢰구간"을 자주 붙입니다. 그런데 그 95%가 정확히 <b>무엇의</b> 95%인지 물으면, 대부분 머뭇거리죠.</p>
+      <p>오늘은 직접 구간을 100번 만들어 보면서 그 답을 찾아봅니다. 약 28분 걸려요.</p>
+    </div>
+    <div class="card" aria-labelledby="predQ">
+      <div class="step">1단계 · 예측</div>
+      <div class="news">
+        <span class="sm">어느 날의 뉴스</span>
+        <strong>성인 600명 조사, 지난 1년간 책을 한 권 이상 읽은 사람 43%<br>(95% 신뢰구간 39~47%)</strong>
+        <span class="sm">설명용 가상 수치입니다.</span>
+      </div>
+      <h3 id="predQ">"실제 독서율이 39~47% 안에 있을 확률이 95%다." 맞는 말일까요?</h3>
+      <div class="choice" id="pred">
+        <button type="button" data-v="yes">맞다. 그게 95% 신뢰구간의 뜻이다</button>
+        <button type="button" data-v="no">틀리다. 95%는 다른 것을 가리킨다</button>
+        <button type="button" data-v="idk">잘 모르겠다</button>
+      </div>
+      <div class="fb sm" id="predFb" aria-live="polite"></div>
+    </div>
+  </div>
+</header>
+
+<style>
+nav.top{background:var(--bg);border-bottom:2px solid var(--line);z-index:5}
+@media(min-width:900px){nav.top{position:sticky;top:0}}
+nav.top .w{display:flex;gap:6px;overflow-x:auto;padding-top:8px;padding-bottom:8px}
+nav.top a{flex:none;color:var(--ink);text-decoration:none;font-size:15px;font-weight:700;padding:10px 12px;border-radius:10px;min-height:44px;display:flex;align-items:center}
+nav.top a:hover{background:var(--tint)}
+</style>
+<nav class="top" aria-label="단계">
+  <div class="w">
+    <a href="#top">1 예측</a><a href="#s2">2 그물 던지기</a><a href="#s3">3 그물의 성능</a><a href="#s4">4 넓은 그물</a><a href="#s5">5 표본 늘리기</a><a href="#s6">6 치우친 그물</a><a href="#s7">7 흔한 오해</a><a href="#s8">8 정리</a>
+  </div>
+</nav>
+
+<style>
+.plot{position:relative;height:440px;padding-top:30px;border-bottom:2px solid var(--line)}
+.rows{display:flex;flex-direction:column}
+.r{height:4px;position:relative}
+.r i{position:absolute;top:1px;height:2px;background:var(--ok);border-radius:2px}
+.r b{position:absolute;top:0;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--ink)}
+.r.m i{top:0;height:4px;background:var(--acc)}
+.tl,.aim{position:absolute;top:0;bottom:0;width:0;border-left:2px solid var(--ink)}
+.aim{border-left:2px dashed var(--pair)}
+.tl span,.aim span{position:absolute;top:2px;left:6px;white-space:nowrap;font-size:14px;font-weight:700;background:var(--card);padding:0 4px;border-radius:4px}
+.aim span{top:2px;right:6px;left:auto;color:var(--ink)}
+.axis{position:relative;height:26px;font-size:14px;color:var(--sub)}
+.axis span{position:absolute;transform:translateX(-50%);top:4px}
+.fig{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:16px 18px}
+.figt{font-weight:700;font-size:15px;margin-bottom:6px}
+</style>
+<section id="s2">
+  <div class="w two">
+    <div>
+      <div class="step">2단계 · 그물 던져 보기</div>
+      <h2>참값을 아는 세계에서 그물을 던져 봅시다</h2>
+      <p>현실에서는 실제 독서율(참값)을 아무도 모릅니다. 그래서 오늘은 반칙을 하나 쓸게요. <mark>실제 독서율이 45%라고 정해 둔 가상의 나라</mark>를 만들고, 거기서 600명씩 뽑아 조사합니다.</p>
+      <p>조사 결과가 나오면 그 결과를 가운데 두고 양옆으로 약 4%p씩 벌린 구간을 만듭니다. 이 구간을 <b>그물</b>이라고 부를게요. 뉴스의 39~47%도 43% ± 4%p짜리 그물입니다. 이 폭이 어디서 나오는지는 5단계와 맨 끝 수식 상자에서 다룹니다.</p>
+      <p>그물이 참값 45%를 덮으면 <b style="color:var(--ok)">잡은 그물</b>(초록, 가는 막대), 덮지 못하면 <b style="color:var(--acc)">놓친 그물</b>(남색, 굵은 막대)입니다. 자, 직접 던져 볼까요?</p>
+      <div class="row">
+        <button class="btn" type="button" id="one">한 번 던지기</button>
+        <button class="btn" type="button" id="hund">100번 던지기</button>
+        <button class="btn sec" type="button" id="clr">다시</button>
+      </div>
+      <div class="fb card sm" id="last" aria-live="polite" style="padding:14px 16px"></div>
+      <div class="stats">
+        <div><span>던진 그물</span><b class="big" id="nT" style="color:var(--ink)">0</b></div>
+        <div><span>놓친 그물</span><b class="big" id="nM">0</b></div>
+      </div>
+      <p id="s2msg" class="say" hidden></p>
+    </div>
+    <div class="fig">
+      <div class="figt">던진 그물 (한 줄 = 조사 한 번, 점 = 조사 결과)</div>
+      <div class="plot" id="p2"></div><div class="axis" id="a2"></div>
+      <div class="chips"><span><i class="dot" style="background:var(--ok)"></i>잡은 그물 <b id="c2a">0</b></span><span><i class="dot" style="background:var(--acc)"></i>놓친 그물 <b id="c2b">0</b></span></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.one{position:relative;height:120px;margin-top:10px}
+.one .bar{position:absolute;top:58px;height:14px;border-radius:8px;background:var(--sub)}
+.one .pt{position:absolute;top:56px;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:var(--ink);border:3px solid var(--card)}
+.one .end{position:absolute;top:80px;transform:translateX(-50%);font-size:14px;font-weight:700}
+.one .veil{position:absolute;top:0;bottom:0;left:0;right:0;display:grid;place-items:start center;font-weight:900;font-size:15px;color:var(--sub)}
+.one .tl{top:24px;bottom:0}
+.one.hit .bar{background:var(--ok)}.one.miss .bar{background:var(--acc)}
+</style>
+<section id="s3" class="alt">
+  <div class="w two">
+    <div>
+      <div class="step">3단계 · 95%는 그물의 성능이다</div>
+      <h2>던지기 전의 95%, 던진 뒤의 그물 하나</h2>
+      <p>2단계에서 100번 던지면 대개 95개 안팎이 잡고, 5개 안팎이 놓칩니다. 몇 번을 다시 해도 비슷해요. 이게 바로 "95%"의 정체입니다. <mark>이 방법으로 그물을 만들면, 100번 중 약 95번은 참값을 잡는다.</mark> 그물을 짜는 <b>방법의 성능</b>이죠.</p>
+      <p>그런데 현실의 조사 기관은 그물을 딱 <b>한 번</b> 던지고, 참값 선은 보이지 않습니다. 오른쪽이 바로 그 상황이에요. 참값을 가려 둔 채로 그물 하나만 보여 드릴게요.</p>
+      <div class="card">
+        <h3>이 그물에 대해 맞는 말은 무엇일까요?</h3>
+        <div class="choice" id="q3">
+          <button type="button" data-v="a">이 그물이 참값을 잡았을 확률은 95%다</button>
+          <button type="button" data-v="b">이미 잡았거나 놓쳤거나 둘 중 하나로 정해져 있다. 우리가 모를 뿐이다</button>
+        </div>
+        <div class="fb" id="q3fb" aria-live="polite"></div>
+      </div>
+    </div>
+    <div class="fig">
+      <div class="figt">그물 하나 (참값은 가려져 있음)</div>
+      <div class="one" id="one3"></div>
+      <div class="axis" id="a3"></div>
+      <div class="row">
+        <button class="btn" type="button" id="reveal">가림 열기</button>
+        <button class="btn sec" type="button" id="reroll">다른 그물로</button>
+      </div>
+      <p class="sm" id="r3" aria-live="polite"></p>
+    </div>
+  </div>
+  <div class="w">
+    <p class="say" id="predBack">던지기 전에는 "100번 중 95번 잡는 방법"이라고 말할 수 있습니다. 하지만 던진 뒤의 그물 하나는 잡았든 놓쳤든 이미 결과가 정해져 있어요. 그래서 "39~47% 안에 있을 확률이 95%"는 엄밀히 말하면 틀린 표현입니다. 바른 표현은 "<mark>100번 중 95번 맞는 방법으로 만든 구간이 39~47%다</mark>"입니다.</p>
+  </div>
+</section>
+
+<section id="s4">
+  <div class="w two">
+    <div>
+      <div class="step">4단계 · 넓은 그물, 좁은 그물</div>
+      <h2>더 확신하고 싶으면 그물을 넓혀야 합니다</h2>
+      <p>95%가 마음에 안 들면 99%로 올리면 되지 않을까요? 됩니다. 다만 대가가 있어요. 오른쪽 그물 100개는 같은 조사 결과로 만든 것입니다. 신뢰수준만 바꿔 보세요.</p>
+      <div class="row seg" role="group" aria-label="신뢰수준">
+        <button class="btn sec" type="button" data-z="1.645" aria-pressed="false">90%</button>
+        <button class="btn sec" type="button" data-z="1.96" aria-pressed="true">95%</button>
+        <button class="btn sec" type="button" data-z="2.576" aria-pressed="false">99%</button>
+        <button class="btn sec" type="button" id="new4">새로 조사하기</button>
+      </div>
+      <div class="stats">
+        <div><span>그물 폭 (약)</span><b class="big" id="w4"></b></div>
+        <div><span>놓친 그물</span><b class="big" id="m4"></b></div>
+      </div>
+      <p>90%면 폭이 약 ±3.3%p로 좁지만 10개 안팎을 놓치고, 99%면 거의 놓치지 않는 대신 폭이 약 ±5.2%p로 넓어집니다.</p>
+      <p class="say">확신과 정밀함은 맞바꿈입니다. "독서율은 0~100% 사이"라고 하면 100% 확신할 수 있지만, 아무 정보도 없죠. 95%는 그 사이에서 널리 쓰이는 관례일 뿐, 정답이 아닙니다.</p>
+    </div>
+    <div class="fig">
+      <div class="figt">같은 조사 100번, 신뢰수준만 바꾼 그물</div>
+      <div class="plot" id="p4"></div><div class="axis" id="a4"></div>
+      <div class="chips"><span><i class="dot" style="background:var(--ok)"></i>잡은 그물 <b id="c4a"></b></span><span><i class="dot" style="background:var(--acc)"></i>놓친 그물 <b id="c4b"></b></span></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.link{display:grid;gap:14px;grid-template-columns:minmax(0,1fr);align-items:center;margin-top:22px}
+@media(min-width:620px){.link{grid-template-columns:150px minmax(0,1fr)}}
+.ruler{display:flex;flex-direction:column;gap:6px}
+.ruler div{height:14px;border-radius:4px;background:var(--acc)}
+a{color:var(--acc);font-weight:700}
+</style>
+<section id="s5" class="alt">
+  <div class="w two">
+    <div>
+      <div class="step">5단계 · 표본을 늘리면</div>
+      <h2>더 많이 물어보면 그물이 좁아집니다</h2>
+      <p>확신(95%)은 그대로 두고 그물을 좁히는 방법도 있습니다. 더 많은 사람에게 물어보는 거예요. 슬라이더로 조사 인원을 바꿔 보세요.</p>
+      <div class="lab"><label for="n5">조사 인원</label><output id="n5o"></output></div>
+      <input type="range" id="n5" min="0" max="5" step="1" value="3" aria-describedby="n5o">
+      <div class="stats">
+        <div><span>그물 폭 (약)</span><b class="big" id="w5"></b></div>
+        <div><span>놓친 그물</span><b class="big" id="m5"></b></div>
+      </div>
+      <p>600명에서 2,400명으로 <b>4배</b> 늘리면 폭은 ±4%p에서 ±2%p로 <mark>절반</mark>이 됩니다. 2배가 아니라 4배를 늘려야 절반이 되는 셈이라, 정밀함은 비쌉니다. 그래도 놓친 그물 수는 어느 크기에서나 100개 중 5개 안팎이에요. 95%라는 성능은 그대로이고, 그물만 촘촘해집니다.</p>
+      <div class="card link">
+        <div class="ruler" aria-hidden="true"><div style="width:100%"></div><div style="width:50%"></div></div>
+        <div><b>정규분포 ②에서 만난 '자'</b><br><span class="sm">여론조사 오차범위를 다룰 때, 평균이 흩어지는 폭을 재는 자를 썼습니다. 표본이 4배면 자가 절반이 되었죠. 그물 폭은 그 자의 1.96칸입니다(95%일 때). 앞 편을 안 읽으셨어도 괜찮아요. "많이 물을수록 결과가 덜 흔들린다"만 기억하면 됩니다. <a href="https://claude.ai/artifact/JTVvnhnscvTT4RHA8qtB69">정규분포 ② 보기</a></span></div>
+      </div>
+    </div>
+    <div class="fig">
+      <div class="figt">조사 100번 (신뢰수준 95%)</div>
+      <div class="plot" id="p5"></div><div class="axis" id="a5"></div>
+      <div class="chips"><span><i class="dot" style="background:var(--ok)"></i>잡은 그물 <b id="c5a"></b></span><span><i class="dot" style="background:var(--acc)"></i>놓친 그물 <b id="c5b"></b></span></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.case{border-color:var(--pair)}
+.case .tag{display:inline-block;font-size:14px;font-weight:700;background:var(--pair);color:#171a22;border-radius:999px;padding:2px 12px;margin-bottom:8px}
+</style>
+<section id="s6">
+  <div class="w two">
+    <div>
+      <div class="step">6단계 · 치우친 그물은 계속 빗나간다</div>
+      <h2>표본이 치우치면 많이 물을수록 더 틀립니다</h2>
+      <p>지금까지는 600명을 <b>골고루</b> 뽑았습니다. 그런데 만약 책 읽는 사람이 응답을 더 잘 해 준다면 어떨까요? 서점 앞에서 조사하거나, 독서 앱 회원에게만 물으면 그렇게 되겠죠.</p>
+      <p>치우침 슬라이더를 올리면 조사가 참값보다 그만큼 높은 곳(주황 점선)을 겨냥합니다. 그다음 조사 인원을 늘려 보세요.</p>
+      <div class="lab"><label for="b6">치우침</label><output id="b6o"></output></div>
+      <input type="range" id="b6" min="0" max="8" step="1" value="5">
+      <div class="lab"><label for="n6">조사 인원</label><output id="n6o"></output></div>
+      <input type="range" id="n6" min="0" max="5" step="1" value="3">
+      <div class="stats">
+        <div><span>놓친 그물</span><b class="big" id="m6"></b></div>
+      </div>
+      <p class="say" id="s6say">치우침이 있으면 표본을 늘릴수록 그물이 좁아지면서 엉뚱한 곳을 더 단단히 덮습니다. 신뢰구간이 막아 주는 것은 <mark>우연히 생기는 오차</mark>뿐이에요. 뽑는 방법이 치우친 오차는 막지 못합니다.</p>
+    </div>
+    <div class="fig">
+      <div class="figt">치우친 조사 100번 (신뢰수준 95%)</div>
+      <div class="plot" id="p6"></div><div class="axis" id="a6"></div>
+      <div class="chips"><span><i class="dot" style="background:var(--ok)"></i>잡은 그물 <b id="c6a"></b></span><span><i class="dot" style="background:var(--acc)"></i>놓친 그물 <b id="c6b"></b></span><span><i class="dot" style="background:var(--pair)"></i>겨냥한 곳</span></div>
+    </div>
+  </div>
+  <div class="w">
+    <div class="card case" style="margin-top:28px">
+      <span class="tag">실제 사례</span>
+      <h3>240만 명에게 묻고도 빗나간 여론조사 (1936)</h3>
+      <p>1936년 미국 대선에서 잡지 <i>Literary Digest</i>는 엽서 약 1,000만 장을 보내 약 240만 장을 돌려받았습니다(회수율 약 24%). 결과는 공화당 랜던 후보 득표율 약 57% 예측이었죠. 실제로는 루스벨트가 약 61%를 얻어 크게 이겼습니다.</p>
+      <p>명단은 주로 잡지 구독자, 전화번호부, 자동차 등록부에서 나왔고, 응답한 사람들도 치우쳐 있었다는 분석이 있습니다. 240만 명이면 우연한 오차로 생기는 그물 폭은 0.1%p도 안 됩니다. 그런데 그물이 통째로 엉뚱한 곳을 겨냥한 거예요. 오른쪽 그림에서 치우침을 높이고 인원을 최대로 늘린 모습과 같습니다.</p>
+      <p class="sm">출처: Lusinchi, D. (2012). "President" Landon and the 1936 Literary Digest Poll: Were Automobile and Telephone Owners to Blame? <i>Social Science History</i> 36(1), 23–54. 예측치 57.1%는 Literary Digest 1936년 10월 31일 호 집계. 실제 득표율은 1936년 미국 대선 공식 집계(루스벨트 60.8%, 랜던 36.5%).</p>
+    </div>
+  </div>
+</section>
+
+<style>
+.myths{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.myths{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.myths .card h3{font-size:19px}
+.yn{display:flex;gap:10px;margin:10px 0}
+.yn button{flex:1}
+.myths .ans{display:none}.myths .open .ans{display:block}
+</style>
+<section id="s7" class="alt">
+  <div class="w">
+    <div class="step">7단계 · 흔한 오해</div>
+    <h2>맞는 말일까요?</h2>
+    <p>신뢰구간은 전문가도 자주 헷갈리는 개념입니다. 카드마다 먼저 답해 보고, 해설을 확인해 보세요.</p>
+    <div class="myths">
+      <div class="card" data-ans="no">
+        <h3>"95% 그물로 조사를 20번 했다면, 20개 모두 참값을 잡았을 것이다."</h3>
+        <div class="yn"><button class="btn sec" type="button" data-v="yes">맞다</button><button class="btn sec" type="button" data-v="no">아니다</button></div>
+        <div class="ans"><p class="fb"></p><p>2단계에서 100개를 던지면 대개 5개 안팎이 놓쳤죠. 20개라면 평균 <b>1개</b>는 놓칩니다. 더 곤란한 건, 3단계에서 봤듯 그게 어느 조사인지 알 수 없다는 점이에요. 조사를 많이 모아 볼수록 "어딘가엔 빗나간 그물이 섞여 있다"고 생각해야 합니다.</p></div>
+      </div>
+      <div class="card" data-ans="no">
+        <h3>"95% 신뢰구간이 39~47%라면, 실제 독서율은 이 범위 밖일 수 없다."</h3>
+        <div class="yn"><button class="btn sec" type="button" data-v="yes">맞다</button><button class="btn sec" type="button" data-v="no">아니다</button></div>
+        <div class="ans"><p class="fb"></p><p>밖일 수 있습니다. 2단계 그림의 남색 굵은 막대가 바로 참값이 그물 밖에 있는 경우였어요. 골고루 뽑아도 100번 중 5번 안팎은 그렇고, 6단계처럼 표본이 치우치면 훨씬 자주 그렇습니다. 신뢰구간은 울타리가 아니라 <mark>그럴듯한 범위</mark>입니다.</p></div>
+      </div>
+      <div class="card" data-ans="no">
+        <h3>"같은 방법으로 다시 조사하면, 95% 확률로 결과가 39~47% 안에 나온다."</h3>
+        <div class="yn"><button class="btn sec" type="button" data-v="yes">맞다</button><button class="btn sec" type="button" data-v="no">아니다</button></div>
+        <div class="ans"><p class="fb"></p><p>95%는 그물이 <b>참값</b>을 잡는 비율이지, 다음 조사 결과(점)를 잡는 비율이 아닙니다. 다음 조사 결과는 43%가 아니라 참값 45% 주변에 흩어지고, 이번 결과도 흔들렸으니 흔들림이 두 번 겹치죠. 2단계처럼 100번 조사해서, 첫 번째 그물 안에 나머지 99개의 점이 몇 개 들어가는지 세어 보면 평균 <b>약 83개</b>입니다. 계산은 맨 끝 수식 상자에 있어요.</p>
+        <button class="btn sec" type="button" id="cnt7">직접 세어 보기</button><p class="sm" id="cnt7o" aria-live="polite" style="margin-top:8px"></p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.sum{display:grid;gap:14px;grid-template-columns:minmax(0,1fr);margin:18px 0 28px;padding:0;list-style:none}
+@media(min-width:760px){.sum{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sum li{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:18px 20px}
+.sum b{display:block;font-size:19px;margin-bottom:4px}
+.next{background:var(--band);color:#fff;border:0}
+.next a{color:#fff}
+details.card summary{cursor:pointer;font-weight:900;font-size:21px;min-height:44px;display:flex;align-items:center}
+.f{font-size:19px;line-height:2;margin:10px 0}
+.f button{font:inherit;font-weight:700;border:2px solid var(--acc);background:var(--tint);color:var(--ink);border-radius:10px;padding:2px 10px;min-height:44px;cursor:pointer}
+.calc{background:var(--tint);border-radius:14px;padding:14px 16px;margin:12px 0;font-variant-numeric:tabular-nums}
+</style>
+<section id="s8">
+  <div class="w">
+    <div class="step">8단계 · 정리</div>
+    <h2>신뢰구간을 읽는 네 문장</h2>
+    <ul class="sum">
+      <li><b>신뢰구간은 그물이다</b>조사 결과를 가운데 두고 양옆으로 벌린 범위입니다. 참값을 잡으려고 던지는 그물이죠.</li>
+      <li><b>95%는 방법의 성능이다</b>이 방법으로 100번 던지면 약 95번 잡습니다. 던진 뒤의 그물 하나는 잡았거나 놓쳤거나, 둘 중 하나입니다.</li>
+      <li><b>확신과 정밀함은 맞바꿈이다</b>신뢰수준을 올리면 넓어지고, 표본을 4배 늘리면 폭이 절반이 됩니다.</li>
+      <li><b>치우침은 막지 못한다</b>그물은 우연한 오차만 다룹니다. 뽑는 방법이 치우치면 아무리 많이 물어도 빗나갑니다.</li>
+    </ul>
+
+    <div class="two">
+      <div class="card">
+        <h3>확인 문제 1</h3>
+        <p>"이번 조사의 95% 신뢰구간은 51~57%"라는 기사를 가장 바르게 읽은 것은?</p>
+        <div class="choice" data-q data-ok="c">
+          <button type="button" data-v="a">실제 값이 51~57% 안에 있을 확률이 95%다</button>
+          <button type="button" data-v="b">응답자의 95%가 51~57%라고 답했다</button>
+          <button type="button" data-v="c">100번 중 약 95번 참값을 잡는 방법으로 만든 범위가 51~57%다</button>
+        </div>
+        <p class="fb" data-ex="3단계에서 본 대로, 95%는 그물을 만드는 방법의 성능입니다. 이번 범위 하나가 맞았는지는 알 수 없어요."></p>
+      </div>
+      <div class="card">
+        <h3>확인 문제 2</h3>
+        <p>그물 폭 ±4%p를 ±2%p로 줄이고 싶습니다. 신뢰수준은 95% 그대로 둔다면, 조사 인원을 몇 배로 늘려야 할까요?</p>
+        <div class="choice" data-q data-ok="b">
+          <button type="button" data-v="a">2배</button>
+          <button type="button" data-v="b">4배</button>
+          <button type="button" data-v="c">어떤 인원이든 폭은 그대로다</button>
+        </div>
+        <p class="fb" data-ex="5단계에서 600명을 2,400명으로 4배 늘렸을 때 폭이 절반이 되었습니다. 단, 6단계처럼 표본이 치우쳤다면 인원을 늘려도 소용없어요."></p>
+      </div>
+    </div>
+
+    <div class="card case" style="margin-top:22px">
+      <span class="tag">실제 사례</span>
+      <h3>미국 인구조사국은 모든 추정치에 90% 그물을 붙입니다</h3>
+      <p>미국 인구조사국의 지역사회조사(ACS)는 해마다 수백만 가구 주소에 연락해 지역별 소득, 통근, 주거 같은 수치를 추정합니다. 발표하는 모든 추정치에는 오차범위가 함께 붙는데, 기준 신뢰수준이 95%가 아니라 <b>90%</b>예요. 4단계의 90% 그물(자 1.645칸)이 바로 이것입니다. 95%가 필요한 사용자는 1.96 ÷ 1.645를 곱해 그물을 넓혀 쓰라고 안내합니다.</p>
+      <p class="sm">출처: U.S. Census Bureau (2018). <i>Using American Community Survey Estimates and Margins of Error</i> (webinar slides). census.gov</p>
+    </div>
+
+    <div class="card next" style="margin-top:22px">
+      <div style="font-weight:700;font-size:15px;opacity:.85">다음 주제 예고 · t분포</div>
+      <h3 style="color:#fff">표본이 몇 개뿐이라면, 그물을 어떻게 짜야 할까요?</h3>
+      <p>오늘은 600명처럼 넉넉한 표본만 다뤘습니다. 표본이 몇 개 안 되면 "자"의 길이부터 흔들려서, 1.96칸 그물로는 95%를 못 잡아요. 다음 주제에서는 그럴 때 그물을 얼마나 넓혀야 하는지 알아봅니다.</p>
+      <p style="margin:0"><a href="https://claude.ai/artifact/59JQXqi5BwbBx8zxwzwDcS">t분포 보기</a></p>
+    </div>
+
+    <details class="card" style="margin-top:22px">
+      <summary>수식으로 번역하면</summary>
+      <p class="sm">기호를 누르면 본문의 어느 숫자인지 알려 드립니다.</p>
+      <div class="f" role="group" aria-label="신뢰구간 식의 기호">
+        <button type="button" data-k="ph">p̂</button> ± <button type="button" data-k="z">z</button> × √( <button type="button" data-k="ph">p̂</button>(1 − <button type="button" data-k="ph">p̂</button>) ÷ <button type="button" data-k="n">n</button> )
+      </div>
+      <p class="say" id="fx" aria-live="polite">기호를 하나 눌러 보세요.</p>
+      <div class="calc"><b>뉴스의 그물 (1단계)</b><br>0.43 ± 1.96 × √(0.43 × 0.57 ÷ 600)<br>= 0.43 ± 1.96 × 0.0202<br>= 0.43 ± 0.040 → <b>39%~47%</b></div>
+      <div class="calc"><b>신뢰수준별 그물 폭 (4단계, 참값 45%·600명 기준)</b><br>√(0.45 × 0.55 ÷ 600) = 0.0203, 즉 자 한 칸 ≈ 2.03%p<br>90%: 1.645 × 2.03 ≈ ±3.3%p · 95%: 1.96 × 2.03 ≈ ±4.0%p · 99%: 2.576 × 2.03 ≈ ±5.2%p<br><span class="sm">본문 그물은 각자 자기 조사 결과(p̂)로 폭을 계산하므로 그물마다 조금씩 다릅니다.</span></div>
+      <div class="calc"><b>표본을 4배로 (5단계)</b><br>√(0.45 × 0.55 ÷ 2,400) = 0.0102 → 1.96 × 1.02 ≈ ±2.0%p<br>n이 4배면 √4 = 2이므로, 폭은 1/2</div>
+      <div class="calc"><b>95%의 뜻 (3단계)</b><br>던지기 전: P( p̂ − 1.96 × 자 ≤ 참값 ≤ p̂ + 1.96 × 자 ) ≈ 0.95<br>여기서 흔들리는 것은 p̂(그물)이고, 참값은 고정된 수입니다.</div>
+      <div class="calc"><b>다음 조사가 이번 그물 안에 들 비율 (7단계)</b><br>두 조사 결과의 차이는 자의 √2 ≈ 1.414배만큼 흩어짐<br>1.96 ÷ 1.414 ≈ 1.39칸 → 정규분포에서 ±1.39칸 안은 약 <b>83%</b></div>
+    </details>
+  </div>
+</section>
+
+<style>
+footer{border-top:2px solid var(--line);padding:28px 0 40px;font-size:14px;color:var(--sub)}
+</style>
+<footer>
+  <div class="w">
+    <p>이 페이지의 독서율, 조사 인원, 조사 결과는 설명용 가상 수치입니다. 실제 사례 카드는 출처를 밝혔습니다.</p>
+    <p>문과를 위한 확률·통계 · 신뢰구간</p>
+  </div>
+</footer>
+
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const P=.45, NS=[100,150,300,600,1200,2400];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fmt=v=>v.toFixed(1).replace('.0','');
+const binom=(n,p)=>{let k=0;for(let i=0;i<n;i++)if(Math.random()<p)k++;return k};
+const mk=(ph,n,z)=>{const se=Math.sqrt(ph*(1-ph)/n),lo=ph-z*se,hi=ph+z*se;return{c:ph*100,lo:lo*100,hi:hi*100,hit:lo<=P&&P<=hi,k:Math.round(ph*n),n}};
+const throwNet=(n,z=1.96,b=0)=>mk(binom(n,P+b/100)/n,n,z);
+
+function draw(el,nets,o){
+  const L=o.lo,H=o.hi,x=v=>Math.max(0,Math.min(100,(v-L)/(H-L)*100));
+  let h='<div class="rows">'+nets.map(n=>`<div class="r${n.hit?'':' m'}"><i style="left:${x(n.lo)}%;width:${x(n.hi)-x(n.lo)}%"></i><b style="left:${x(n.c)}%"></b></div>`).join('')+'</div>';
+  if(o.aim!=null&&o.aim!==45)h+=`<div class="aim" style="left:${x(o.aim)}%"><span>겨냥 ${o.aim}%</span></div>`;
+  h+=`<div class="tl" style="left:${x(45)}%"><span>참값 45%</span></div>`;
+  el.innerHTML=h;
+}
+function axis(el,L,H,st=5){let h='';for(let v=L;v<=H;v+=st)h+=`<span style="left:${(v-L)/(H-L)*100}%">${v}%</span>`;el.innerHTML=h}
+const chips=(a,b,nets)=>{const m=nets.filter(n=>!n.hit).length;$(a).textContent=nets.length-m;$(b).textContent=m;return m};
+
+/* 1단계 */
+let pred=null;
+$$('#pred button').forEach(b=>b.addEventListener('click',()=>{
+  pred=b.dataset.v;$$('#pred button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  $$('#pred button').forEach(x=>x.classList.toggle('no',x===b));
+  $('#predFb').textContent='예측을 기록했어요. 답은 3단계에서 확인합니다. 아래로 내려가 그물을 던져 볼까요?';
+}));
+
+/* 2단계 */
+let n2=[];
+const R2={lo:30,hi:60};
+axis($('#a2'),30,60);
+function up2(){
+  draw($('#p2'),n2,R2);const m=chips('#c2a','#c2b',n2);
+  $('#nT').textContent=n2.length;$('#nM').textContent=m;
+  const s=$('#s2msg');
+  if(n2.length>=100){s.hidden=false;s.innerHTML=`100개 중 <b>${m}개</b>를 놓쳤습니다. "다시"를 누르고 몇 번 더 던져 보세요. 매번 조금씩 다르지만, 놓친 그물은 늘 5개 안팎에 머뭅니다.`}else s.hidden=true;
+}
+function desc(t){return `${t.n.toLocaleString()}명 중 ${t.k}명(${fmt(t.c)}%)이 읽었다 → 그물 ${fmt(t.lo)}~${fmt(t.hi)}% → 참값 45%를 <b style="color:${t.hit?'var(--ok)':'var(--acc)'}">${t.hit?'잡았어요':'놓쳤어요'}</b>`}
+function last(t){$('#last').innerHTML='방금 던진 그물: '+desc(t)}
+$('#one').addEventListener('click',()=>{if(n2.length>=100)n2=[];const t=throwNet(600);n2.push(t);last(t);up2()});
+let anim=null;
+$('#hund').addEventListener('click',()=>{
+  if(anim)return;if(n2.length>=100)n2=[];
+  if(RM){while(n2.length<100)n2.push(throwNet(600));last(n2[99]);up2();return}
+  const step=()=>{for(let i=0;i<4&&n2.length<100;i++)n2.push(throwNet(600));last(n2[n2.length-1]);up2();anim=n2.length<100?requestAnimationFrame(step):null};
+  anim=requestAnimationFrame(step);
+});
+$('#clr').addEventListener('click',()=>{if(anim){cancelAnimationFrame(anim);anim=null}n2=[];$('#last').innerHTML='';up2()});
+up2();
+
+/* 3단계 */
+let t3;
+const L3=34,H3=56;axis($('#a3'),L3,H3,2);
+function show3(open){
+  const x=v=>(v-L3)/(H3-L3)*100,e=$('#one3');
+  e.className='one'+(open?(t3.hit?' hit':' miss'):'');
+  e.innerHTML=`<div class="bar" style="left:${x(t3.lo)}%;width:${x(t3.hi)-x(t3.lo)}%"></div><div class="pt" style="left:${x(t3.c)}%"></div><span class="end" style="left:${x(t3.lo)}%">${fmt(t3.lo)}%</span><span class="end" style="left:${x(t3.hi)}%">${fmt(t3.hi)}%</span>`+(open?`<div class="tl" style="left:${x(45)}%"><span>참값 45%</span></div>`:'<div class="veil">참값: ?</div>');
+  $('#r3').innerHTML=open?(t3.hit?'이 그물은 <b>잡았습니다</b>. 95% 확률로 잡은 게 아니라, 그냥 잡은 거예요.':'이 그물은 <b>놓쳤습니다</b>. 100번 중 5번 안팎 나오는 바로 그 그물이에요. 가리고 있을 때는 아무도 몰랐죠.'):`조사 결과 ${fmt(t3.c)}%, 그물 ${fmt(t3.lo)}~${fmt(t3.hi)}%`;
+}
+function roll3(){t3=throwNet(600);show3(false)}
+$('#reveal').addEventListener('click',()=>show3(true));
+$('#reroll').addEventListener('click',roll3);
+roll3();
+$$('#q3 button').forEach(b=>b.addEventListener('click',()=>{
+  const ok=b.dataset.v==='b';
+  $$('#q3 button').forEach(x=>x.classList.remove('ok','no'));b.classList.add(ok?'ok':'no');
+  const pm={yes:'1단계에서 "맞다"를 고르셨죠. 가장 많이 하는 선택이고, 이제 왜 엄밀히는 틀린지 보입니다.',no:'1단계에서 "틀리다"를 고르셨죠. 정확했습니다.',idk:'1단계에서 "잘 모르겠다"를 고르셨죠. 이제 답이 보입니다.'};
+  $('#q3fb').innerHTML=(ok?'<b style="color:var(--ok)">맞아요.</b> ':'<b style="color:var(--acc)">아쉬워요.</b> ')+'참값은 고정된 수이고, 그물도 이미 던져졌습니다. 둘의 위치는 이미 정해져 있어요. "가림 열기"를 눌러 확인해 보세요. 95%는 던지기 <b>전</b>, 방법에 붙는 숫자입니다.'+(pred?'<br><span class="sm">'+pm[pred]+'</span>':'');
+}));
+
+/* 4단계 */
+let base4=[],z4=1.96;axis($('#a4'),30,60);
+function new4(){base4=Array.from({length:100},()=>binom(600,P)/600);up4()}
+function up4(){const nets=base4.map(ph=>mk(ph,600,z4));draw($('#p4'),nets,{lo:30,hi:60});const m=chips('#c4a','#c4b',nets);$('#m4').textContent=m+'개';$('#w4').textContent='±'+fmt(z4*Math.sqrt(P*(1-P)/600)*100)+'%p'}
+$$('#s4 [data-z]').forEach(b=>b.addEventListener('click',()=>{z4=+b.dataset.z;$$('#s4 [data-z]').forEach(x=>x.setAttribute('aria-pressed',x===b));up4()}));
+$('#new4').addEventListener('click',new4);new4();
+
+/* 5단계 */
+axis($('#a5'),20,70);
+function up5(){const n=NS[$('#n5').value];$('#n5o').textContent=n.toLocaleString()+'명';const nets=Array.from({length:100},()=>throwNet(n));draw($('#p5'),nets,{lo:20,hi:70});$('#m5').textContent=chips('#c5a','#c5b',nets)+'개';$('#w5').textContent='±'+fmt(1.96*Math.sqrt(P*(1-P)/n)*100)+'%p'}
+$('#n5').addEventListener('input',up5);up5();
+
+/* 6단계 */
+axis($('#a6'),25,75);
+function up6(){const n=NS[$('#n6').value],b=+$('#b6').value;$('#n6o').textContent=n.toLocaleString()+'명';$('#b6o').textContent=b?'+'+b+'%p':'없음';
+  const nets=Array.from({length:100},()=>throwNet(n,1.96,b));draw($('#p6'),nets,{lo:25,hi:75,aim:45+b});$('#m6').textContent=chips('#c6a','#c6b',nets)+'개'}
+$('#n6').addEventListener('input',up6);$('#b6').addEventListener('input',up6);up6();
+
+/* 7단계 */
+$$('.myths .card').forEach(c=>c.querySelectorAll('.yn button').forEach(b=>b.addEventListener('click',()=>{
+  const ok=b.dataset.v===c.dataset.ans;c.classList.add('open');
+  c.querySelectorAll('.yn button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  c.querySelector('.fb').innerHTML=ok?'<b style="color:var(--ok)">맞아요, 틀린 말입니다.</b>':'<b style="color:var(--acc)">아쉬워요, 틀린 말입니다.</b>';
+})));
+$('#cnt7').addEventListener('click',()=>{
+  const nets=Array.from({length:100},()=>throwNet(600)),f=nets[0];
+  const k=nets.slice(1).filter(t=>t.c>=f.lo&&t.c<=f.hi).length;
+  $('#cnt7o').innerHTML=`이번 첫 그물은 ${fmt(f.lo)}~${fmt(f.hi)}%. 나머지 99개의 점 중 <b>${k}개</b>가 들어왔어요. 여러 번 눌러 보면 첫 그물이 어디 떨어졌느냐에 따라 크게 달라지고, 평균은 83개 근처입니다.`;
+});
+
+/* 확인 문제 */
+$$('[data-q]').forEach(q=>q.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{
+  const ok=b.dataset.v===q.dataset.ok;q.querySelectorAll('button').forEach(x=>x.classList.remove('ok','no'));b.classList.add(ok?'ok':'no');
+  const f=q.nextElementSibling;f.innerHTML=(ok?'<b style="color:var(--ok)">정답이에요.</b> ':'<b style="color:var(--acc)">다시 생각해 볼까요?</b> ')+f.dataset.ex;
+})));
+
+/* 수식 상자 */
+const FX={ph:'p̂(피 햇)은 이번 조사에서 나온 비율입니다. 뉴스에서는 0.43(43%), 2단계 그림에서는 그물 한가운데 점입니다.',z:'z는 자를 몇 칸 벌릴지입니다. 4단계의 90%·95%·99% 버튼이 각각 1.645·1.96·2.576칸이에요.',n:'n은 조사 인원입니다. 뉴스와 2~4단계는 600, 5단계 슬라이더가 이 값을 바꿉니다.'};
+$$('.f button').forEach(b=>b.addEventListener('click',()=>{$('#fx').textContent=FX[b.dataset.k]}));
+}
+</script>
+</body>
+</html>

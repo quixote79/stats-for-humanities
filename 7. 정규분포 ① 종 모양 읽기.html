@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>7. 정규분포 ① 종 모양 읽기</title>
+<meta name="claude:search" content="문과 성인을 위한 정규분포 인터랙티브 학습 페이지 1편. 모의고사 수험생 1,000명의 점수를 벽돌로 쌓아 종 모양을 만들고, 평균과 표준편차 슬라이더로 모양을 바꾸며, 표준편차를 '자'로 삼아 68-95-99.7 규칙, 표준점수 비교, 꼬리의 드묾을 손으로 확인한다. 하늘색 주제의 강의식 설명 페이지로, 통계 교과서의 정규분포 단원에 해당한다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121419);--ink:light-dark(#171a22,#eef0f5);--sub:light-dark(#5b6273,#a5acbc);--line:light-dark(#dfe2ea,#2c313e);--card:light-dark(#ffffff,#1a1d25);--c:light-dark(#0a74c2,#5ab4ff);--c2:#e8604c;--band:light-dark(rgba(10,116,194,.06),rgba(90,180,255,.08));--hero:light-dark(#0a74c2,#0b4f86);--hl:#ffd54a;--ok:light-dark(#2a8a57,#4cc27e);--on:light-dark(#ffffff,#171a22)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all;overflow-x:clip}
+h1,h2,h3{font-weight:900;line-height:1.2;margin:0 0 .5em}
+h1{font-size:clamp(34px,5.4vw,54px)}h2{font-size:clamp(27px,4.6vw,40px)}h3{font-size:20px;line-height:1.4}
+p{margin:0 0 1em;max-width:64ch}
+.wrap{max-width:1120px;margin:0 auto;padding:0 18px}
+.sec{padding:60px 0}.sec:nth-of-type(even){background:var(--band)}
+.step{color:var(--c);font-size:15px;font-weight:700;margin:0 0 6px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:20px}
+.hl{background:linear-gradient(transparent 60%,var(--hl) 60%);color:inherit}
+.say{border-left:5px solid var(--c);padding:6px 0 6px 16px;margin:0 0 1em;font-weight:500;max-width:64ch}
+.small{font-size:14px;color:var(--sub)}
+button{font:inherit;font-size:16px;min-height:44px;border-radius:12px;padding:8px 16px;cursor:pointer;border:2px solid var(--line);background:transparent;color:var(--ink);font-weight:700}
+button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button[aria-pressed=true]{background:var(--c);border-color:var(--c);color:var(--on)}
+:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.big{font-size:clamp(46px,8vw,56px);font-weight:900;color:var(--c);line-height:1.1}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
+.chip{display:inline-flex;align-items:center;gap:8px;border:2px solid var(--line);border-radius:999px;padding:4px 12px;font-size:15px;font-weight:700}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--c);flex:none}
+.dot.g{background:var(--line)}.dot.o{background:var(--c2)}
+.two{display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
+label.sl{display:flex;justify-content:space-between;align-items:baseline;font-weight:700;margin-top:12px}
+label.sl b{font-size:26px;color:var(--c);font-weight:900}
+input[type=range]{width:100%;height:44px;accent-color:var(--c);margin:0}
+svg{display:block;width:100%;overflow:visible}
+svg text{font-family:"Noto Sans KR",sans-serif;font-size:14px;fill:var(--sub)}
+.ax{stroke:var(--line);stroke-width:2}.cv{fill:none;stroke:var(--c);stroke-width:3}.ar{fill:var(--c);opacity:.28}.ar2{fill:var(--c2);opacity:.45}.gh{fill:none;stroke:var(--sub);stroke-width:2;stroke-dasharray:6 6}.br{fill:var(--c)}.br2{fill:var(--c2)}.mk{stroke:var(--c2);stroke-width:3}.tk{stroke:var(--ink);stroke-width:2}
+svg text.ink{fill:var(--ink);font-weight:700}svg text.cc{fill:var(--c);font-weight:900}svg text.oo{fill:var(--c2);font-weight:900}
+.quiz button{display:block;width:100%;text-align:left;margin:8px 0}
+.quiz button.right{background:var(--ok);border-color:var(--ok);color:var(--on)}
+.quiz button.wrong{background:var(--c);border-color:var(--c);color:var(--on)}
+.fb{display:none;margin-top:10px}.fb.show{display:block}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<style>
+nav{border-bottom:2px solid var(--line);background:var(--bg);z-index:10}
+nav .scroll{display:flex;gap:4px;overflow-x:auto;padding:6px 18px;max-width:1120px;margin:0 auto}
+nav a{flex:none;color:var(--ink);text-decoration:none;font-size:15px;font-weight:700;padding:10px 10px;border-radius:10px;min-height:44px;display:flex;align-items:center}
+nav a:hover{background:var(--band)}
+@media(min-width:900px){nav{position:sticky;top:0}}
+.hero{background:var(--hero);color:#fff;padding:56px 0}
+.hero h1{color:#fff}.hero p{color:#fff}
+.hero .lead{font-size:19px;font-weight:500}
+.hero .card{color:var(--ink)}
+.hero .tag{display:inline-block;font-size:15px;font-weight:700;border:2px solid rgba(255,255,255,.6);border-radius:999px;padding:2px 12px;margin-bottom:14px}
+.pick button{display:block;width:100%;text-align:left;margin:8px 0}
+</style>
+<nav aria-label="단계"><div class="scroll">
+<a href="#s1">1 예측</a><a href="#s2">2 쌓아 보기</a><a href="#s3">3 넓이 = 사람 수</a><a href="#s4">4 두 숫자</a><a href="#s5">5 표준편차는 자</a><a href="#s6">6 자를 바꿔 재기</a><a href="#s7">7 꼬리</a><a href="#s8">8 흔한 오해</a><a href="#s9">9 정리</a><a href="#math">수식</a>
+</div></nav>
+
+<header class="hero" id="s1">
+<div class="wrap two">
+<div>
+<span class="tag">문과를 위한 확률·통계 · 정규분포 ①</span>
+<h1>종 모양 읽기</h1>
+<p class="lead">모의고사를 1,000명이 봤습니다. 평균은 50점. 여러분의 점수는 65점이에요.</p>
+<p class="lead">평균보다 15점 높으니 잘 본 것 같긴 한데, 그래서 <b>나보다 잘 본 사람은 몇 명</b>일까요? 점수 분포가 평범한 종 모양이고, 점수가 평균에서 보통 15점쯤 벗어난다는 것까지는 알고 있습니다.</p>
+<p class="small" style="color:#fff;opacity:.85">이 페이지의 시험 점수는 모두 설명용 가상 수치입니다.</p>
+</div>
+<div class="card pick">
+<p class="step">1단계 · 예측</p>
+<h3>1,000명 중 65점보다 높은 사람은?</h3>
+<p class="small">직감으로 하나 골라 보세요. 답은 5단계에서 확인합니다.</p>
+<div id="pred"></div>
+<p id="predMsg" class="fb" aria-live="polite"></p>
+</div>
+</div>
+</header>
+
+<section class="sec" id="s2"><div class="wrap">
+<p class="step">2단계 · 쌓아 보기</p>
+<h2>1,000명을 한 명씩 쌓으면</h2>
+<div class="two">
+<div>
+<p>자, 직접 쌓아 볼까요? 벽돌 하나가 수험생 한 명입니다. 점수를 5점 단위 칸으로 나누고, 한 명씩 자기 점수 칸 위에 벽돌을 올립니다.</p>
+<p>처음 열 명은 아무렇게나 흩어진 것처럼 보입니다. 백 명쯤 쌓으면 가운데가 솟기 시작하고, 1,000명을 다 쌓으면 <span class="hl">가운데가 높고 양옆으로 갈수록 낮아지는 대칭 모양</span>이 나타나요. 이 모양을 사람들은 <b>종 모양</b>이라고 부르고, 수학에서는 <b>정규분포</b>라고 부릅니다.</p>
+<div class="card" style="margin-top:8px">
+<p class="step">다시 불러오기 · 확률분포 편</p>
+<p style="margin:0">확률분포 편에서는 119 상황실의 하루 신고 건수를 날마다 벽돌로 쌓아 '분포'라는 모양을 만들었습니다. 그때도 지금도 원리는 같아요. <b>값 하나하나는 제멋대로지만, 많이 쌓으면 모양이 생깁니다.</b> 이번에 생기는 모양은 그중에서도 가장 유명한 종 모양이에요.</p>
+</div>
+</div>
+<div class="card">
+<div class="row" id="stackBtns">
+<button type="button" data-n="10">+10명</button>
+<button type="button" data-n="100">+100명</button>
+<button type="button" data-n="1000" class="pri">1,000명까지</button>
+<button type="button" data-n="0">다시</button>
+</div>
+<canvas id="stackCv" style="width:100%;height:260px;display:block" role="img" aria-label="점수 칸별로 쌓인 벽돌 그림"></canvas>
+<div class="chips" id="stackChips"></div>
+</div>
+</div>
+</div></section>
+
+<section class="sec" id="s3"><div class="wrap">
+<p class="step">3단계 · 넓이 = 사람 수</p>
+<h2>칸을 잘게 쪼개면 곡선이 된다</h2>
+<div class="two">
+<div>
+<p>이번에는 칸 너비를 바꿔 볼게요. 막대의 <b>높이</b>는 "점수 1점당 몇 명"으로 맞춰 두었습니다. 그러면 칸이 좁아져도 모양이 그대로 유지되고, <span class="hl">막대의 넓이(높이 × 너비)가 곧 그 칸의 사람 수</span>가 됩니다.</p>
+<p>10점 칸에서는 가운데 칸(45~55점)에 261명이 있어요. 5점 칸이면 132명, 1점 칸이면 27명. 칸을 좁힐수록 한 칸의 사람 수는 줄어들고, 막대 꼭대기는 점점 매끈한 곡선이 됩니다.</p>
+<p>그럼 점수를 소수점 끝까지 잰다면 "정확히 50.000…점"인 사람은 몇 명일까요? 너비가 0인 칸은 넓이도 0이라 <b>0명</b>입니다. 그래서 곡선에서는 한 점이 아니라 <b>구간</b>을 정해서, 그 아래 넓이로 사람 수를 셉니다. 4단계부터는 계속 이렇게 셀 거예요.</p>
+<p class="small">막대는 벽돌을 아주 많이 쌓아 1,000명 기준으로 환산한 모양입니다.</p>
+</div>
+<div class="card">
+<div class="row" id="binBtns"></div>
+<svg id="binSvg" height="260" role="img" aria-label="칸 너비에 따라 달라지는 막대와 곡선"></svg>
+<div class="chips" id="binChips"></div>
+</div>
+</div>
+</div></section>
+
+<section class="sec" id="s4"><div class="wrap">
+<p class="step">4단계 · 두 숫자가 모양을 정한다</p>
+<h2>평균은 위치를, 표준편차는 폭을</h2>
+<div class="two">
+<div>
+<p>종 모양은 숫자 두 개만 알면 완전히 정해집니다. 하나는 <b>평균</b>, 종의 가운데가 어디인지입니다. 다른 하나는 <b>표준편차</b>, 점수들이 평균에서 보통 얼마나 벗어나는지예요. 우리 시험은 평균 50점, 표준편차 15점입니다.</p>
+<p>슬라이더를 움직여 보세요. 평균을 바꾸면 종이 <b>모양 그대로 옆으로 미끄러집니다</b>. 표준편차를 키우면 종이 <b>납작하고 넓게</b>, 줄이면 <b>뾰족하고 좁게</b> 변하고요.</p>
+<p class="say">눈여겨볼 점: 어떻게 바꿔도 곡선 아래 넓이는 늘 1,000명입니다. 사람이 늘거나 줄지 않으니, 넓게 퍼지면 그만큼 낮아질 수밖에 없어요.</p>
+</div>
+<div class="card">
+<label class="sl" for="mu">평균 <b id="muV">50점</b></label>
+<input type="range" id="mu" min="40" max="60" step="1" value="50">
+<label class="sl" for="sd">표준편차 <b id="sdV">15점</b></label>
+<input type="range" id="sd" min="6" max="18" step="1" value="15">
+<svg id="shapeSvg" height="240" role="img" aria-label="평균과 표준편차에 따라 바뀌는 종 곡선"></svg>
+<div class="chips" id="shapeChips"></div>
+<p class="small" style="margin-top:8px">점선은 처음 모양(평균 50, 표준편차 15)입니다.</p>
+</div>
+</div>
+</div></section>
+
+<section class="sec" id="s5"><div class="wrap">
+<p class="step">5단계 · 표준편차는 자다</p>
+<h2>표준편차 한 칸, 두 칸, 세 칸</h2>
+<div class="two">
+<div>
+<p>이제 표준편차를 <b>자</b>로 써 봅시다. 우리 시험에서 자 한 칸은 15점이에요. 평균 50점에서 양쪽으로 한 칸씩 벌리면 35~65점, 두 칸이면 20~80점, 세 칸이면 5~95점입니다.</p>
+<p>버튼을 눌러 보세요. 종 모양이기만 하면 평균이 몇 점이든, 자 한 칸이 몇 점이든 늘 같은 숫자가 나옵니다.</p>
+<div class="card">
+<p style="margin:0"><b>자 1칸 안:</b> 1,000명 중 <b>683명</b><br><b>자 2칸 안:</b> 1,000명 중 <b>954명</b><br><b>자 3칸 안:</b> 1,000명 중 <b>997명</b></p>
+<p class="small" style="margin:8px 0 0">흔히 "68-95-99.7 규칙"이라고 부릅니다. 이 숫자들이 어떻게 나오는지는 맨 끝 수식 상자에 있어요.</p>
+</div>
+<div id="predCheck" class="card" style="margin-top:16px"></div>
+</div>
+<div class="card">
+<div class="row" id="rulerBtns"></div>
+<div class="big" id="rulerBig">683명</div>
+<p class="small" id="rulerTxt" style="margin:0"></p>
+<svg id="rulerSvg" height="260" role="img" aria-label="표준편차 자로 구간을 칠한 종 곡선"></svg>
+<div class="chips" id="rulerChips"></div>
+</div>
+</div>
+</div></section>
+
+<section class="sec" id="s6"><div class="wrap">
+<p class="step">6단계 · 자를 바꿔 재기</p>
+<h2>국어 65점과 수학 60점, 어느 쪽이 더 잘 본 걸까</h2>
+<div class="two">
+<div>
+<p>같은 날 수학 시험도 봤습니다. 수학은 어려워서 평균이 40점이고, 점수가 덜 흩어져서 표준편차는 10점이에요. 여러분은 국어 65점, 수학 60점을 받았습니다.</p>
+<p>원점수만 보면 국어가 더 높죠. 하지만 두 시험은 자의 눈금이 다릅니다. 그래서 <b>각 시험의 자로 다시 재</b> 봅니다. 국어 65점은 평균보다 15점, 국어 자로 <b>1칸</b> 위입니다. 수학 60점은 평균보다 20점, 수학 자로 <b>2칸</b> 위예요.</p>
+<p class="say">"평균에서 자 몇 칸 떨어졌나"를 <b>표준점수</b>(z점수)라고 부릅니다. 이렇게 재면 서로 다른 시험도 같은 종 위에 올려놓고 비교할 수 있어요. 수능 표준점수도 이 아이디어로 만듭니다.</p>
+<p>"자로 맞춰 보기"를 눌러 보세요. 두 종이 똑같은 모양으로 포개지고, 수학 점수가 더 오른쪽(더 드문 쪽)에 있는 게 보입니다. 1,000명 중 국어는 159명이 나보다 잘 봤고, 수학은 23명뿐이에요. <span class="hl">더 잘 본 건 수학</span>입니다.</p>
+<h3 style="margin-top:20px">거꾸로 재기: 상위 4%는 몇 점부터?</h3>
+<p>자는 반대 방향으로도 쓸 수 있습니다. 상위 4%(1,000명 중 40명)에 들려면 자로 1.75칸 위여야 해요. 국어로는 50 + 1.75 × 15 ≈ <b>76점</b>, 수학으로는 40 + 1.75 × 10 ≈ <b>58점</b>입니다. 수능 1등급도 상위 4%로 자릅니다.</p>
+</div>
+<div class="card">
+<div class="row" id="zBtns">
+<button type="button" id="zRaw" aria-pressed="true">원점수로 보기</button>
+<button type="button" id="zStd" aria-pressed="false">자로 맞춰 보기</button>
+<button type="button" id="zTop" aria-pressed="false">상위 4% 선 보기</button>
+</div>
+<label class="sl" for="kor">내 국어 점수 <b id="korV">65점</b></label>
+<input type="range" id="kor" min="0" max="100" step="1" value="65">
+<svg id="korSvg" height="150" role="img" aria-label="국어 점수 분포와 내 위치"></svg>
+<label class="sl" for="mat">내 수학 점수 <b id="matV">60점</b></label>
+<input type="range" id="mat" min="0" max="100" step="1" value="60">
+<svg id="matSvg" height="150" role="img" aria-label="수학 점수 분포와 내 위치"></svg>
+<div class="chips" id="zChips"></div>
+<p id="zVerdict" class="say" style="margin-top:14px" aria-live="polite"></p>
+</div>
+</div>
+</div></section>
+
+<section class="sec" id="s7"><div class="wrap">
+<p class="step">7단계 · 꼬리는 얼마나 드문가</p>
+<h2>자 몇 칸 밖부터 '이상하다'고 할까</h2>
+<div class="two">
+<div>
+<p>종의 양 끝, 가늘게 뻗은 부분을 <b>꼬리</b>라고 부릅니다. 자를 한 칸씩 더 벌릴 때마다 꼬리에 남는 사람이 얼마나 빨리 줄어드는지 보세요.</p>
+<p>자 2칸 밖은 1,000명 중 46명, 3칸 밖은 3명입니다. 4칸 밖은 <b>100만 명 중 63명</b>, 5칸 밖은 <b>1,000만 명 중 6명</b>, 6칸 밖은 <b>10억 명 중 2명</b>이에요. 한 칸 벌릴 때마다 열 배, 백 배씩 줄어듭니다.</p>
+<p class="say">그래서 많은 분야에서 "자 2칸 밖" 또는 "자 3칸 밖"을 <b>우연이라기엔 드물다</b>의 기준선으로 씁니다. 다만 드물다는 것이지 불가능하다는 뜻은 아니에요. 정리 단계에서 이 차이가 법정까지 간 사건을 소개합니다.</p>
+</div>
+<div class="card">
+<label class="sl" for="tk">자 몇 칸 밖? <b id="tkV">3칸</b></label>
+<input type="range" id="tk" min="1" max="6" step="0.5" value="3">
+<div class="big" id="tailBig"></div>
+<p class="small" id="tailTxt" style="margin:0 0 6px"></p>
+<div style="display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px;align-items:end">
+<svg id="tailSvg" height="200" role="img" aria-label="양쪽 꼬리를 칠한 종 곡선"></svg>
+<div><p class="small" style="margin:0" id="zoomLbl">오른쪽 꼬리 확대</p><svg id="zoomSvg" height="150" role="img" aria-label="오른쪽 꼬리 확대 그림"></svg></div>
+</div>
+<div class="chips" id="tailChips"></div>
+</div>
+</div>
+</div></section>
+
+<style>
+.myths{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.myths{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.myths .card h3{min-height:3em}
+</style>
+<section class="sec" id="s8"><div class="wrap">
+<p class="step">8단계 · 흔한 오해</p>
+<h2>맞는 말일까요?</h2>
+<p>정규분포를 처음 배운 사람들이 자주 하는 말 세 가지입니다. 먼저 맞는지 틀리는지 골라 본 다음 해설을 열어 보세요.</p>
+<div class="myths" id="myths"></div>
+</div></section>
+
+<style>
+.sum{display:grid;gap:12px;grid-template-columns:minmax(0,1fr);margin:0 0 24px;padding:0;list-style:none}
+@media(min-width:860px){.sum{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sum li{border-left:5px solid var(--c);padding:4px 0 4px 14px}
+.case{border-color:var(--c)}
+.case a{color:var(--c);font-weight:700}
+</style>
+<section class="sec" id="s9"><div class="wrap">
+<p class="step">9단계 · 정리</p>
+<h2>오늘 읽은 종 모양</h2>
+<ul class="sum">
+<li><b>종 모양(정규분포)</b>은 가운데가 가장 높고 양쪽이 대칭으로 낮아지는 분포입니다. 많은 값을 쌓았을 때 자주 나타나요.</li>
+<li>곡선에서는 <b>높이가 아니라 넓이</b>가 사람 수입니다. 정확히 한 점에 있는 사람은 0명이고, 구간으로 셉니다.</li>
+<li>모양은 <b>평균</b>(위치)과 <b>표준편차</b>(폭) 두 숫자로 완전히 정해집니다. 넓이는 늘 전체 인원 그대로예요.</li>
+<li>표준편차를 <b>자</b>로 쓰면 1칸 안 683명, 2칸 안 954명, 3칸 안 997명(1,000명 중)이 됩니다.</li>
+<li><b>표준점수</b>는 "평균에서 자 몇 칸"입니다. 눈금이 다른 시험끼리도 비교할 수 있고, 거꾸로 커트라인도 구할 수 있어요.</li>
+<li><b>꼬리</b>는 자를 한 칸 벌릴 때마다 급격히 가늘어집니다. 드물다는 것이지 불가능하다는 뜻은 아닙니다.</li>
+</ul>
+<div class="two">
+<div class="card case">
+<p class="step">실제 사례 · 영국, 1949년</p>
+<h3>349일 만에 태어난 아이 — Hadlum v Hadlum</h3>
+<p>남편이 군 복무로 집을 떠난 지 349일 만에 아내가 아이를 낳았습니다. 보통 임신 기간은 9개월 남짓(약 266~280일)이니 두 달 넘게 깁니다. 남편은 이것이 외도의 증거라며 이혼을 청구했어요. 종 모양으로 보면 아주 먼 꼬리에 있는 값입니다.</p>
+<p>그러나 법원은 그렇게 긴 임신도 불가능하다고 단정할 수 없다는 1심 판단을 유지했고, 남편의 청구는 받아들여지지 않았습니다. <span class="hl">꼬리는 '드물다'이지 '0'이 아니다</span>, 그리고 어디에 선을 그을지는 결국 사람이 정한다는 것을 보여 주는 사건으로 통계 교재에 자주 실립니다.</p>
+<p class="small" style="margin:0">출처: 판례 인용 목록 <a href="https://www.courtlistener.com/opinion/1782597/in-re-egm/">In re E.G.M. (Tex. App. 1980)</a>의 각주에 "Hadlum v. Hadlum, 2 All E.R. 412 (1948) (349 day gestation period)"로 실려 있습니다. 사건 경과는 <a href="https://deanmckenzieconsulting.com/2014/02/09/statistical-outliers-1-baldness-and-long-gestations/">Dean McKenzie, "Statistical Outliers" (2014)</a>를 참고했습니다.</p>
+</div>
+<div class="card quiz" id="quiz"></div>
+</div>
+<div class="card" style="margin-top:24px">
+<p class="step">다음 편 · 정규분포 ②</p>
+<h3>그런데 왜 하필 종 모양일까요?</h3>
+<p style="margin:0">시험 점수, 키, 측정 오차, 여론조사 결과까지. 서로 아무 관계도 없어 보이는 것들이 왜 똑같은 종 모양으로 쌓일까요? 다음 편에서는 공을 떨어뜨려 종이 생겨나는 원리를 직접 확인합니다.</p>
+<p style="margin:12px 0 0"><a href="https://claude.ai/artifact/JTVvnhnscvTT4RHA8qtB69" style="color:var(--c);font-weight:700">2편으로 가기 →</a></p>
+</div>
+</div></section>
+
+<style>
+#math details{border:2px solid var(--line);border-radius:20px;padding:0;background:var(--card)}
+#math summary{cursor:pointer;font-weight:900;font-size:20px;padding:18px 20px;min-height:44px;list-style-position:inside}
+#math .in{padding:0 20px 20px}
+.eq{font-size:20px;line-height:2.2;margin:12px 0;overflow-x:auto;white-space:nowrap}
+.sym{min-height:44px;min-width:44px;padding:2px 10px;border-radius:10px;font-size:20px;font-style:italic;border:2px solid var(--c);color:var(--c);background:transparent}
+.symInfo{background:var(--band);border-radius:14px;padding:12px 16px;min-height:3em}
+.mb{border-top:2px solid var(--line);padding-top:16px;margin-top:20px}
+footer{border-top:2px solid var(--line);padding:28px 0 40px;color:var(--sub);font-size:14px}
+</style>
+<section class="sec" id="math"><div class="wrap">
+<details>
+<summary>수식으로 번역하면</summary>
+<div class="in">
+<p class="small">기호를 누르면 본문 그림의 어느 숫자인지 알려 줍니다.</p>
+<div id="symInfo" class="symInfo" aria-live="polite">기호를 눌러 보세요.</div>
+
+<div class="mb">
+<h3>① 종 곡선의 높이 (3·4단계)</h3>
+<div class="eq">높이(<button class="sym" data-s="x">x</button>) = 1,000 × <span style="display:inline-block;text-align:center;vertical-align:middle;line-height:1.3"><span style="display:block;border-bottom:2px solid currentColor">1</span><button class="sym" data-s="s">σ</button>√(2π)</span> × e<sup>−(<button class="sym" data-s="x">x</button> − <button class="sym" data-s="m">μ</button>)² / (2<button class="sym" data-s="s">σ</button>²)</sup></div>
+<p>우리 시험(μ = 50, σ = 15)의 가운데 높이: 1,000 × 1 / (15 × 2.5066) ≈ <b>26.6명</b>(1점당). 3단계에서 1점 칸의 가운데 막대가 약 27명이었던 이유입니다. σ가 커지면 분모가 커져서 높이가 낮아지는데, 4단계에서 종이 납작해진 것이 이것이에요.</p>
+</div>
+
+<div class="mb">
+<h3>② 넓이 = 사람 수 (3단계)</h3>
+<p>45~55점 칸의 사람 수 = 곡선 아래 넓이 = 1,000 × P(45 &lt; X &lt; 55) = 1,000 × P(−0.333 &lt; Z &lt; 0.333) = 1,000 × 0.2611 ≈ <b>261명</b>.<br>너비를 5점(47.5~52.5점)으로 줄이면 1,000 × 0.1324 ≈ 132명, 1점이면 1,000 × 0.0266 ≈ 27명. 너비가 0이면 넓이도 0이라 0명입니다.</p>
+</div>
+
+<div class="mb">
+<h3>③ 표준점수 (5·6단계)</h3>
+<div class="eq"><button class="sym" data-s="z">z</button> = (<button class="sym" data-s="x">x</button> − <button class="sym" data-s="m">μ</button>) ÷ <button class="sym" data-s="s">σ</button></div>
+<p>국어: (65 − 50) ÷ 15 = <b>1</b>칸. 수학: (60 − 40) ÷ 10 = <b>2</b>칸.</p>
+<p>자 1칸 안: 1,000 × P(−1 &lt; Z &lt; 1) = 1,000 × 0.6827 ≈ <b>683명</b>. 2칸 안: 1,000 × 0.9545 ≈ 954명. 3칸 안: 1,000 × 0.9973 ≈ 997명.</p>
+<p>예측의 답: 65점 위 = 1칸 밖의 위쪽 절반 = (1,000 − 683) ÷ 2 ≈ <b>159명</b> (정확히는 1,000 × 0.1587 = 158.7명). 수학 60점 위 = 1,000 × P(Z &gt; 2) = 1,000 × 0.0228 ≈ <b>23명</b>.</p>
+</div>
+
+<div class="mb">
+<h3>④ 거꾸로 재기 (6단계)</h3>
+<div class="eq"><button class="sym" data-s="x">x</button> = <button class="sym" data-s="m">μ</button> + <button class="sym" data-s="z">z</button> × <button class="sym" data-s="s">σ</button></div>
+<p>상위 4%: P(Z &gt; 1.75) ≈ 0.04이므로 z = 1.75. 국어: 50 + 1.75 × 15 = 76.25 ≈ <b>76점</b>. 수학: 40 + 1.75 × 10 = 57.5 ≈ <b>58점</b>.</p>
+</div>
+
+<div class="mb">
+<h3>⑤ 꼬리 (7단계)</h3>
+<p>자 k칸 밖(양쪽) = 2 × P(Z &gt; k).<br>k = 2: 2 × 0.02275 = 0.0455 → 1,000명 중 46명<br>k = 3: 2 × 0.00135 = 0.0027 → 1,000명 중 3명<br>k = 4: 2 × 0.0000317 = 0.0000633 → 100만 명 중 63명<br>k = 5: 2 × 0.000000287 = 0.000000573 → 1,000만 명 중 6명<br>k = 6: 2 × 0.000000000987 ≈ 0.00000000197 → 10억 명 중 2명</p>
+</div>
+</div>
+</details>
+</div></section>
+
+<footer><div class="wrap">
+<p style="margin:0 0 6px">이 페이지의 시험 점수(평균 50점·표준편차 15점, 수학 평균 40점·표준편차 10점)는 설명용 가상 수치입니다. 실제 사례 카드는 출처를 밝혔습니다.</p>
+<p style="margin:0"><b>문과를 위한 확률·통계</b> · 정규분포 ① 종 모양 읽기</p>
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const fmt=n=>Math.round(n).toLocaleString('ko-KR');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const NS='http://www.w3.org/2000/svg';
+function erfc(x){const z=Math.abs(x),t=1/(1+0.5*z);const r=t*Math.exp(-z*z-1.26551223+t*(1.00002368+t*(0.37409196+t*(0.09678418+t*(-0.18628806+t*(0.27886807+t*(-1.13520398+t*(1.48851587+t*(-0.82215223+t*0.17087277)))))))));return x>=0?r:2-r}
+const Phi=z=>0.5*erfc(-z/Math.SQRT2);
+const Q=z=>0.5*erfc(z/Math.SQRT2);
+const pdf=(x,m,s)=>Math.exp(-((x-m)**2)/(2*s*s))/(s*Math.sqrt(2*Math.PI));
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
+function txt(parent,x,y,s,cls,anchor){const t=el('text',{x,y,'text-anchor':anchor||'middle'},parent);if(cls)t.setAttribute('class',cls);t.textContent=s;return t}
+function frame(svg,pad){const w=svg.clientWidth||320,h=+svg.getAttribute('height');svg.setAttribute('viewBox',`0 0 ${w} ${h}`);svg.replaceChildren();const p=Object.assign({l:8,r:8,t:16,b:30},pad||{});return{w,h,p,iw:w-p.l-p.r,ih:h-p.t-p.b}}
+function curvePath(f,sx,sy,x0,x1,n){let d='';for(let i=0;i<=n;i++){const x=x0+(x1-x0)*i/n;d+=(i?'L':'M')+sx(x).toFixed(1)+','+sy(f(x)).toFixed(1)}return d}
+function areaPath(f,sx,sy,x0,x1,n){return curvePath(f,sx,sy,x0,x1,n)+`L${sx(x1).toFixed(1)},${sy(0).toFixed(1)}L${sx(x0).toFixed(1)},${sy(0).toFixed(1)}Z`}
+function chips(id,items){$(id).innerHTML=items.map(([c,t])=>`<span class="chip"><span class="dot ${c}"></span>${t}</span>`).join('')}
+function group(id,opts,cur,on){const box=$(id);box.innerHTML=opts.map(o=>`<button type="button" data-v="${o[0]}" aria-pressed="${o[0]==cur}">${o[1]}</button>`).join('');box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;box.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));on(b.dataset.v)})}
+const M=50,S=15,N=1000;
+
+/* 1 예측 */
+let pred=null;
+const predOpts=[[50,'약 50명'],[160,'약 160명'],[250,'약 250명'],[400,'약 400명']];
+$('pred').innerHTML=predOpts.map(o=>`<button type="button" data-v="${o[0]}" aria-pressed="false">${o[1]}</button>`).join('');
+$('pred').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('pred').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));pred=+b.dataset.v;const m=$('predMsg');m.classList.add('show');m.textContent=`"${b.textContent}"를 골랐습니다. 이제 직접 쌓아 보며 확인해 볼까요?`;drawPredCheck()});
+
+/* 2 쌓아 보기 */
+const cv=$('stackCv'),probe=document.createElement('span');document.body.appendChild(probe);probe.style.display='none';
+function colorOf(v){probe.style.color=`var(${v})`;return getComputedStyle(probe).color}
+function randn(){let u=0;while(!u)u=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*Math.random())}
+function score(){let x;do{x=M+S*randn()}while(x<0||x>=100);return x}
+let scores=[],shown=0,target=0,anim=null;
+const BW=5,NB=20;
+function drawStack(){
+const dpr=window.devicePixelRatio||1,w=cv.clientWidth||320,h=260;cv.width=w*dpr;cv.height=h*dpr;const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);
+const pl=4,pr=4,pt=10,pb=28,iw=w-pl-pr,ih=h-pt-pb,bw=iw/NB,bh=ih/160;
+const cc=colorOf('--c'),ln=colorOf('--line'),sb=colorOf('--sub');
+const cnt=new Array(NB).fill(0);g.fillStyle=cc;
+for(let i=0;i<shown;i++){const b=Math.floor(scores[i]/BW);const y=pt+ih-(cnt[b]+1)*bh;g.fillRect(pl+b*bw+1,y+0.3,bw-2,Math.max(bh-0.6,0.6));cnt[b]++}
+g.strokeStyle=ln;g.lineWidth=2;g.beginPath();g.moveTo(pl,pt+ih+1);g.lineTo(w-pr,pt+ih+1);g.stroke();
+g.fillStyle=sb;g.font='14px "Noto Sans KR",sans-serif';g.textAlign='center';
+for(let s=0;s<=100;s+=25)g.fillText(s+'점',Math.min(Math.max(pl+s/100*iw,16),w-20),h-8);
+let mx=0,mb=0;cnt.forEach((c,i)=>{if(c>mx){mx=c;mb=i}});
+const mid=scores.slice(0,shown).filter(x=>x>=35&&x<65).length;
+chips('stackChips',[['','쌓은 사람 '+fmt(shown)+'명'],['o',shown?`가장 높은 칸 ${mb*5}~${mb*5+5}점 (${mx}명)`:'아직 비어 있어요'],['g',`35~65점 사이 ${fmt(mid)}명`]]);
+}
+function step(){const add=Math.max(1,Math.ceil((target-shown)/12));shown=Math.min(target,shown+add);drawStack();if(shown<target)anim=requestAnimationFrame(step);else anim=null}
+$('stackBtns').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const n=+b.dataset.n;
+if(n===0){scores=[];shown=0;target=0;if(anim)cancelAnimationFrame(anim);anim=null;drawStack();return}
+const goal=n===1000?Math.max(1000,target):target+n;while(scores.length<goal)scores.push(score());target=goal;
+if(reduce){shown=target;drawStack()}else if(!anim)anim=requestAnimationFrame(step)});
+
+/* 3 넓이 */
+let bw3=10;
+const bins=[[10,'10점 칸'],[5,'5점 칸'],[1,'1점 칸'],[0,'곡선']];
+group('binBtns',bins,10,v=>{bw3=+v;drawBins()});
+function drawBins(){
+const svg=$('binSvg'),F=frame(svg,{l:30}),ymax=30,sx=x=>F.p.l+x/100*F.iw,sy=y=>F.p.t+F.ih-y/ymax*F.ih;
+for(let y=0;y<=30;y+=10){el('line',{x1:F.p.l,x2:F.w-F.p.r,y1:sy(y),y2:sy(y),class:'ax','stroke-width':1,opacity:.6},svg);txt(svg,F.p.l-6,sy(y)+5,y,'','end')}
+txt(svg,F.p.l+4,12,'1점당 사람 수','','start');
+const f=x=>N*pdf(x,M,S);
+if(bw3>0){const start=M-bw3/2-Math.ceil((M-bw3/2)/bw3)*bw3;
+for(let a=start;a<100;a+=bw3){const lo=Math.max(a,0),hi=Math.min(a+bw3,100);if(hi<=lo)continue;const c=N*(Phi((a+bw3-M)/S)-Phi((a-M)/S));const ht=c/bw3;const center=a<=M&&a+bw3>M;
+el('rect',{x:sx(lo)+(bw3>=5?1:0),y:sy(ht),width:Math.max(sx(hi)-sx(lo)-(bw3>=5?2:0),0.5),height:sy(0)-sy(ht),class:center?'br2':'br',opacity:center?1:.75},svg)}
+const c=N*(Phi(bw3/2/S)-Phi(-bw3/2/S));
+if(bw3>=5)txt(svg,sx(M),sy(c/bw3)-8,fmt(c)+'명','oo');
+chips('binChips',[['o',`가운데 칸 ${M-bw3/2}~${M+bw3/2}점: ${fmt(c)}명`],['g',`= 높이 ${(c/bw3).toFixed(1)} × 너비 ${bw3}`]]);
+}else{
+el('path',{d:areaPath(f,sx,sy,45,55,40),class:'ar2'},svg);
+el('path',{d:curvePath(f,sx,sy,0,100,200),class:'cv'},svg);
+el('line',{x1:sx(M),x2:sx(M),y1:sy(0),y2:sy(f(M)),class:'tk','stroke-dasharray':'4 4'},svg);
+txt(svg,sx(M),sy(f(M))-8,'정확히 50점: 0명','ink');
+chips('binChips',[['o','45~55점 넓이: 261명'],['g','너비 0인 한 점: 넓이 0 → 0명']]);
+}
+el('line',{x1:F.p.l,x2:F.w-F.p.r,y1:sy(0),y2:sy(0),class:'ax'},svg);
+for(let s=0;s<=100;s+=25)txt(svg,Math.min(Math.max(sx(s),16),F.w-20),F.h-8,s+'점');
+}
+
+/* 4 두 숫자 */
+function drawShape(){
+const m=+$('mu').value,s=+$('sd').value;$('muV').textContent=m+'점';$('sdV').textContent=s+'점';
+const svg=$('shapeSvg'),F=frame(svg),ymax=N*pdf(0,0,6)*1.08,sx=x=>F.p.l+x/100*F.iw,sy=y=>F.p.t+F.ih-y/ymax*F.ih;
+el('path',{d:curvePath(x=>N*pdf(x,M,S),sx,sy,0,100,160),class:'gh'},svg);
+const f=x=>N*pdf(x,m,s);
+el('path',{d:areaPath(f,sx,sy,0,100,200),class:'ar'},svg);
+el('path',{d:curvePath(f,sx,sy,0,100,200),class:'cv'},svg);
+el('line',{x1:sx(m),x2:sx(m),y1:sy(0),y2:sy(f(m)),class:'mk','stroke-dasharray':'5 4'},svg);
+txt(svg,sx(m),sy(f(m))-8,'평균 '+m+'점','oo');
+const yb=sy(0)-10;el('line',{x1:sx(m),x2:sx(m+s),y1:yb,y2:yb,class:'tk'},svg);el('line',{x1:sx(m+s),x2:sx(m+s),y1:yb-6,y2:yb+6,class:'tk'},svg);el('line',{x1:sx(m),x2:sx(m),y1:yb-6,y2:yb+6,class:'tk'},svg);
+txt(svg,sx(m+s/2),yb-10,'자 1칸 = '+s+'점','ink');
+el('line',{x1:F.p.l,x2:F.w-F.p.r,y1:sy(0),y2:sy(0),class:'ax'},svg);
+for(let v=0;v<=100;v+=25)txt(svg,Math.min(Math.max(sx(v),16),F.w-20),F.h-8,v+'점');
+chips('shapeChips',[['',`가운데 높이: 1점당 ${(N*pdf(m,m,s)).toFixed(1)}명`],['g','곡선 아래 넓이: 1,000명']]);
+}
+$('mu').addEventListener('input',drawShape);$('sd').addEventListener('input',drawShape);
+
+/* 5 자 */
+let k5=1;
+group('rulerBtns',[[1,'자 1칸'],[2,'자 2칸'],[3,'자 3칸']],1,v=>{k5=+v;drawRuler();drawPredCheck()});
+function drawRuler(){
+const svg=$('rulerSvg'),F=frame(svg,{b:58}),ymax=N*pdf(M,M,S)*1.1,sx=x=>F.p.l+x/100*F.iw,sy=y=>F.p.t+F.ih-y/ymax*F.ih,f=x=>N*pdf(x,M,S);
+el('path',{d:areaPath(f,sx,sy,M-k5*S,M+k5*S,120),class:'ar'},svg);
+el('path',{d:curvePath(f,sx,sy,0,100,200),class:'cv'},svg);
+el('line',{x1:F.p.l,x2:F.w-F.p.r,y1:sy(0),y2:sy(0),class:'ax'},svg);
+const yr=sy(0)+18;
+for(let i=-3;i<=3;i++){const x=M+i*S;const on=Math.abs(i)<=k5;el('line',{x1:sx(x),x2:sx(x),y1:yr-7,y2:yr+7,class:on?'tk':'ax'},svg);txt(svg,sx(x),yr+24,x+'점',on?'ink':'')}
+el('line',{x1:sx(M-3*S),x2:sx(M+3*S),y1:yr,y2:yr,class:'ax'},svg);
+el('line',{x1:sx(M-k5*S),x2:sx(M+k5*S),y1:yr,y2:yr,class:'tk','stroke-width':4},svg);
+const inside=N*(Phi(k5)-Phi(-k5));
+txt(svg,sx(M),sy(f(M)*0.45),fmt(inside)+'명','cc');
+$('rulerBig').textContent=fmt(inside)+'명';
+$('rulerTxt').textContent=`${M-k5*S}~${M+k5*S}점 안 (평균에서 자 ${k5}칸 이내), 1,000명 중`;
+const q1=N*Q(k5)<10?(N*Q(k5)).toFixed(1):fmt(N*Q(k5));chips('rulerChips',[['',`안: ${fmt(inside)}명`],['g',`밖: ${fmt(N-inside)}명 (위로 ${q1}명, 아래로 ${q1}명)`]]);
+}
+function drawPredCheck(){
+const box=$('predCheck');const ans=159;
+let s=`<p class="step">예측 확인</p><p style="margin:0 0 8px">65점은 평균에서 자 정확히 <b>1칸</b> 위입니다. 1칸 밖은 1,000 − 683 = 317명이고, 종은 좌우 대칭이니 위쪽은 그 절반인 <b>약 159명</b>이에요.</p>`;
+if(pred===null)s+=`<p class="small" style="margin:0">맨 위에서 아직 예측하지 않았어요. 올라가서 골라 보세요.</p>`;
+else if(pred===160)s+=`<p style="margin:0;color:var(--ok);font-weight:700">정답에 가장 가까운 "약 160명"을 골랐어요!</p>`;
+else s+=`<p style="margin:0;font-weight:700">"약 ${pred}명"을 골랐네요. 많은 사람이 ${pred>160?'더 많이':'더 적게'} 짐작합니다. 평균보다 자 한 칸 위면 이미 상위 16% 안이에요.</p>`;
+box.innerHTML=s}
+
+/* 6 표준점수 */
+let zmode='raw',ztop=false;const MM=40,MS=10,TOPZ=1.75;
+function zgroup(){$('zRaw').setAttribute('aria-pressed',zmode==='raw');$('zStd').setAttribute('aria-pressed',zmode==='std');$('zTop').setAttribute('aria-pressed',ztop)}
+$('zRaw').addEventListener('click',()=>{zmode='raw';zgroup();drawZ()});
+$('zStd').addEventListener('click',()=>{zmode='std';zgroup();drawZ()});
+$('zTop').addEventListener('click',()=>{ztop=!ztop;zgroup();drawZ()});
+function zplot(svg,m,s,me,name){
+const F=frame(svg,{t:22,b:26});let x0,x1,sx;
+if(zmode==='raw'){x0=0;x1=100;sx=x=>F.p.l+(x-x0)/(x1-x0)*F.iw}else{x0=m-4*s;x1=m+4*s;sx=x=>F.p.l+(x-x0)/(x1-x0)*F.iw}
+const ymax=N*pdf(0,0,zmode==='raw'?10:s)*1.15,sy=y=>F.p.t+F.ih-y/ymax*F.ih,f=x=>N*pdf(x,m,s);
+const lo=Math.max(me,x0),hi=Math.min(m+4*s,x1);if(hi>lo)el('path',{d:areaPath(f,sx,sy,lo,hi,60),class:'ar2'},svg);
+el('path',{d:curvePath(f,sx,sy,Math.max(x0,m-4*s),Math.min(x1,m+4*s),160),class:'cv'},svg);
+el('line',{x1:F.p.l,x2:F.w-F.p.r,y1:sy(0),y2:sy(0),class:'ax'},svg);
+if(ztop){const xt=m+TOPZ*s;el('line',{x1:sx(xt),x2:sx(xt),y1:F.p.t,y2:sy(0),class:'tk','stroke-dasharray':'4 4'},svg);txt(svg,sx(xt)+4,F.p.t+8,`상위 4%: ${Math.round(xt)}점`,'ink','start')}
+const mx=Math.min(Math.max(me,x0),x1);el('line',{x1:sx(mx),x2:sx(mx),y1:F.p.t-4,y2:sy(0),class:'mk'},svg);
+const z=(me-m)/s;
+txt(svg,Math.min(Math.max(sx(mx),40),F.w-40),F.p.t-8,`${name} ${me}점 · ${z>=0?'+':''}${z.toFixed(1)}칸`,'oo');
+if(zmode==='raw'){for(let v=0;v<=100;v+=25)txt(svg,Math.min(Math.max(sx(v),16),F.w-20),F.h-6,v+'점')}
+else{for(let i=-3;i<=3;i++)txt(svg,sx(m+i*s),F.h-6,(i>0?'+':'')+i+'칸')}
+}
+function drawZ(){
+const k=+$('kor').value,m=+$('mat').value;$('korV').textContent=k+'점';$('matV').textContent=m+'점';
+zplot($('korSvg'),M,S,k,'국어');zplot($('matSvg'),MM,MS,m,'수학');
+const zk=(k-M)/S,zm=(m-MM)/MS,ak=N*Q(zk),am=N*Q(zm);
+chips('zChips',[['o',`국어: 나보다 잘 본 사람 ${fmt(ak)}명`],['o',`수학: 나보다 잘 본 사람 ${fmt(am)}명`]]);
+let v;if(Math.abs(zk-zm)<0.05)v='두 과목이 자 기준으로 거의 같습니다.';else v=(zk>zm?'국어':'수학')+`가 더 잘 본 시험이에요. 자로 재면 국어 ${zk.toFixed(1)}칸, 수학 ${zm.toFixed(1)}칸입니다.`;
+$('zVerdict').textContent=v}
+$('kor').addEventListener('input',drawZ);$('mat').addEventListener('input',drawZ);
+
+/* 7 꼬리 */
+function per(p){if(p*N>=1)return['1,000명 중',p*N];const units=[[1e4,'1만 명 중'],[1e5,'10만 명 중'],[1e6,'100만 명 중'],[1e7,'1,000만 명 중'],[1e8,'1억 명 중'],[1e9,'10억 명 중'],[1e10,'100억 명 중']];for(const [u,l] of units)if(p*u>=1)return[l,p*u];return['100억 명 중',p*1e10]}
+const nice=v=>v>=10?fmt(v):(Math.round(v*10)/10).toLocaleString('ko-KR');
+function drawTail(){
+const k=+$('tk').value;$('tkV').textContent=k+'칸';
+const p=2*Q(k),[lab,v]=per(p);
+$('tailBig').textContent=nice(v)+'명';$('tailTxt').textContent=`${lab} · 자 ${k}칸 밖(양쪽 꼬리 합)`;
+const svg=$('tailSvg'),F=frame(svg),sx=z=>F.p.l+(z+6.5)/13*F.iw,ymax=pdf(0,0,1)*1.1,sy=y=>F.p.t+F.ih-y/ymax*F.ih,f=z=>pdf(z,0,1);
+el('path',{d:areaPath(f,sx,sy,k,6.5,80),class:'ar2'},svg);el('path',{d:areaPath(f,sx,sy,-6.5,-k,80),class:'ar2'},svg);
+el('path',{d:curvePath(f,sx,sy,-6.5,6.5,260),class:'cv'},svg);
+el('line',{x1:F.p.l,x2:F.w-F.p.r,y1:sy(0),y2:sy(0),class:'ax'},svg);
+[-k,k].forEach(z=>el('line',{x1:sx(z),x2:sx(z),y1:F.p.t,y2:sy(0),class:'tk','stroke-dasharray':'4 4'},svg));
+for(let i=-6;i<=6;i+=2)txt(svg,sx(i),F.h-8,(i>0?'+':'')+i);
+const zs=$('zoomSvg'),Z=frame(zs,{l:4,r:4,t:12,b:26}),a=k-0.5,b=k+2,zmax=f(a)*1.1,zx=z=>Z.p.l+(z-a)/(b-a)*Z.iw,zy=y=>Z.p.t+Z.ih-y/zmax*Z.ih;
+el('path',{d:areaPath(f,zx,zy,k,b,60),class:'ar2'},zs);el('path',{d:curvePath(f,zx,zy,a,b,80),class:'cv'},zs);
+el('line',{x1:Z.p.l,x2:Z.w-Z.p.r,y1:zy(0),y2:zy(0),class:'ax'},zs);el('line',{x1:zx(k),x2:zx(k),y1:Z.p.t,y2:zy(0),class:'tk','stroke-dasharray':'4 4'},zs);
+txt(zs,zx(k),Z.h-6,'+'+k+'칸');
+const mag=ymax/zmax;$('zoomLbl').textContent=`오른쪽 꼬리 확대 (세로 약 ${mag>=100?fmt(Math.round(mag/10)*10):fmt(mag)}배)`;
+const [l2,v2]=per(Q(k));
+chips('tailChips',[['o',`양쪽 합: ${lab} ${nice(v)}명`],['g',`위쪽만: ${l2} ${nice(v2)}명`]]);
+}
+$('tk').addEventListener('input',drawTail);
+
+/* 8 오해 */
+const myths=[
+{q:'"평균에서 표준편차 한 칸 넘게 벗어나면 이상한 값이다."',a:false,t:'틀린 말입니다. 5단계 그림에서 자 1칸 밖은 1,000명 중 317명이었어요. 세 명 중 한 명꼴이니 아주 흔합니다. 우리 시험이라면 35점 아래나 65점 위가 317명이에요. \'이상하다\'의 기준으로 쓰이는 건 보통 2칸이나 3칸 밖입니다.'},
+{q:'"표준편차가 커지면 종이 커진다. 그러니까 사람이 더 많아진다."',a:false,t:'틀린 말입니다. 4단계에서 표준편차를 15에서 18로 키우면 종은 넓어지지만, 가운데 높이는 1점당 26.6명에서 22.2명으로 낮아집니다. 곡선 아래 넓이는 그대로 1,000명이에요. 표준편차는 사람 수가 아니라 흩어진 정도만 바꿉니다.'},
+{q:'"1,000명 중 3명꼴이라면 사실상 일어나지 않는 일이다."',a:false,t:'틀린 말입니다. 자 3칸 밖은 1,000명 중 약 3명이니, 1,000명이 보는 시험이라면 평균적으로 실제로 세 명쯤은 있다는 뜻이에요. 50만 명이 보는 시험이라면 약 1,350명입니다. 드문 일도 사람이 많으면 반드시 어딘가에서 일어납니다.'}];
+$('myths').innerHTML=myths.map((m,i)=>`<div class="card quiz" data-i="${i}"><p class="step">오해 ${i+1}</p><h3>${m.q}</h3><button type="button" data-a="1">맞는 말이다</button><button type="button" data-a="0">틀린 말이다</button><p class="fb"></p></div>`).join('');
+$('myths').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const c=b.closest('.card'),m=myths[+c.dataset.i],ok=(b.dataset.a==='1')===m.a;
+c.querySelectorAll('button').forEach(x=>{x.classList.remove('right','wrong');if((x.dataset.a==='1')===m.a)x.classList.add('right')});if(!ok)b.classList.add('wrong');
+const fb=c.querySelector('.fb');fb.classList.add('show');fb.innerHTML=`<b style="color:${ok?'var(--ok)':'var(--c)'}">${ok?'맞혔어요.':'아쉬워요.'}</b> ${m.t}`});
+
+/* 9 확인 문제 */
+const qs=[
+{q:'평균 50점, 표준편차 15점인 시험에서 35~65점 사이에는 1,000명 중 대략 몇 명이 있을까요?',o:['약 500명','약 683명','약 954명','약 997명'],c:1,t:'35~65점은 평균에서 자 1칸 이내입니다. 5단계의 683명이에요.'},
+{q:'영어 시험은 평균 70점, 표준편차 5점입니다. 영어 80점과 국어(평균 50, 표준편차 15) 65점 중 더 잘 본 쪽은?',o:['국어 65점','영어 80점','둘이 같다'],c:1,t:'영어 80점은 (80 − 70) ÷ 5 = 자 2칸 위, 국어 65점은 1칸 위입니다. 영어가 더 드문 쪽이에요.'}];
+$('quiz').innerHTML='<p class="step">확인 문제</p>'+qs.map((q,i)=>`<div data-i="${i}" style="margin-bottom:18px"><h3>${q.q}</h3>${q.o.map((o,j)=>`<button type="button" data-j="${j}">${o}</button>`).join('')}<p class="fb"></p></div>`).join('');
+$('quiz').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.parentElement,q=qs[+d.dataset.i],ok=+b.dataset.j===q.c;
+d.querySelectorAll('button').forEach(x=>{x.classList.remove('right','wrong');if(+x.dataset.j===q.c)x.classList.add('right')});if(!ok)b.classList.add('wrong');
+const fb=d.querySelector('.fb');fb.classList.add('show');fb.innerHTML=`<b style="color:${ok?'var(--ok)':'var(--c)'}">${ok?'정답!':'다시 볼까요?'}</b> ${q.t}`});
+
+/* 수식 기호 */
+const sym={x:'x는 점수입니다. 3·4단계 그림의 가로축 위치, 6단계의 "내 점수"(국어 65점, 수학 60점)가 x예요.',m:'μ(뮤)는 평균입니다. 우리 국어 시험에서는 50점, 수학은 40점. 4단계 평균 슬라이더가 움직이던 값이에요.',s:'σ(시그마)는 표준편차, 곧 자 한 칸의 길이입니다. 국어는 15점, 수학은 10점. 4단계 표준편차 슬라이더의 값이에요.',z:'z는 표준점수, 평균에서 자 몇 칸 떨어졌는지입니다. 국어 65점은 z = 1, 수학 60점은 z = 2. 7단계의 "자 k칸"도 z예요.'};
+document.querySelectorAll('.sym').forEach(b=>b.addEventListener('click',()=>{$('symInfo').textContent=sym[b.dataset.s]}));
+
+/* 그리기 */
+function all(){drawStack();drawBins();drawShape();drawRuler();drawZ();drawTail()}
+drawPredCheck();all();
+let lastW=0;const ro=new ResizeObserver(()=>{const w=document.body.clientWidth;if(w!==lastW){lastW=w;all()}});ro.observe(document.body);
+const mo=new MutationObserver(()=>drawStack());mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',drawStack);
+if(document.fonts)document.fonts.ready.then(all);
+}
+</script>
+</body>
+</html>

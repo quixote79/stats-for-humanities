@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>16. 카이제곱 ② — 두 가지는 관련이 있을까</title>
+<meta name="claude:search" content="카이제곱 독립성 검정을 문과 성인 눈높이로 풀어 주는 인터랙티브 학습 페이지입니다. 한 회사 서류 전형의 성별과 합격 여부를 엇갈려 센 표를 두고, 표의 가장자리 합으로 관련 없는 세계의 기대 개수를 만들고, 성별 이름표를 섞어 보고, 네 칸의 어긋남을 카이제곱 값으로 모아 판정합니다. 점 격자, 정사각형 넓이 그림, 벽돌 막대, 표 크기와 사람 수 칩, 판별 카드와 흔한 오해 카드가 있습니다. 통계 입문 강의, 교차표 분석 인터랙티브 교재에 해당합니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121419);--ink:light-dark(#171a22,#eef0f5);--sub:light-dark(#5b6273,#a5acbc);--line:light-dark(#dfe2ea,#2c313e);--card:light-dark(#ffffff,#1a1d25);--acc:light-dark(#d9661f,#ff9a52);--pair:#2f6fd8;--hl:#ffd54a;--ok:light-dark(#2a8a57,#4cc27e);--tint:light-dark(color-mix(in srgb,#d9661f 6%,#fff),color-mix(in srgb,#ff9a52 8%,#121419));--band:light-dark(#d9661f,#9a4512);--on:light-dark(#fff,#171a22);--soft:light-dark(#c9cdd8,#4a5163)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all;overflow-x:clip}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+.w{max-width:1120px;margin:0 auto;padding:0 18px}
+section{padding:60px 0}section.alt{background:var(--tint)}
+h1,h2,h3{font-weight:900;line-height:1.2;margin:0 0 .5em}
+h2{font-size:clamp(27px,4.6vw,40px)}h3{font-size:21px;line-height:1.4}
+p{max-width:40em;margin:0 0 1em}small,.sm{font-size:14px;color:var(--sub)}
+.step{color:var(--acc);font-size:15px;font-weight:700;margin-bottom:6px}
+mark{background:linear-gradient(transparent 60%,var(--hl) 60%);color:inherit}
+.say{border-left:5px solid var(--acc);padding:6px 0 6px 16px;margin:18px 0;font-weight:500;max-width:40em}
+.card,.fig{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:20px}
+.btn{min-height:44px;border-radius:12px;padding:6px 16px;font:inherit;font-size:16px;font-weight:700;border:2px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+.btn.sec{background:transparent;color:var(--ink)}
+.btn[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
+.big{font-size:clamp(46px,8vw,56px);font-weight:900;color:var(--acc);line-height:1}
+.two{display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}}
+.choice{display:grid;gap:10px;margin:12px 0}
+.choice button{text-align:left;min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:16px;padding:10px 14px;cursor:pointer}
+.choice button.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card))}
+.choice button.no{border-color:var(--acc);border-width:3px;background:color-mix(in srgb,var(--acc) 12%,var(--card))}
+.ex p:last-child{margin-bottom:0}.vd{margin-right:4px}.vd.y{color:var(--ok)}.vd.n{color:var(--acc)}
+.stats{display:flex;flex-wrap:wrap;gap:14px 26px;margin:14px 0}
+.stats div{display:grid}.stats span{font-size:14px;color:var(--sub)}.stats b{font-size:26px;font-weight:900}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;font-size:14px}
+.chips span{border:2px solid var(--line);border-radius:999px;padding:3px 12px;display:inline-flex;align-items:center;gap:6px}
+.sw{width:12px;height:12px;display:inline-block;background:var(--soft);border-radius:50%}
+.sw.q{border-radius:2px}.sw.u{background:var(--acc)}.sw.d{background:color-mix(in srgb,var(--pair) 18%,var(--card));border:2px solid var(--pair);border-radius:2px}.sw.k{background:var(--ink);border-radius:2px}
+.figt{font-weight:700;font-size:15px;margin-bottom:6px}
+a{color:var(--acc);font-weight:700}
+:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+/* 사람 격자 */
+.ppl{display:grid;gap:10px}
+.ppl .gl{font-size:15px;font-weight:700;display:flex;justify-content:space-between;gap:8px}
+.ppl .gl b{color:var(--acc)}
+.pg{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:2px}
+.pg i{display:block;aspect-ratio:1;background:var(--soft);border-radius:50%}
+.pg.f i{border-radius:2px}
+.pg i.y{background:var(--acc)}
+/* 2×2 표 */
+.tb{width:100%;border-collapse:separate;border-spacing:4px;font-size:16px;text-align:center}
+.tb th{font-size:14px;color:var(--sub);font-weight:700;padding:4px}
+.tb td{border:2px solid var(--line);border-radius:10px;padding:8px 4px;font-weight:900;font-size:20px}
+.tb td.m{border-style:dashed;font-weight:700;font-size:16px;color:var(--sub)}
+.tb td small{display:block;font-weight:500;font-size:14px;color:var(--sub)}
+.tb td.hi{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--card))}
+/* 비율 막대 */
+.rt{display:grid;gap:8px;margin-top:12px}
+.rt>div{display:grid;grid-template-columns:4.5em minmax(0,1fr) 3.6em;align-items:center;gap:8px;font-size:15px;font-weight:700}
+.rt .tr{height:22px;background:var(--soft);border-radius:6px;overflow:hidden}
+.rt .tr i{display:block;height:100%;background:var(--acc);transition:width .5s}
+.rt>div>b{text-align:right}
+/* 벽돌 */
+.bk{position:relative;height:220px;border-bottom:2px solid var(--line);margin-top:30px}
+.bk .cols{position:absolute;inset:0;display:flex;align-items:flex-end;gap:1px}
+.bk .cols>div{flex:1;height:100%;display:flex;flex-direction:column-reverse;overflow:hidden}
+.bk .cols i{display:block;background:var(--soft);border-top:1px solid var(--card)}
+.bk .cols.thin i{border-top:0}
+.bk .cols i.tl{background:var(--acc)}.bk .cols i.nw{background:var(--ink)}
+.bk .empty{position:absolute;inset:0;display:grid;place-items:center;font-size:15px;color:var(--sub);text-align:center;padding:10px}
+svg.ov{position:absolute;inset:-24px 0 0 0;width:100%;height:calc(100% + 24px);pointer-events:none;overflow:visible}
+.ov .obs{stroke:var(--ink);stroke-width:2.5;stroke-dasharray:6 4}.ov .obt{fill:var(--ink);font-size:14px;font-weight:700}
+.ov .tk{stroke:var(--acc);stroke-width:2.5;stroke-dasharray:4 3}.ov .tkt{fill:var(--acc);font-size:14px;font-weight:700}
+.ov text{paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round}
+.ov .cv{fill:none;stroke:var(--ink);stroke-width:2.5;stroke-dasharray:3 3}
+.axis{position:relative;height:26px;font-size:14px;color:var(--sub)}
+.axis span{position:absolute;transform:translateX(-50%);top:3px;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--band);color:#fff;padding:0 0 56px}
+.prev{background:rgba(0,0,0,.18);font-size:15px;padding:10px 0;margin-bottom:40px}
+.prev a{color:#fff}
+.hero .g{display:grid;gap:28px;grid-template-columns:minmax(0,1fr);align-items:center}
+@media(min-width:860px){.hero .g{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}}
+.hero h1{font-size:clamp(34px,5.4vw,54px)}
+.kick{font-size:15px;font-weight:700;opacity:.9;margin-bottom:10px}
+.hero p{font-size:18px}
+.hero .card{color:var(--ink)}
+</style>
+<header class="hero" id="top">
+  <div class="prev"><div class="w"><b>지난 편 요약</b> · 칸마다 어긋남을 자로 재서 제곱해 더한 카이제곱 값을, 공정한 세계가 만드는 카이제곱 분포(자유도 = 칸 수 − 1)에 대 보았습니다. <a href="https://claude.ai/artifact/RQ2dzzG6N4WqubvmTLoEAm">카이제곱 ① 보기</a></div></div>
+  <div class="w g">
+    <div>
+      <div class="kick">문과를 위한 확률·통계 · 16 · 카이제곱 ②</div>
+      <h1>카이제곱 ②<br>두 가지는 관련이 있을까</h1>
+      <p>한 회사의 신입 공채 서류 전형에 400명이 지원했습니다. 남성 240명 중 <b>72명(30%)</b>, 여성 160명 중 <b>32명(20%)</b>이 합격했어요. 합격률이 <b>10%p</b> 차이 납니다.</p>
+      <p>노동조합은 "성별과 합격 여부가 관련 있다"며 설명을 요구했습니다. 회사는 "그 정도 차이는 우연"이라고 답했고요. 누구 말이 맞을까요? 약 28분 걸려요.</p>
+    </div>
+    <div class="card">
+      <div class="step">1단계 · 예측</div>
+      <p class="sm" style="margin:0 0 8px">설명용 가상 수치입니다. 점 하나가 지원자 한 명이에요.</p>
+      <div class="ppl" id="ph"></div>
+      <div class="chips"><span><i class="sw"></i>남성 (동그라미)</span><span><i class="sw q"></i>여성 (네모)</span><span><i class="sw u"></i>합격</span></div>
+      <h3 style="margin-top:14px">성별과 합격이 <u>아무 관련 없다</u>면, 두 성별의 합격률이 어느 쪽으로든 10%p 이상 벌어지는 일은 1,000번 중 몇 번쯤일까요?</h3>
+      <div class="choice" id="pred" data-q>
+        <button type="button" data-fb="생각보다는 흔합니다. 3단계에서 이름표를 직접 섞어 확인해 봐요.">약 3번. 거의 없다</button>
+        <button type="button" data-ok="1" data-fb="좋은 감이에요. 관련이 없어도 1,000번 중 30번 안팎은 이만큼 벌어집니다. 흔하지는 않지만 아주 드물지도 않은 자리죠. 3단계에서 직접 확인해 봐요.">약 30번</button>
+        <button type="button" data-fb="그보다는 드뭅니다. 3단계에서 직접 섞어 확인해 봐요.">약 150번</button>
+        <button type="button" data-fb="회사의 말처럼 흔한 일일까요? 그보다는 훨씬 드뭅니다. 3단계에서 확인해 봐요.">약 400번. 흔하다</button>
+      </div>
+      <div class="ex" hidden><p class="sm" style="color:inherit"><span class="ft"></span></p></div>
+    </div>
+  </div>
+</header>
+
+<style>
+nav.top{background:var(--bg);border-bottom:2px solid var(--line);z-index:5}
+@media(min-width:900px){nav.top{position:sticky;top:0}}
+nav.top .w{display:flex;gap:6px;overflow-x:auto;padding-top:8px;padding-bottom:8px}
+nav.top a{flex:none;color:var(--ink);text-decoration:none;font-size:15px;font-weight:700;padding:10px 12px;border-radius:10px;min-height:44px;display:flex;align-items:center}
+nav.top a:hover{background:var(--tint)}
+</style>
+<nav class="top" aria-label="단계">
+  <div class="w"><a href="#top">1 예측</a><a href="#s2">2 관련 없는 세계</a><a href="#s3">3 이름표 섞기</a><a href="#s4">4 네 칸을 하나로</a><a href="#s5">5 산에서 판정</a><a href="#s6">6 표가 커지면</a><a href="#s7">7 사람 수</a><a href="#s8">8 써도 될까</a><a href="#s9">9 흔한 오해</a><a href="#s10">10 정리</a></div>
+</nav>
+
+<section id="s2">
+  <div class="w two">
+    <div>
+      <div class="step">2단계 · 관련 없는 세계 만들기</div>
+      <h2>기대 개수는 표의 가장자리에서 나옵니다</h2>
+      <p><a href="https://claude.ai/artifact/RQ2dzzG6N4WqubvmTLoEAm">지난 편</a>에서는 기대 개수가 처음부터 정해져 있었어요. 끝자리마다 20곳이었죠. 이번 표는 다릅니다. 성별과 합격 여부를 <b>엇갈려 센 표</b>, 곧 <b>교차표</b>예요. "관련이 없다면 칸마다 몇 명이어야 할까?"를 먼저 정해야 합니다.</p>
+      <p>실마리는 표의 가장자리 합이에요. 전체 400명 중 104명, 곧 <b>26%</b>가 합격했습니다. 성별과 합격이 관련 없다면 남성도 여성도 똑같이 26%씩 합격했을 거예요. 남성 240명의 26%는 <b>62.4명</b>, 여성 160명의 26%는 <b>41.6명</b>입니다.</p>
+      <p>"그냥 반반, 52명씩 나누면 안 되나?" 싶을 수 있어요. 하지만 지원자 수부터 240명과 160명으로 달랐으니, 관련이 없어도 남성 합격자가 더 많은 게 자연스럽습니다. 「관련 없는 세계」를 눌러 두 표를 비교해 보세요. 가장자리 합은 그대로이고 안쪽 네 칸만 달라집니다.</p>
+      <p class="say">관련 없는 세계 = <mark>가장자리 합은 그대로 두고, 모든 행에 같은 비율을 적용한 표</mark>. 계산은 수식 상자에 있어요.</p>
+    </div>
+    <div class="fig">
+      <div class="row">
+        <button class="btn" type="button" id="e2a" aria-pressed="true">실제 표</button>
+        <button class="btn" type="button" id="e2b" aria-pressed="false">관련 없는 세계</button>
+      </div>
+      <table class="tb" id="tb2" aria-label="성별과 합격 여부 교차표"></table>
+      <div class="figt" style="margin-top:14px">합격률</div>
+      <div class="rt" id="rt2"></div>
+      <p class="sm" style="margin:12px 0 0">점선 칸은 가장자리 합입니다. 두 표에서 똑같아요.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+.link{margin-top:22px}
+.tag{display:inline-block;font-size:14px;font-weight:700;color:var(--acc);margin-bottom:6px}
+</style>
+<section id="s3" class="alt">
+  <div class="w two">
+    <div>
+      <div class="step">3단계 · 이름표를 섞어 보기</div>
+      <h2>관련이 없다면, 성별 이름표를 섞어도 그만입니다</h2>
+      <p>관련 없는 세계를 직접 만들어 봅시다. 합격·불합격은 그대로 두고 <b>성별 이름표만 무작위로 섞어</b> 다시 240명과 160명으로 나눕니다. 성별이 합격과 무관하다면 이렇게 섞은 결과도 실제와 똑같이 그럴듯해야 하니까요.</p>
+      <p>「한 번 섞기」를 몇 번 눌러 보세요. 합격률 차이가 매번 달라지는데, 대개 ±5%p 안쪽입니다. 1,000번을 채우면 어느 쪽으로든 <b>10%p 이상</b> 벌어진 경우가 <b>30번 안팎</b>이에요.</p>
+      <div class="stats">
+        <div><span>섞은 횟수</span><b id="n3">0번</b></div>
+        <div><span>이번 합격률 차이 (남 − 여)</span><b id="d3">–</b></div>
+        <div><span>10%p 이상 벌어짐</span><b class="big" id="k3">0번</b></div>
+      </div>
+      <p class="say">실제 10%p는 관련 없는 세계에서 <mark>서른 번에 한 번꼴</mark>로 나오는 차이입니다. 드물긴 해요. 그럼 얼마나 드물어야 "관련 있다"고 할까요?</p>
+      <div class="card link">
+        <span class="tag">다른 편과 잇기 · t검정</span>
+        <h3>점수 대신 합격 여부를 섞는다</h3>
+        <p>t검정 편에서는 토론식 반과 강의식 반의 <b>점수</b>는 그대로 두고 반 이름표만 섞어, 수업 효과가 없는 세계를 만들었습니다. 그 세계에서 6점 차이가 얼마나 흔한지 쟀죠.</p>
+        <p style="margin:0">이번에는 점수 대신 <b>합격·불합격</b>이라는 범주를 그대로 두고 성별 이름표를 섞습니다. 재는 것이 평균이 아니라 칸마다의 사람 수라서, 판정에 t곡선 대신 카이제곱 산을 써요. <a href="https://claude.ai/artifact/B4KaEpCh7Hx9KrsYzZpxKY">t검정 편 보기</a></p>
+      </div>
+    </div>
+    <div class="fig">
+      <div class="row">
+        <button class="btn" type="button" id="h1">한 번 섞기</button>
+        <button class="btn" type="button" id="h100">100번 섞기</button>
+        <button class="btn" type="button" id="h1k">1,000번 채우기</button>
+        <button class="btn sec" type="button" id="h0">실제 결과로</button>
+      </div>
+      <div class="figt" id="t3">실제 결과</div>
+      <div class="ppl" id="p3"></div>
+      <div class="chips"><span><i class="sw"></i>남성 이름표</span><span><i class="sw q"></i>여성 이름표</span><span><i class="sw u"></i>합격 (섞어도 104명 그대로)</span></div>
+      <p class="sm" id="b3" style="margin:12px 0 0">페이지가 같은 방식으로 10만 번 섞어 1,000번 기준으로 환산하면: 계산 중…</p>
+    </div>
+  </div>
+</section>
+
+<style>
+.cells{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.cells>div{border:2px solid var(--line);border-radius:14px;padding:10px 12px;display:grid;gap:4px;font-size:15px}
+.cells .h{font-weight:700}
+.cells .sq{display:flex;align-items:flex-end;min-height:72px}
+.cells .sq i{display:block;background:var(--acc);border-radius:2px}
+.cells .sq i.n{background:color-mix(in srgb,var(--pair) 15%,var(--card));border:2px solid var(--pair)}
+.cells b.a{font-size:22px;font-weight:900}
+.stk{position:relative;height:42px;display:flex;margin-top:12px;border-radius:8px;overflow:hidden;background:var(--line)}
+.stk i{display:grid;place-items:center;height:100%;font-style:normal;font-size:14px;font-weight:700;border-right:2px solid var(--card);overflow:hidden;color:var(--on);background:var(--acc);white-space:nowrap}
+.stk i.n{background:var(--pair);color:#fff}
+.stkax{position:relative;height:24px;font-size:14px;color:var(--sub)}
+.stkax span{position:absolute;transform:translateX(-50%);top:2px}
+</style>
+<section id="s4">
+  <div class="w two">
+    <div>
+      <div class="step">4단계 · 네 칸의 어긋남을 하나로</div>
+      <h2>지난 편의 방법 그대로, 제곱해서 더합니다</h2>
+      <p>이제 실제 표가 관련 없는 세계에서 얼마나 어긋났는지 숫자 하나로 모읍니다. 방법은 <a href="https://claude.ai/artifact/RQ2dzzG6N4WqubvmTLoEAm">카이제곱 ①</a>과 똑같아요. 칸마다 어긋남을 자(√기대 개수)로 재고, 제곱해서 더합니다.</p>
+      <p>네 칸 모두 어긋난 사람 수는 <b>9.6명</b>으로 같아요. 남성 합격자가 9.6명 많은 만큼 남성 불합격자가 9.6명 적고, 여성 쪽은 그 반대니까요. 가장자리 합이 고정되어 있어서 생기는 일입니다.</p>
+      <p>그런데 넓이는 칸마다 다릅니다. 기대가 41.6명뿐인 <b>여성 합격</b> 칸에서는 9.6명이 자로 1.5칸이나 되어 넓이가 <b>2.22</b>, 기대가 177.6명인 남성 불합격 칸에서는 0.7칸이라 <b>0.52</b>예요. 작은 칸의 어긋남이 더 무겁게 셈해집니다.</p>
+      <p>네 넓이를 더하면 카이제곱 값 <b>4.99</b>입니다. 계산은 수식 상자에 있어요.</p>
+      <p class="say">교차표의 카이제곱 값 = <mark>관련 없는 세계에서 칸마다 벗어난 정도를 제곱해 더한 것</mark>.</p>
+    </div>
+    <div class="fig">
+      <div class="figt">칸마다 정사각형 (한 변 = 자로 몇 칸, 굵은 숫자 = 넓이)</div>
+      <div class="cells" id="c4"></div>
+      <div class="figt" style="margin-top:14px">넓이를 한 줄로 이어 붙이면</div>
+      <div class="stk" id="st4"></div><div class="stkax" id="sx4"></div>
+      <div class="chips"><span><i class="sw u" style="border-radius:2px"></i>기대보다 많음</span><span><i class="sw d"></i>기대보다 모자람</span></div>
+      <div class="stats"><div><span>카이제곱 값 (넓이의 합)</span><b class="big">4.99</b></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="s5" class="alt">
+  <div class="w two">
+    <div>
+      <div class="step">5단계 · 카이제곱 산에서 판정</div>
+      <h2>4.99는 자유도 1짜리 산의 꼬리에 서 있습니다</h2>
+      <p>3단계에서 섞을 때마다 표를 만들고, 그 표의 카이제곱 값도 함께 계산해 두었어요. 「카이제곱 값으로 보기」를 눌러 보세요. 합격률 차이 산의 <b>양쪽 꼬리가 접혀</b> 오른쪽 한쪽 꼬리가 됩니다. 남성이 높든 여성이 높든, 어긋남을 제곱하면 모두 양수가 되니까요.</p>
+      <p>이 산은 0 근처에 몰린 가파른 모양이에요. 지난 편 6단계에서 칸이 2개일 때 본, <b>자유도 1</b>짜리 카이제곱 분포입니다. 왜 자유도가 1인지는 6단계에서 봅니다.</p>
+      <p>자유도 1의 5% 선은 <b>3.84</b>예요. 실제 4.99는 선을 넘었습니다. 꼬리를 칠하면 섞은 1,000번 중 <b>30번 안팎</b>, 곡선으로 재면 약 26번이에요. p값은 0.03 남짓이니, 5% 기준으로 판정은 <b>"관련이 없다고 보기 어렵다"</b>입니다.</p>
+      <p>덧붙이면, 표가 2×2일 때 카이제곱 값의 제곱근은 <a href="https://claude.ai/artifact/Eqv5v1EbXwMZqSmAMyDYyh">가설검정 ①</a>의 '자로 몇 칸'과 같아요. √4.99 ≈ <b>2.23칸</b>, 두 비율의 차이를 자로 잰 값입니다.</p>
+      <div class="stats"><div><span>섞은 1,000번 중 꼬리</span><b class="big" id="k5">–</b></div></div>
+      <p class="say">회사의 "우연"이라는 답은 <mark>1,000번 중 30번쯤 나오는 우연</mark>을 고른 셈입니다. 5% 기준으로는 받아들이기 어려워요.</p>
+    </div>
+    <div class="fig">
+      <div class="row">
+        <button class="btn" type="button" id="m5a" aria-pressed="true">합격률 차이로 보기</button>
+        <button class="btn" type="button" id="m5b" aria-pressed="false">카이제곱 값으로 보기</button>
+        <button class="btn sec" type="button" id="t5" aria-pressed="false">꼬리 칠하기</button>
+      </div>
+      <div class="figt" id="tt5">이름표를 섞을 때마다의 합격률 차이 (남 − 여, %p)</div>
+      <div class="bk" id="bk5"><svg class="ov" aria-hidden="true"></svg></div><div class="axis" id="ax5"></div>
+      <div class="chips"><span><i class="sw q"></i>한 번 섞기</span><span><i class="sw k"></i>방금 섞은 결과</span><span><i class="sw u" style="border-radius:2px"></i>실제만큼 이상 (꼬리)</span><span id="cv5n" hidden>점선 곡선 = 자유도 1 카이제곱 분포</span></div>
+      <p class="sm" id="b5" style="margin:10px 0 0"></p>
+    </div>
+  </div>
+</section>
+
+<style>
+.chiprow{display:flex;flex-wrap:wrap;gap:8px}
+.chiprow .btn{min-width:64px;padding:6px 12px}
+.gt{display:grid;gap:4px;margin-top:10px;font-size:14px;text-align:center}
+.gt>div{display:grid;gap:4px}
+.gt span{border:2px solid var(--line);border-radius:8px;padding:8px 2px;font-weight:700;min-height:40px;display:grid;place-items:center}
+.gt .f{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,var(--card))}
+.gt .a{border-style:dashed;color:var(--sub);background:repeating-linear-gradient(45deg,transparent 0 6px,color-mix(in srgb,var(--soft) 40%,transparent) 6px 8px)}
+.gt .m{border:0;color:var(--sub)}
+.gt .h{border:0;color:var(--sub);font-weight:700}
+#cv6{width:100%;height:150px;display:block;margin-top:10px}
+#cv6 .ar{fill:var(--soft)}#cv6 .ln{fill:none;stroke:var(--ink);stroke-width:2}#cv6 .ax{stroke:var(--line);stroke-width:2}
+#cv6 .q{stroke:var(--acc);stroke-width:2.5;stroke-dasharray:4 3}#cv6 text{fill:var(--sub);font-size:14px}#cv6 .qt{fill:var(--acc);font-weight:700}
+</style>
+<section id="s6">
+  <div class="w two">
+    <div>
+      <div class="step">6단계 · 표가 커지면</div>
+      <h2>자유도 = (행 − 1) × (열 − 1)</h2>
+      <p>2×2 표에서 자유롭게 정할 수 있는 칸은 몇 개일까요? 가장자리 합이 정해져 있으니, <b>남성 합격자 수 하나</b>만 정하면 나머지 세 칸은 저절로 정해집니다. 남성 불합격은 240에서 빼면 되고, 여성 합격은 104에서 빼면 되니까요. 그래서 자유도는 <b>1</b>이에요.</p>
+      <p>표가 커지면 어떨까요? 예를 들어 지원 부서 3곳(영업·개발·디자인) × 결과 3가지(서류 탈락·면접 탈락·최종 합격)라면, 마지막 행과 마지막 열을 뺀 <b>2×2 = 4칸</b>만 자유롭습니다. 오른쪽에서 표 크기를 바꿔 보세요.</p>
+      <p>자유도가 커지면 지난 편에서 본 것처럼 산이 오른쪽으로 옮겨 가고, 5% 선도 멀어집니다. 같은 카이제곱 값이라도 <b>표의 크기에 따라</b> 판정이 달라지는 이유예요.</p>
+      <p class="say">교차표의 자유도 = <mark>가장자리 합이 정해진 뒤에도 자유롭게 정할 수 있는 칸의 수</mark>.</p>
+    </div>
+    <div class="fig">
+      <div class="row"><span class="figt" style="margin:0">표 크기 (행 × 열)</span><div class="chiprow" id="g6"></div></div>
+      <div class="gt" id="gt6"></div>
+      <div class="chips"><span><i class="sw u" style="border-radius:2px"></i>자유롭게 정하는 칸</span><span><i class="sw" style="border-radius:2px"></i>빗금 = 저절로 정해지는 칸</span><span>Σ = 가장자리 합</span></div>
+      <div class="stats" style="margin-bottom:0"><div><span>자유도</span><b class="big" id="d6">1</b></div><div><span>5% 선</span><b id="q6">3.84</b></div></div>
+      <svg id="cv6" aria-hidden="true"></svg>
+    </div>
+  </div>
+</section>
+
+<style>
+.scale{position:relative;height:56px;margin-top:22px;border-bottom:2px solid var(--line)}
+.scale .bar{position:absolute;left:0;bottom:8px;height:24px;border-radius:6px;background:var(--acc);transition:width .5s}
+.scale .q{position:absolute;top:-6px;bottom:-2px;border-left:3px dashed var(--ink)}
+.scale .q span{position:absolute;top:-20px;left:4px;font-size:14px;font-weight:700;white-space:nowrap}
+.verdict{font-weight:900;font-size:19px;margin:8px 0 0}
+</style>
+<section id="s7" class="alt">
+  <div class="w two">
+    <div>
+      <div class="step">7단계 · 같은 비율, 다른 사람 수</div>
+      <h2>30% 대 20%라도, 몇 명이냐에 따라 판정이 갈립니다</h2>
+      <p>합격률은 그대로 30% 대 20%로 두고 지원자 수만 바꿔 봅시다. 지원자가 100명(남 60·여 40)이면 카이제곱 값은 <b>1.25</b>, 1,600명(남 960·여 640)이면 <b>19.96</b>이에요. 사람 수가 4배가 되면 카이제곱 값도 정확히 4배가 됩니다.</p>
+      <p>100명일 때 이름표를 섞어 보면 이만큼 벌어지는 일이 1,000번 중 <b>약 350번</b>이나 됩니다. 흔한 일이죠. 1,600명이면 1,000번 중 1번도 나오지 않아요.</p>
+      <p>왜 그럴까요? 사람이 많을수록 칸마다의 기대 개수가 커지고, 자 한 칸(√기대 개수)은 그보다 천천히 커집니다. 같은 비율 차이가 <b>자로 더 많은 칸</b>이 되는 거예요.</p>
+      <p class="say">카이제곱 값은 <mark>차이의 크기와 사람 수를 함께</mark> 담고 있습니다. 판정이 갈렸다고 차이가 커진 것은 아니에요.</p>
+    </div>
+    <div class="fig">
+      <div class="row"><span class="figt" style="margin:0">지원자 수</span><div class="chiprow" id="n7"></div></div>
+      <table class="tb" id="tb7" aria-label="지원자 수를 바꾼 교차표"></table>
+      <div class="scale" id="sc7"><i class="bar" id="br7"></i><i class="q" style="left:calc(3.84/25*100%)"><span>5% 선 3.84</span></i></div>
+      <div class="axis" id="ax7"></div>
+      <div class="stats" style="margin-bottom:0">
+        <div><span>카이제곱 값</span><b id="x7">–</b></div>
+        <div><span>이름표를 섞으면 이만큼 이상</span><b class="big" id="p7">–</b></div>
+      </div>
+      <p class="verdict" id="v7"></p>
+    </div>
+  </div>
+</section>
+
+<style>
+.grid3{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.grid3{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.grid3 h3{font-size:19px}
+.mini{width:100%;border-collapse:collapse;font-size:15px;margin:6px 0 12px;text-align:center}
+.mini th,.mini td{border-bottom:2px solid var(--line);padding:6px 4px}
+.mini th{color:var(--sub);font-size:14px}
+</style>
+<section id="s8">
+  <div class="w">
+    <div class="step">8단계 · 독립성 검정을 써도 될까</div>
+    <h2>표만 있으면 계산은 됩니다. 믿어도 되는지가 문제예요</h2>
+    <p>교차표의 카이제곱 검정도 지난 편과 같은 세 가지를 확인합니다. 칸에 <b>사람 수</b>를 넣었는가, 한 사람이 <b>한 칸에만</b> 들어갔는가, 칸마다 <b>기대 개수가 5 이상</b>인가. 아래 세 사례를 판정해 보세요. 사례 속 숫자도 설명용 가상 수치입니다.</p>
+    <div class="grid3">
+      <div class="card">
+        <h3>여론조사 응답자 1,200명. 연령대(20·30·40·50대) × 주 4일제 찬반(찬성·반대). 칸마다 기대 100명 이상.</h3>
+        <div class="choice" data-q><button type="button" data-ok="1">써도 된다</button><button type="button">그대로 쓰면 위험하다</button></div>
+        <div class="ex" hidden><p><b class="vd"></b>사람 수를 셌고, 응답자마다 한 칸에만 들어가며, 기대 개수도 넉넉해요. 4×2 표이니 자유도는 (4−1)×(2−1) = 3, 5% 선은 7.81입니다.</p></div>
+      </div>
+      <div class="card">
+        <h3>지원자 300명이 부서를 2곳까지 지원할 수 있어서, 지원서 520장을 부서 × 합격 여부 표로 셈.</h3>
+        <div class="choice" data-q><button type="button">써도 된다</button><button type="button" data-ok="1">그대로 쓰면 위험하다</button></div>
+        <div class="ex" hidden><p><b class="vd"></b>한 사람이 두 칸에 들어가면 같은 사람의 성향이 두 번 세어져요. 지난 편에서 같은 투표소를 두 번 셌을 때처럼, 서로 따로 정해진 520개가 아니라서 카이제곱 값이 부풀려집니다. 사람 단위로 다시 세야 해요.</p></div>
+      </div>
+      <div class="card">
+        <h3>임원 승진 심사 대상 12명. 남성 8명 중 4명 승진, 여성 4명 중 0명 승진.</h3>
+        <div class="choice" data-q><button type="button">써도 된다</button><button type="button" data-ok="1">그대로 쓰면 위험하다</button></div>
+        <div class="ex" hidden><p><b class="vd"></b>여성 승진 칸의 기대 개수는 1.33명뿐이에요. 카이제곱 값은 3.0이고 곡선으로 재면 1,000번 중 약 83번이지만, 12명의 이름표를 직접 섞어 보면 이만큼 벌어지는 일은 <b>약 144번</b>입니다. 곡선이 두 배 가까이 틀려요. 이런 작은 표는 이름표를 섞는 방법을 그대로 쓰거나(피셔의 정확 검정이 이런 방법이에요), 자료를 더 모아야 합니다.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="s9" class="alt">
+  <div class="w">
+    <div class="step">9단계 · 흔한 오해</div>
+    <h2>맞는 말일까요?</h2>
+    <p>교차표는 신문 기사와 보고서에 가장 흔히 나오는 표인 만큼 자주 잘못 읽힙니다. 카드마다 먼저 답해 보고 해설을 확인하세요.</p>
+    <div class="grid3">
+      <div class="card">
+        <h3>"성별과 합격이 관련 있다고 판정됐으니, 회사가 여성 지원자를 불리하게 심사했다."</h3>
+        <div class="choice" data-q><button type="button">맞는 말이다</button><button type="button" data-ok="1">아니다</button></div>
+        <div class="ex" hidden>
+          <p><b class="vd"></b>같은 400명을 지원 부서별로 나눠 봅시다. 서류 합격률이 높은 A부서와 낮은 B부서가 있었어요.</p>
+          <table class="mini"><tr><th></th><th>남성 합격률</th><th>여성 합격률</th></tr><tr><td>A부서</td><td>63/180 = 35%</td><td>11/30 = 37%</td></tr><tr><td>B부서</td><td>9/60 = 15%</td><td>21/130 = 16%</td></tr><tr><td>합치면</td><td>72/240 = 30%</td><td>32/160 = 20%</td></tr></table>
+          <p>두 부서 모두 여성 합격률이 조금 더 높습니다. 그런데 여성 지원자의 대부분이 합격하기 어려운 B부서에 몰려 있어서, 합치면 여성 합격률이 낮아져요. 카이제곱 검정은 <mark>관련이 있다는 것까지만</mark> 말합니다. 왜 관련이 생겼는지는 다른 갈래로 나눠 봐야 알 수 있어요.</p>
+        </div>
+      </div>
+      <div class="card">
+        <h3>"카이제곱 검정으로, 성별이 합격 여부를 좌우했다는 방향까지 확인됐다."</h3>
+        <div class="choice" data-q><button type="button">맞는 말이다</button><button type="button" data-ok="1">아니다</button></div>
+        <div class="ex" hidden>
+          <p><b class="vd"></b>2단계의 표에서 행과 열을 바꿔, 합격 여부를 행에 성별을 열에 놓아 보세요. 가장자리 합도, 기대 개수 62.4·177.6·41.6·118.4명도, 카이제곱 값 4.99도 그대로입니다.</p>
+          <p>카이제곱 값은 두 가지가 <mark>함께 움직이는 정도</mark>만 잴 뿐, 어느 쪽이 원인인지는 구별하지 못해요. 방향은 자료를 모은 방식(무작위 배정 등)으로 따로 따져야 합니다.</p>
+        </div>
+      </div>
+      <div class="card">
+        <h3>"칸을 잘게 나눌수록 정확하다. 연령을 한 살 단위로 나눠 교차표를 만들자."</h3>
+        <div class="choice" data-q><button type="button">맞는 말이다</button><button type="button" data-ok="1">아니다</button></div>
+        <div class="ex" hidden>
+          <p><b class="vd"></b>8단계 첫 카드의 1,200명을 20~59세 한 살 단위 40칸 × 찬반 2칸으로 나누면, 칸마다 기대 개수가 15명 안팎으로 줄어요. 응답자가 적은 나이에서는 5명 아래로 내려가기도 합니다.</p>
+          <p>게다가 자유도가 3에서 39로 커져서, 6단계처럼 5% 선이 7.81에서 약 54.6으로 멀어집니다. 연령대에 따른 차이가 있어도 39칸에 묽게 퍼져서 <mark>오히려 잡아내기 어려워져요.</mark></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.sum{display:grid;gap:12px;margin:0;padding-left:1.3em}
+.cases{display:grid;gap:20px;grid-template-columns:minmax(0,1fr);margin-top:24px}
+@media(min-width:900px){.cases{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.src{font-size:14px;color:var(--sub);margin:0}
+details.card{margin-top:28px}
+details summary{cursor:pointer;font-weight:900;font-size:21px;min-height:44px;display:flex;align-items:center}
+.fx{display:grid;gap:14px;margin-top:14px}
+.fx div{border:2px solid var(--line);border-radius:14px;padding:12px 14px}
+.fx .k{font-size:15px;color:var(--sub);margin-bottom:6px}
+.fx .m{font-size:19px;line-height:2;font-family:"Times New Roman",serif;overflow-wrap:anywhere}
+.fx button{font:inherit;font-style:italic;min-width:44px;min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;padding:0 8px}
+.fx button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on)}
+#fxo{border-left:5px solid var(--acc);padding:6px 0 6px 14px;margin-top:14px;font-size:16px}
+footer{border-top:2px solid var(--line);padding:28px 0 40px;font-size:14px;color:var(--sub)}
+</style>
+<section id="s10">
+  <div class="w">
+    <div class="step">10단계 · 정리</div>
+    <h2>독립성 검정은 "관련 없는 세계와 얼마나 다른가"를 잰다</h2>
+    <div class="card">
+      <ol class="sum">
+        <li>두 가지를 엇갈려 센 교차표에서, <b>가장자리 합은 그대로 두고 모든 행에 같은 비율을 적용</b>하면 관련 없는 세계의 기대 개수가 나옵니다. 남성 합격 62.4명, 여성 합격 41.6명이었어요.</li>
+        <li>칸마다 어긋남을 자(√기대 개수)로 재서 제곱해 더하면 카이제곱 값입니다. 400명 표에서는 4.99였어요.</li>
+        <li>자유도는 <b>(행 − 1) × (열 − 1)</b>. 2×2 표는 1이고, 5% 선은 3.84입니다.</li>
+        <li>4.99는 선을 넘어, 관련이 없다면 1,000번 중 30번 안팎 나올 값이에요. 5% 기준으로 "관련이 없다고 보기 어렵다"고 판정합니다.</li>
+        <li>같은 비율이라도 사람 수가 4배면 카이제곱 값도 4배입니다. <mark>판정과 차이의 크기는 따로 읽어요.</mark></li>
+        <li>관련이 있다는 것은 원인이나 방향을 말해 주지 않습니다. 한 사람은 한 칸에, 칸마다 기대 5 이상인지도 확인합니다.</li>
+      </ol>
+    </div>
+    <div class="cases">
+      <div class="card">
+        <span class="tag">실제 사례 · 1973년 UC 버클리 대학원 입학</span>
+        <h3>합치면 보이고, 나누면 사라진 차이</h3>
+        <p>1973년 가을 학기 UC 버클리 대학원에는 남성 8,442명, 여성 4,321명이 지원했습니다. 합격률은 남성 <b>44%</b>, 여성 <b>35%</b>로, 전체 표만 보면 여성에게 불리해 보였어요.</p>
+        <p>통계학자 비켈과 동료들은 전체 합격률로 기대 개수를 만들어 실제와 비교했고, 이어서 학과별로 같은 비교를 했습니다. 학과 단위에서는 기대에서 뚜렷하게 벗어난 곳이 드물었고, 여성에게 유리한 학과와 남성에게 유리한 학과가 비슷하게 있었어요. 여성 지원자들이 누구에게나 들어가기 어려운 학과에 더 많이 지원했던 것이 전체 차이를 만들었습니다.</p>
+        <p class="src">출처: P. J. Bickel, E. A. Hammel, J. W. O'Connell, "Sex Bias in Graduate Admissions: Data from Berkeley," <i>Science</i> 187(4175), 1975, 398–404쪽.</p>
+      </div>
+      <div class="card">
+        <span class="tag">두 편을 이으면</span>
+        <h3>기대 개수를 어디서 얻느냐만 다릅니다</h3>
+        <p><b>카이제곱 ①</b>은 기대 개수가 바깥에서 주어졌어요. "공정한 개표라면 끝자리마다 10%"처럼요. 이것이 <b>적합도 검정</b>입니다. 자유도는 칸 수 − 1이었죠.</p>
+        <p style="margin:0"><b>카이제곱 ②</b>는 기대 개수를 표 자신의 가장자리 합에서 만들었습니다. 이것이 <b>독립성 검정</b>이에요. 자유도는 (행 − 1) × (열 − 1)입니다. 그다음은 두 편이 같아요. 자로 재고, 제곱해서 더하고, 자유도에 맞는 카이제곱 산에 대 봅니다. <a href="https://claude.ai/artifact/RQ2dzzG6N4WqubvmTLoEAm">카이제곱 ① 다시 보기</a></p>
+      </div>
+    </div>
+
+    <details class="card">
+      <summary>수식으로 번역하면</summary>
+      <p class="sm">기호를 누르면 본문의 어느 숫자인지 알려 드려요. 숫자는 본문과 같은 설명용 가상 수치입니다.</p>
+      <div class="fx">
+        <div><div class="k">2단계 · 관련 없는 세계의 기대 개수</div>
+          <div class="m"><button type="button" data-x="E">E</button> = 행 합 × 열 합 ÷ 전체<br>남성 합격: 240 × 104 ÷ 400 = 62.4, 남성 불합격: 240 × 296 ÷ 400 = 177.6<br>여성 합격: 160 × 104 ÷ 400 = 41.6, 여성 불합격: 160 × 296 ÷ 400 = 118.4</div></div>
+        <div><div class="k">4단계 · 네 칸을 제곱해서 더하기</div>
+          <div class="m"><button type="button" data-x="x2">χ²</button> = Σ (<button type="button" data-x="O">O</button> − <button type="button" data-x="E">E</button>)² ÷ <button type="button" data-x="E">E</button><br>= 9.6² ÷ 62.4 + 9.6² ÷ 177.6 + 9.6² ÷ 41.6 + 9.6² ÷ 118.4<br>= 1.48 + 0.52 + 2.22 + 0.78 ≈ 4.99</div></div>
+        <div><div class="k">5·6단계 · 자유도와 꼬리의 넓이</div>
+          <div class="m"><button type="button" data-x="df">자유도</button> = (2 − 1) × (2 − 1) = 1, 3×3 표는 (3 − 1) × (3 − 1) = 4<br><button type="button" data-x="p">p</button> = P(χ²<sub>1</sub> ≥ 4.99) ≈ 0.026 → 1,000번 중 약 26번<br>2×2 표: √4.99 ≈ 2.23칸 (두 비율 차이를 자로 잰 값)</div></div>
+        <div><div class="k">7단계 · 사람 수가 4배면 카이제곱 값도 4배</div>
+          <div class="m">100명: 4.99 ÷ 4 ≈ 1.25, 400명: 4.99, 1,600명: 4.99 × 4 ≈ 19.96</div></div>
+      </div>
+      <div id="fxo" aria-live="polite">기호를 눌러 보세요.</div>
+    </details>
+  </div>
+</section>
+
+<footer>
+  <div class="w">이 페이지의 회사, 지원자 수와 합격자 수, 부서별 나눔, 판별 카드 사례는 모두 설명용 가상 수치입니다. 이름표 섞기는 합격·불합격 104명·296명을 그대로 두고 성별 이름표만 무작위로 다시 나눕니다. 실제 사례 카드의 숫자는 출처에 적힌 자료에서 왔습니다.<br>문과를 위한 확률·통계 · 16. 카이제곱 ② 두 가지는 관련이 있을까</div>
+</footer>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const fmt=n=>n.toLocaleString('ko-KR');
+const per=p=>{const v=p*1000;return v<.1?'0.1번 미만':v<1?'약 '+v.toFixed(1)+'번':'약 '+fmt(Math.round(v))+'번'};
+function lg(x){const c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,.1208650973866179e-2,-.5395239384953e-5];let y=x,t=x+5.5;t-=(x+.5)*Math.log(t);let s=1.000000000190015;for(const v of c)s+=v/++y;return -t+Math.log(2.5066282746310005*s/x)}
+function gq(a,x){if(x<=0)return 1;const ln=-x+a*Math.log(x)-lg(a);
+  if(x<a+1){let ap=a,sum=1/a,del=sum;for(let n=0;n<500;n++){ap++;del*=x/ap;sum+=del;if(Math.abs(del)<Math.abs(sum)*1e-14)break}return 1-sum*Math.exp(ln)}
+  let b=x+1-a,c=1e300,d=1/b,h=d;for(let i=1;i<500;i++){const an=-i*(i-a);b+=2;d=an*d+b;if(Math.abs(d)<1e-300)d=1e-300;c=b+an/c;if(Math.abs(c)<1e-300)c=1e-300;d=1/d;const de=d*c;h*=de;if(Math.abs(de-1)<1e-14)break}
+  return Math.exp(ln)*h}
+const csf=(x,k)=>gq(k/2,x/2);
+const cpdf=(x,k)=>Math.exp((k/2-1)*Math.log(x)-x/2-(k/2)*Math.LN2-lg(k/2));
+
+/* 표 계산: m 남성, w 여성, K 합격, a 남성 합격 */
+function tab(m,w,K,a){const N=m+w,O=[a,m-a,K-a,w-(K-a)],E=[m*K/N,m*(N-K)/N,w*K/N,w*(N-K)/N];return {O,E,x:O.reduce((s,o,i)=>s+(o-E[i])**2/E[i],0),d:(a/m-(K-a)/w)*100}}
+const M=240,W=160,K=104,A=72,T0=tab(M,W,K,A);
+function shufA(m,N,K){let a=0,k=K,n=N;for(let i=0;i<m;i++){if(Math.random()*n<k){a++;k--}n--}return a}
+
+/* 사람 격자 */
+function ppl(id,a,lab){
+  const g=(n,y,f,t)=>`<div><div class="gl"><span>${t}</span><span>합격 <b>${y}명</b> · ${(y/n*100).toFixed(0)}%</span></div><div class="pg${f?' f':''}">${Array.from({length:n},(_,i)=>`<i class="${i<y?'y':''}"></i>`).join('')}</div></div>`;
+  $(id).innerHTML=g(M,a,0,lab[0])+g(W,K-a,1,lab[1]);
+}
+ppl('#ph',A,['남성 240명','여성 160명']);ppl('#p3',A,['남성 240명','여성 160명']);
+
+/* 2단계 표 */
+const r1=v=>Number.isInteger(v)?fmt(v):v.toFixed(1);
+function table(el,t,m,w,K,hi){
+  const [a,b,c,d]=t;
+  el.innerHTML=`<tr><th></th><th>합격</th><th>불합격</th><th>합</th></tr>
+  <tr><th>남성</th><td class="${hi?'hi':''}">${r1(a)}</td><td class="${hi?'hi':''}">${r1(b)}</td><td class="m">${fmt(m)}</td></tr>
+  <tr><th>여성</th><td class="${hi?'hi':''}">${r1(c)}</td><td class="${hi?'hi':''}">${r1(d)}</td><td class="m">${fmt(w)}</td></tr>
+  <tr><th>합</th><td class="m">${fmt(K)}</td><td class="m">${fmt(m+w-K)}</td><td class="m">${fmt(m+w)}</td></tr>`}
+function rates(el,pm,pw){el.innerHTML=[['남성',pm],['여성',pw]].map(([n,p])=>`<div><span>${n}</span><div class="tr"><i style="width:${p}%"></i></div><b>${p.toFixed(0)}%</b></div>`).join('')}
+function set2(e){table($('#tb2'),e?T0.E:T0.O,M,W,K,e);rates($('#rt2'),e?26:30,e?26:20);$('#e2a').setAttribute('aria-pressed',!e);$('#e2b').setAttribute('aria-pressed',!!e)}
+$('#e2a').onclick=()=>set2(0);$('#e2b').onclick=()=>set2(1);set2(0);
+
+/* 3·5단계: 섞기 */
+const runs=[];let lastI=-1;
+function addRuns(n){let a;for(let i=0;i<n;i++){a=shufA(M,M+W,K);const t=tab(M,W,K,a);runs.push({a,x:t.x,d:t.d})}lastI=runs.length-1;return a}
+const isTail=r=>r.x>=T0.x-1e-9;
+const sgp=d=>(d>0?'+':d<0?'−':'')+Math.abs(d).toFixed(1)+'%p';
+function show3(a){
+  if(a!=null){ppl('#p3',a,['남성 이름표 240명','여성 이름표 160명']);$('#t3').textContent=`${fmt(runs.length)}번째로 섞은 결과`;$('#d3').textContent=sgp(tab(M,W,K,a).d)}
+  $('#n3').textContent=fmt(runs.length)+'번';$('#k3').textContent=fmt(runs.filter(isTail).length)+'번';
+}
+const go=n=>{show3(addRuns(n));draw5()};
+$('#h1').onclick=()=>go(1);$('#h100').onclick=()=>go(100);
+$('#h1k').onclick=()=>{const need=1000-runs.length;go(need>0?need:1000)};
+$('#h0').onclick=()=>{ppl('#p3',A,['남성 240명','여성 160명']);$('#t3').textContent='실제 결과';$('#d3').textContent=sgp(T0.d)};
+
+/* 4단계 */
+const NM=['남성 합격','남성 불합격','여성 합격','여성 불합격'];
+const Z=T0.O.map((o,i)=>(o-T0.E[i])/Math.sqrt(T0.E[i]));
+function draw4(){const u=($('#c4').clientWidth||320)<420?34:40;
+  $('#c4').innerHTML=Z.map((z,i)=>{const s=Math.abs(z)*u;return `<div><span class="h">${NM[i]}</span><span class="sm">실제 ${r1(T0.O[i])} · 기대 ${r1(T0.E[i])}</span><div class="sq"><i class="${z<0?'n':''}" style="width:${s}px;height:${s}px"></i></div><span>${(z>0?'+':'−')+Math.abs(z).toFixed(2)}칸 → <b class="a">${(z*z).toFixed(2)}</b></span></div>`}).join('')}
+const SC=6;
+$('#st4').innerHTML=Z.map((z,i)=>`<i class="${z<0?'n':''}" style="width:${z*z/SC*100}%">${(z*z/SC*100)>12?(z*z).toFixed(2):''}</i>`).join('');
+$('#sx4').innerHTML=[0,1,2,3,4,5,6].map(v=>`<span style="left:${v/SC*100}%">${v}</span>`).join('');
+
+/* 5단계 벽돌 */
+let m5=0,t5=false;
+function cb(el,vals,o){
+  const NB=o.nb,cols=Array.from({length:NB},()=>[]);
+  vals.forEach((v,i)=>cols[Math.max(0,Math.min(NB-1,Math.floor((v-o.lo)/o.bw+1e-9)))].push(i));
+  const ref=o.cap?cols.slice(1):cols,mx=Math.max(1,...ref.map(c=>c.length)),H=Math.min(8,190/Math.max(mx,25));
+  let w=el.querySelector('.cols');if(!w){w=document.createElement('div');el.prepend(w)}
+  w.className='cols'+(H<4?' thin':'');
+  w.innerHTML=cols.map(c=>'<div>'+c.map(i=>`<i class="${o.cls(i)}" style="height:${H}px"></i>`).join('')+'</div>').join('');
+  let e=el.querySelector('.empty');if(!vals.length){if(!e){e=document.createElement('div');e.className='empty';el.append(e)}e.textContent='3단계에서 이름표를 섞으면 여기에 쌓입니다. 「꼬리 칠하기」를 누르면 1,000번을 채워요.'}else if(e)e.remove();
+  el._H=H;el._n=vals.length;el._o=o;el._c0=cols[0].length;ov(el)}
+function ov(el){
+  const o=el._o;if(!o)return;const svg=el.querySelector('svg.ov'),W=el.clientWidth,Hh=el.clientHeight+24;if(!W)return;
+  svg.setAttribute('viewBox',`0 0 ${W} ${Hh}`);const X=v=>(v-o.lo)/(o.nb*o.bw)*W;let s='';
+  if(o.curve&&el._n){let d='';for(let j=0;j<o.nb;j++){const lo=o.lo+j*o.bw,c=el._n*(csf(lo,1)-csf(lo+o.bw,1)),y=Math.max(30,Hh-c*el._H);d+=(j?'L':'M')+X(lo+o.bw/2).toFixed(1)+' '+y.toFixed(1)}s+=`<path class="cv" d="${d}"/>`}
+  if(o.cap&&el._c0*el._H>Hh-24)s+=`<text class="obt" x="${X(o.lo+o.bw)+4}" y="40">↑ 맨 왼쪽 ${fmt(el._c0)}개</text>`;
+  if(o.q){const x=X(o.q);s+=`<line class="tk" x1="${x}" x2="${x}" y1="52" y2="${Hh}"/><text class="tkt" x="${x-5}" y="64" text-anchor="end">5% 선 3.84</text>`}
+  for(const v of o.obs){const x=X(v);s+=`<line class="obs" x1="${x}" x2="${x}" y1="20" y2="${Hh}"/>`}
+  s+=`<text class="obt" x="${X(o.obs[o.obs.length-1])+5}" y="15">${o.obsT}</text>`;
+  svg.innerHTML=s}
+const AX5=[[-20,20,5,v=>v===0?'0':(v>0?'+':'−')+Math.abs(v)],[0,12,2,v=>v]];
+function draw5(){
+  const n=runs.length,k=runs.filter(isTail).length,ax=AX5[m5];
+  $('#ax5').innerHTML=Array.from({length:(ax[1]-ax[0])/ax[2]+1},(_,i)=>ax[0]+i*ax[2]).map(v=>`<span style="left:${(v-ax[0])/(ax[1]-ax[0])*100}%">${ax[3](v)}</span>`).join('');
+  const cls=i=>i===lastI?'nw':t5&&isTail(runs[i])?'tl':'';
+  if(m5)cb($('#bk5'),runs.map(r=>r.x),{lo:0,bw:1,nb:12,cap:true,curve:true,q:3.84,obs:[T0.x],obsT:'실제 4.99',cls});
+  else cb($('#bk5'),runs.map(r=>r.d),{lo:-20,bw:1,nb:40,obs:[-10,10],obsT:'실제 +10%p',cls});
+  $('#tt5').textContent=m5?'이름표를 섞을 때마다의 카이제곱 값 (자유도 1)':'이름표를 섞을 때마다의 합격률 차이 (남 − 여, %p)';
+  $('#k5').textContent=t5&&n?`${fmt(k)}번 / ${fmt(n)}번`:'–';$('#cv5n').hidden=!m5;
+  $('#m5a').setAttribute('aria-pressed',!m5);$('#m5b').setAttribute('aria-pressed',!!m5);
+}
+const fill=()=>{if(runs.length<1000)show3(addRuns(1000-runs.length))};
+$('#m5a').onclick=()=>{m5=0;draw5()};$('#m5b').onclick=()=>{fill();m5=1;draw5()};
+$('#t5').onclick=()=>{fill();t5=!t5;$('#t5').setAttribute('aria-pressed',t5);draw5()};
+
+/* 6단계 */
+const G6=[[2,2],[2,3],[3,3],[3,4]],Q6={1:3.84,2:5.99,4:9.49,6:12.59};let g6=0;
+$('#g6').innerHTML=G6.map(([r,c],i)=>`<button type="button" class="btn sec" data-g="${i}" aria-pressed="${i===0}">${r}×${c}</button>`).join('');
+function draw6(){
+  const [R,C]=G6[g6],df=(R-1)*(C-1);
+  let h=`<div style="grid-template-columns:repeat(${C+1},minmax(0,1fr))">`;
+  for(let i=0;i<R;i++){for(let j=0;j<C;j++){const f=i<R-1&&j<C-1;h+=`<span class="${f?'f':'a'}">${f?'정함':'자동'}</span>`}h+=`<span class="m">Σ</span>`}
+  for(let j=0;j<C;j++)h+=`<span class="m">Σ</span>`;h+=`<span class="m"></span></div>`;
+  $('#gt6').innerHTML=h;$('#d6').textContent=df;$('#q6').textContent=Q6[df].toFixed(2);
+  const sv=$('#cv6'),Wd=sv.clientWidth||600,CH=150,base=122,hi=20,xc=v=>12+v/hi*(Wd-24);
+  let mxp=0;for(let v=.3;v<hi;v+=.1)mxp=Math.max(mxp,cpdf(v,df));const yy=v=>Math.max(8,base-cpdf(v,df)/mxp*100);
+  let d='',ar=`M${xc(.05)} ${base}`;for(let i=1;i<=400;i++){const v=Math.max(i*hi/400,.05);d+=(i>1?'L':'M')+xc(v).toFixed(1)+' '+yy(v).toFixed(1);ar+=`L${xc(v).toFixed(1)} ${yy(v).toFixed(1)}`}
+  ar+=`L${xc(hi)} ${base}Z`;const q=xc(Q6[df]);
+  let s=`<path class="ar" d="${ar}"/><path class="ln" d="${d}"/><line class="ax" x1="12" x2="${Wd-12}" y1="${base}" y2="${base}"/><line class="q" x1="${q}" x2="${q}" y1="20" y2="${base}"/><text class="qt" x="${Math.min(q+5,Wd-110)}" y="16">5% 선 ${Q6[df].toFixed(2)}</text>`;
+  for(const v of[0,5,10,15,20])s+=`<text x="${xc(v)}" y="${CH-6}" text-anchor="middle">${v}</text>`;
+  sv.setAttribute('viewBox',`0 0 ${Wd} ${CH}`);sv.innerHTML=s;
+  for(const b of $$('#g6 [data-g]'))b.setAttribute('aria-pressed',+b.dataset.g===g6);
+}
+$('#g6').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;g6=+b.dataset.g;draw6()};
+
+/* 7단계 */
+const N7=[[60,40,26,18],[240,160,104,72],[960,640,416,288]],P7={};let n7=1;
+$('#n7').innerHTML=N7.map((v,i)=>`<button type="button" class="btn sec" data-n="${i}" aria-pressed="${i===1}">${fmt(v[0]+v[1])}명</button>`).join('');
+$('#ax7').innerHTML=[0,5,10,15,20,25].map(v=>`<span style="left:${v/25*100}%">${v}</span>`).join('');
+function draw7(){
+  const [m,w,k,a]=N7[n7],t=tab(m,w,k,a);
+  table($('#tb7'),t.O,m,w,k,0);
+  if(P7[n7]==null){const R=20000;let c=0;for(let r=0;r<R;r++)if(tab(m,w,k,shufA(m,m+w,k)).x>=t.x-1e-9)c++;P7[n7]=c/R}
+  $('#x7').textContent=t.x.toFixed(2);$('#br7').style.width=Math.min(100,t.x/25*100)+'%';
+  $('#p7').textContent='1,000번 중 '+(P7[n7]*1000<1?'1번 미만':per(P7[n7]));
+  $('#v7').textContent=t.x>=3.84?'5% 선을 넘음: 관련이 없다고 보기 어렵다':'5% 선 안쪽: 우연으로 설명된다';
+  $('#v7').style.color=t.x>=3.84?'var(--acc)':'var(--ink)';
+  for(const b of $$('#n7 [data-n]'))b.setAttribute('aria-pressed',+b.dataset.n===n7);
+}
+$('#n7').onclick=e=>{const b=e.target.closest('[data-n]');if(!b)return;n7=+b.dataset.n;draw7()};
+
+/* 확인 문제·오해 카드 */
+for(const q of $$('[data-q]'))q.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  for(const x of q.children)x.className='';const ok=!!b.dataset.ok;b.className=ok?'ok':'no';
+  const ex=q.nextElementSibling;ex.hidden=false;
+  if(q.id==='pred'){ex.querySelector('.ft').textContent=b.dataset.fb;if(!ok)for(const x of q.children)if(x.dataset.ok)x.className='ok';return}
+  const vd=ex.querySelector('.vd');vd.className='vd '+(ok?'y':'n');vd.textContent=ok?'맞아요.':'다시 볼까요?';
+  if(!ok)for(const x of q.children)if(x.dataset.ok)x.className='ok'});
+
+/* 수식 상자 */
+const FX={O:'O는 실제로 센 사람 수예요. 남성 합격 72명, 남성 불합격 168명, 여성 합격 32명, 여성 불합격 128명입니다.',
+E:'E는 관련 없는 세계의 기대 개수예요. 2단계에서 「관련 없는 세계」를 눌렀을 때의 표, 62.4·177.6·41.6·118.4명입니다.',
+x2:'χ²(카이제곱)는 4단계에서 네 칸의 정사각형 넓이를 더한 값, 4.99예요.',
+df:'자유도는 가장자리 합이 정해진 뒤 자유롭게 정할 수 있는 칸의 수예요. 6단계에서 2×2 표는 1칸, 3×3 표는 4칸이었습니다.',
+p:'p는 관련이 없다면 이만큼 이상 어긋날 확률, 곧 5단계에서 칠한 꼬리의 넓이예요. 곡선으로 약 0.026, 이름표를 섞으면 0.03 남짓입니다.'};
+for(const b of $$('.fx button'))b.onclick=()=>{for(const x of $$('.fx button'))x.setAttribute('aria-pressed',x.dataset.x===b.dataset.x);$('#fxo').textContent=FX[b.dataset.x]};
+
+/* 그리기 */
+draw4();draw5();draw6();draw7();
+const ro=new ResizeObserver(()=>{ov($('#bk5'));draw6();draw4()});ro.observe($('#bk5'));ro.observe($('#cv6'));
+
+/* 같은 조건으로 10만 번 */
+setTimeout(()=>{const R=100000;let c=0;for(let r=0;r<R;r++)if(tab(M,W,K,shufA(M,M+W,K)).x>=T0.x-1e-9)c++;
+  const t=`페이지가 같은 방식으로 10만 번 섞어 1,000번 기준으로 환산하면: 어느 쪽으로든 10%p 이상 ${per(c/R)}.`;
+  $('#b3').textContent=t;$('#b5').textContent=t+' 자유도 1 곡선의 꼬리 넓이로는 '+per(csf(T0.x,1))+'.'},600);
+}
+</script>
+</body>
+</html>

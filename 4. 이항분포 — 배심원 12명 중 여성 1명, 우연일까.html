@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4. 이항분포 — 배심원 12명 중 여성 1명, 우연일까</title>
+<meta name="claude:search" content="문과 성인을 위한 이항분포 인터랙티브 학습 페이지. 여성이 절반인 명단에서 배심원 12명을 무작위로 뽑는 시뮬레이션으로 결과를 벽돌처럼 쌓고, 경우의 수로 산 모양을 설명하며, 비율과 인원 슬라이더로 분포가 움직이는 모습과 기준선으로 '얼마나 드문가'를 판정한다. 흔한 오해 카드, 실제 판례 카드, 확인 문제, 접이식 수식 설명이 이어진다. 베르누이 분포 다음 편.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121419);--ink:light-dark(#171a22,#eef0f5);--sub:light-dark(#5b6273,#a5acbc);--line:light-dark(#dfe2ea,#2c313e);--card:light-dark(#ffffff,#1a1d25);--c:light-dark(#8a3fd1,#b98cff);--onc:light-dark(#ffffff,#171a22);--c2:#e8a317;--hero:light-dark(#8a3fd1,#4f2585);--band:light-dark(color-mix(in srgb,#8a3fd1 6%,#fff),color-mix(in srgb,#b98cff 8%,#121419));--hl:light-dark(#ffd54a,rgba(255,213,74,.42));--ok:light-dark(#2a8a57,#4cc27e);--mute:light-dark(#cfd3dd,#3a4050);--empty:light-dark(#eceef3,#242832)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all;overflow-x:clip}
+h1,h2,h3{font-weight:900;line-height:1.2;margin:0 0 .5em}h2{font-size:clamp(27px,4.6vw,40px)}h3{font-size:21px;line-height:1.4}
+p{margin:0 0 1em;max-width:64ch}.small{font-size:14px;color:var(--sub)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 18px}section{padding:60px 0}section.band{background:var(--band)}html{scroll-padding-top:72px}
+.step{color:var(--c);font-size:15px;font-weight:700;margin-bottom:6px}
+.hl{background:linear-gradient(transparent 60%,var(--hl) 60%)}
+.card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:20px}
+.say{border-left:5px solid var(--c);padding:6px 0 6px 16px;margin:0 0 1em;font-weight:500;max-width:64ch}
+button{font:inherit;font-weight:700;min-height:44px;border-radius:12px;padding:8px 18px;cursor:pointer;border:2px solid var(--ink);background:var(--ink);color:var(--bg)}button.ghost{background:transparent;color:var(--ink)}button.on{background:var(--c);border-color:var(--c);color:var(--onc)}button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid #ffd54a;outline-offset:2px}
+input[type=range]{width:100%;height:44px;accent-color:var(--c);margin:0}
+.big{font-size:clamp(46px,9vw,56px);font-weight:900;color:var(--c);line-height:1.1}
+.two{display:grid;gap:28px}@media(min-width:900px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.lbl{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-weight:700}.lbl .v{font-size:32px;font-weight:900;color:var(--c);line-height:1}
+.seats{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;max-width:520px}
+.seats span{aspect-ratio:3/4;border-radius:8px 8px 4px 4px;background:var(--empty);display:grid;place-items:center;font-size:14px;font-weight:900;color:#171a22;transition:background .15s}
+.seats span.w{background:var(--c);color:var(--onc)}.seats span.m{background:var(--c2)}
+.chart{display:grid;gap:14px}@media(min-width:600px){.chart{grid-template-columns:minmax(0,1fr) 150px;align-items:end}}
+.bars{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:3px;height:190px;border-bottom:2px solid var(--line)}
+.bars .col{display:flex;flex-direction:column;justify-content:flex-end;border-radius:6px 6px 0 0}
+.bars .col.box{background:color-mix(in srgb,var(--c2) 22%,transparent)}
+.bars .b{background:var(--c);border-radius:4px 4px 0 0;transition:height .2s}.bars .b.m{background:var(--mute)}
+.bars .bk{background:var(--c);border-top:2px solid var(--card);height:5%}
+.bars .col.pick .b{background:var(--c);box-shadow:0 0 0 3px var(--hl)}
+.xl{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:3px;font-size:14px;font-weight:700;color:var(--sub);text-align:center;margin-top:4px}
+.zoom{border:2px dashed var(--c2);border-radius:14px;padding:10px}
+.zoom .zt{font-size:14px;font-weight:700;color:var(--sub);margin-bottom:6px}
+.zoom .zr{display:grid;grid-template-columns:3em minmax(0,1fr) auto;gap:6px;align-items:center;font-size:14px;font-weight:700;margin:4px 0}
+.zoom .zb{height:14px;background:var(--empty);border-radius:4px;overflow:hidden}.zoom .zb i{display:block;height:100%;background:var(--c)}.zoom .zb i.m{background:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chips span{font-size:14px;font-weight:500;border:2px solid var(--line);border-radius:999px;padding:2px 10px}.chips span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:6px}.chips span.m::before{background:var(--mute)}.chips b{font-weight:900}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--hero);color:#fff;padding:48px 0 56px}
+.hero h1{font-size:clamp(34px,5.4vw,54px);margin-bottom:.3em}
+.hero .q{font-size:clamp(21px,3vw,26px);font-weight:700;line-height:1.45;margin-bottom:1em}
+.hero p{color:#f4ecfc}.hero .small{color:#e4d6f5}
+.hero .card{color:var(--ink)}
+.hero .seats span{background:rgba(255,255,255,.18);color:#fff}.hero .seats span.w{background:#fff;color:#5a2a8f}.hero .seats span.m{background:var(--c2);color:#171a22}
+.opts4{display:grid;gap:10px;margin:14px 0}
+.opts4 button{background:transparent;color:var(--ink);border-color:var(--line);text-align:left}
+.opts4 button.on{background:color-mix(in srgb,var(--c) 14%,var(--card));border-color:var(--c)}
+#predOut{font-weight:500;margin:0}
+</style>
+<header class="hero">
+  <div class="wrap two">
+    <div>
+      <h1>이항분포</h1>
+      <div class="q">배심원 12명 중 여성이 단 1명.<br>이건 우연일까요?</div>
+      <p>어느 법원의 배심원 후보 명단에는 여성과 남성이 <b>정확히 절반씩</b> 있습니다. 이 명단에서 무작위로 12명을 뽑았더니, 이렇게 앉았습니다.</p>
+      <div class="seats" aria-label="배심원석 12자리: 여성 1명, 남성 11명" role="img" style="margin-bottom:1.2em">
+        <span class="m">남</span><span class="m">남</span><span class="m">남</span><span class="m">남</span><span class="w">여</span><span class="m">남</span><span class="m">남</span><span class="m">남</span><span class="m">남</span><span class="m">남</span><span class="m">남</span><span class="m">남</span>
+      </div>
+      <p>피고인 측은 "뽑는 과정이 공정하지 않았다"고 주장합니다. 하지만 무작위로 뽑아도 운이 나쁘면 이럴 수 있지 않을까요? <span class="hl" style="color:#171a22">"이게 얼마나 드문 일인가"</span>에 답해 주는 도구가 이항분포입니다.</p>
+      <p class="small">이 사례와 본문 수치는 설명용 가상 수치입니다. 실제 판례는 정리 단계에서 출처와 함께 소개합니다.</p>
+    </div>
+    <div class="card" id="predict">
+      <div class="step">1단계 · 예측</div>
+      <h3>무작위로 12명을 뽑는 일을 1,000번 한다면, 여성이 1명 이하인 경우는 몇 번쯤 나올까요?</h3>
+      <div class="opts4" id="pred">
+        <button data-g="100">100번쯤</button>
+        <button data-g="30">30번쯤</button>
+        <button data-g="3">3번쯤</button>
+        <button data-g="0">거의 0번</button>
+      </div>
+      <p id="predOut" aria-live="polite">감으로 하나 골라 보세요. 2단계에서 직접 뽑아 보고, 4단계에서 정확히 셉니다.</p>
+    </div>
+  </div>
+</header>
+
+<style>
+nav{border-bottom:2px solid var(--line);background:var(--bg);z-index:5}
+nav .scroll{display:flex;gap:4px;overflow-x:auto;padding:6px 18px;max-width:1120px;margin:0 auto}
+nav a{flex:none;color:var(--ink);text-decoration:none;font-weight:700;font-size:15px;padding:11px 12px;border-radius:10px;min-height:44px}
+nav a:hover{background:var(--band)}
+@media(min-width:900px){nav{position:sticky;top:0}}
+</style>
+<nav aria-label="단계"><div class="scroll">
+  <a href="#predict">1 예측</a><a href="#draw">2 뽑아 보기</a><a href="#which">3 이항분포일까</a><a href="#why">4 가운데가 많은 이유</a><a href="#shape">5 모양 바꾸기</a><a href="#line">6 몇 명부터 이상할까</a><a href="#myth">7 흔한 오해</a><a href="#sum">8 정리</a><a href="#math">수식</a>
+</div></nav>
+
+<style>
+.tally{font-weight:700;margin:12px 0 0}.tally b{font-size:26px;font-weight:900;color:var(--c)}
+</style>
+<section class="band" id="draw">
+  <div class="wrap">
+    <div class="step">2단계 · 직접 뽑아 보기</div>
+    <h2>12명 뽑기를 몇 번이고 되풀이해 봅시다</h2>
+    <div class="two">
+      <div>
+        <p>명단에서 한 명씩 뽑을 때마다 여성일 확률은 반, 남성일 확률도 반입니다. 동전을 열두 번 던지는 것과 같죠.</p>
+        <p>한 번 뽑을 때마다 12자리가 채워지고, <b>여성이 몇 명이었는지</b>가 오른쪽 그림의 그 칸에 벽돌 한 장으로 쌓입니다. 노란 바탕의 <b>0명·1명 칸</b>이 우리가 궁금한 "여성 1명 이하"입니다.</p>
+        <div class="seats" id="seat2" aria-hidden="true" style="margin:6px 0 14px"></div>
+        <div class="row"><button id="d1">12명 뽑기</button><button class="ghost" id="d100">100번 더</button><button class="ghost" id="dAll">1,000번 채우기</button><button class="ghost" id="dR">다시 하기</button></div>
+        <p class="say" id="drawSay" style="margin-top:16px" aria-live="polite">자, 먼저 한 번 뽑아 볼까요?</p>
+      </div>
+      <div class="card">
+        <div class="chart">
+          <div>
+            <div class="bars" id="bars2" style="--n:13" role="img" aria-label="뽑은 결과를 여성 수별로 쌓은 막대"></div>
+            <div class="xl" style="--n:13" id="xl2"></div>
+            <div class="small" style="text-align:center;margin-top:2px">여성 수 (명)</div>
+          </div>
+          <div class="zoom"><div class="zt">꼬리 확대</div><div id="zoom2"></div></div>
+        </div>
+        <p class="tally" id="tally2"></p>
+        <div class="chips" id="chips2"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.qs{display:grid;gap:20px}@media(min-width:900px){.qs.three{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.q .opts{display:grid;gap:8px;margin:12px 0}
+.q .opts button{background:transparent;color:var(--ink);border-color:var(--line);text-align:left;font-weight:500}
+.q .opts button.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card))}
+.q .opts button.wrong{border-color:var(--c);background:color-mix(in srgb,var(--c) 12%,var(--card))}
+.q .ex{display:none;font-size:16px}.q.done .ex{display:block}
+.q .ex .v{font-weight:900}.q .ex .v.ok{color:var(--ok)}.q .ex .v.no{color:var(--c)}
+.q .tag{font-size:14px;font-weight:700;color:var(--sub)}
+.rule{display:grid;gap:10px;margin:0 0 24px}@media(min-width:800px){.rule{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.rule div{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px 18px;font-weight:500}.rule b{color:var(--c);font-weight:900}
+.prev{display:grid;gap:16px;align-items:center;margin-bottom:28px}@media(min-width:700px){.prev{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}}
+.prev .pp{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;max-width:220px}
+.prev .pp span{aspect-ratio:1;border-radius:50%;background:var(--mute)}.prev .pp span.one{background:#0f7f86}
+.sum12{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-weight:900;font-size:18px;margin:10px 0}
+.sum12 i{font-style:normal;width:28px;height:34px;border-radius:7px;display:grid;place-items:center}
+.sum12 i.w{background:var(--c);color:var(--onc)}.sum12 i.m{background:var(--c2);color:#171a22}
+</style>
+<section id="which">
+  <div class="wrap">
+    <div class="step">3단계 · 이항분포일까?</div>
+    <h2>1과 0을 여러 번 더한 개수, 그게 이항분포입니다</h2>
+    <div class="card prev">
+      <div>
+        <div class="small" style="font-weight:700">앞 편 「베르누이 분포」에서</div>
+        <div class="pp" aria-hidden="true" id="pp"></div>
+      </div>
+      <p style="margin:0">투표율 60% 동네에서 유권자 <b>한 명</b>을 골라, 투표했으면 1, 안 했으면 0으로 적었습니다. 결과가 둘뿐인 일을 <b>한 번</b> 하는 것, 그게 베르누이였죠. (앞 편을 안 읽었어도 괜찮습니다. 이 한 줄이 전부입니다.)</p>
+    </div>
+    <p>배심원도 똑같이 적을 수 있습니다. 한 자리마다 여성이면 1, 남성이면 0. 그리고 12자리를 모두 더하면?</p>
+    <div class="sum12" aria-label="1 더하기 0을 열두 번 더하면 여성 수"><span id="sumRow"></span></div>
+    <p>더한 값은 곧 <b>여성의 수</b>입니다. 베르누이를 정해진 횟수만큼 되풀이해 1이 몇 번 나왔는지 센 것, 이 개수의 분포가 <span class="hl">이항분포</span>입니다. 2단계에서 쌓은 벽돌 그림이 바로 그 모양이었죠. 다만 세 가지 조건이 맞아야 합니다.</p>
+    <div class="rule"><div><b>조건 1.</b> 횟수가 정해져 있다 (12자리)</div><div><b>조건 2.</b> 확률이 매번 같다 (매번 반반)</div><div><b>조건 3.</b> 서로 영향을 주지 않는다 (앞사람이 누군지와 무관)</div></div>
+    <p>아래 상황들이 이항분포인지 골라 보세요.</p>
+    <div class="qs three" id="cards3"></div>
+  </div>
+</section>
+
+<style>
+.ex12{display:grid;gap:8px;margin:12px 0}
+.ex12 .seats span{font-size:14px}
+.combo{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:baseline;margin:6px 0}
+</style>
+<section class="band" id="why">
+  <div class="wrap">
+    <div class="step">4단계 · 왜 가운데가 많을까</div>
+    <h2>여성 6명이 되는 길은 924가지, 1명이 되는 길은 12가지</h2>
+    <div class="two">
+      <div>
+        <p>12자리 하나하나가 여성 아니면 남성이니, 앉는 모양은 2를 열두 번 곱한 <b>4,096가지</b>입니다. 명단이 반반이라 이 4,096가지 줄은 모두 똑같이 잘 나옵니다.</p>
+        <p>그러면 "여성 몇 명"이 얼마나 자주 나오는지는 <span class="hl">그 인원이 되는 줄이 몇 가지인가</span>로 정해집니다. 슬라이더로 여성 수를 바꿔 보세요.</p>
+        <div class="lbl"><label for="kk">여성 수</label><span class="v" id="kkV">1명</span></div>
+        <input type="range" id="kk" min="0" max="12" step="1" value="1">
+        <div class="combo"><span>이런 줄이 모두</span><span class="big" id="kkC">12</span><span>가지</span></div>
+        <div class="ex12" id="ex12" aria-hidden="true"></div>
+        <p class="say" id="whySay" aria-live="polite"></p>
+      </div>
+      <div class="card">
+        <div class="small" style="font-weight:700;margin-bottom:8px">1,000번 뽑으면 몇 번 나올까 (정확한 값)</div>
+        <div class="chart">
+          <div>
+            <div class="bars" id="bars4" style="--n:13" role="img" aria-label="여성 수별로 1,000번 중 나오는 횟수"></div>
+            <div class="xl" style="--n:13" id="xl4"></div>
+            <div class="small" style="text-align:center;margin-top:2px">여성 수 (명)</div>
+          </div>
+          <div class="zoom"><div class="zt">꼬리 확대</div><div id="zoom4"></div></div>
+        </div>
+        <p style="margin:16px 0 0;font-weight:500" id="whyCalc"></p>
+        <div class="big" id="whyBig"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="shape">
+  <div class="wrap">
+    <div class="step">5단계 · 모양 바꿔 보기</div>
+    <h2>비율과 인원을 바꾸면 산이 움직입니다</h2>
+    <div class="two">
+      <div>
+        <p>명단이 늘 반반인 건 아니죠. 여성이 30%뿐인 명단이라면? 배심원이 12명이 아니라 6명이라면? 두 슬라이더를 움직여 보세요. 보라색 세로선은 <b>평균</b>입니다.</p>
+        <div class="lbl"><label for="sp">명단 속 여성 비율</label><span class="v" id="spV">50%</span></div>
+        <input type="range" id="sp" min="10" max="90" step="5" value="50">
+        <div class="lbl" style="margin-top:8px"><label for="sn">뽑는 인원</label><span class="v" id="snV">12명</span></div>
+        <input type="range" id="sn" min="5" max="30" step="1" value="12">
+        <p class="say" id="shapeSay" style="margin-top:16px" aria-live="polite"></p>
+        <p class="small">반반이 아니면 줄마다 나오는 확률이 달라져 계산이 한 단계 늘지만, "줄의 가짓수를 센다"는 원리는 같습니다. 여성 30% 명단의 예시 계산은 맨 끝 수식 상자에 있습니다.</p>
+      </div>
+      <div class="card">
+        <div style="position:relative">
+          <div class="bars" id="bars5" role="img" aria-label="여성 비율과 인원에 따른 이항분포 막대"></div>
+          <div id="meanLine" style="position:absolute;top:0;bottom:0;width:3px;background:var(--c);border-radius:2px;pointer-events:none"></div>
+        </div>
+        <div class="xl" id="xl5"></div>
+        <div class="small" style="text-align:center;margin-top:2px">여성 수 (명)</div>
+        <p style="margin:16px 0 0;font-weight:500">평균 = 인원 × 여성 비율</p>
+        <div class="big" id="shapeBig"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="line">
+  <div class="wrap">
+    <div class="step">6단계 · 몇 명부터 이상할까</div>
+    <h2>"이상하다"의 기준선을 직접 그어 봅시다</h2>
+    <div class="two">
+      <div>
+        <p>다시 반반 명단, 12명으로 돌아옵니다. 여성이 5명이면 이상할까요? 아니겠죠. 1명이면? 꽤 이상합니다. 그럼 그 사이 어디쯤에 선을 그어야 할까요?</p>
+        <p>슬라이더로 "여성이 몇 명 <b>이하</b>면 이상하다"의 기준을 정해 보세요. 그 기준에 걸리는 결과가 무작위 뽑기에서 얼마나 자주 나오는지 바로 보입니다.</p>
+        <div class="lbl"><label for="tk">여성이 이만큼 이하면</label><span class="v" id="tkV">1명</span></div>
+        <input type="range" id="tk" min="0" max="6" step="1" value="1">
+        <p class="say" id="lineSay" style="margin-top:16px" aria-live="polite"></p>
+      </div>
+      <div class="card">
+        <div class="chart">
+          <div>
+            <div class="bars" id="bars6" style="--n:13" role="img" aria-label="기준선 이하의 꼬리를 칠한 막대"></div>
+            <div class="xl" style="--n:13" id="xl6"></div>
+            <div class="small" style="text-align:center;margin-top:2px">여성 수 (명)</div>
+          </div>
+          <div class="zoom"><div class="zt">꼬리 확대</div><div id="zoom6"></div></div>
+        </div>
+        <p style="margin:16px 0 0;font-weight:500">무작위로 뽑았을 때 이런 결과가 나오는 횟수</p>
+        <div class="row" style="align-items:baseline"><span style="font-weight:700">1,000번 중</span><span class="big" id="lineBig"></span><span style="font-weight:700">번</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.mini12{display:grid;gap:6px;margin:10px 0}
+.mini12 .r{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:8px;align-items:center;font-size:14px;font-weight:700}
+.mini12 .r i{display:block;height:14px;background:var(--empty);border-radius:4px;overflow:hidden}.mini12 .r i b{display:block;height:100%;background:var(--c)}
+.pool{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;max-width:240px;margin:10px 0}
+.pool span{aspect-ratio:3/4;border-radius:6px 6px 3px 3px;display:grid;place-items:center;font-size:14px;font-weight:900}
+.pool .w{background:var(--c);color:var(--onc)}.pool .m{background:var(--c2);color:#171a22}
+</style>
+<section id="myth">
+  <div class="wrap">
+    <div class="step">7단계 · 흔한 오해</div>
+    <h2>그럴듯하지만 틀린 말 세 가지</h2>
+    <p>이항분포를 알고 나서도 자주 빠지는 함정입니다. 각 문장이 맞는 말인지 먼저 골라 보세요.</p>
+    <div class="qs three" id="myths"></div>
+  </div>
+</section>
+
+<style>
+.keys{display:grid;gap:14px;margin-bottom:28px}
+@media(min-width:900px){.keys{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.case{display:grid;gap:18px;margin-bottom:36px}@media(min-width:800px){.case{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}}
+.cmp{display:grid;gap:10px;margin:10px 0}
+.cmp .r{font-size:14px;font-weight:700}.cmp .t{height:22px;background:var(--empty);border-radius:6px;overflow:hidden;margin-top:3px}.cmp .t i{display:block;height:100%}
+.case a{color:var(--c);font-weight:700}
+</style>
+<section class="band" id="sum">
+  <div class="wrap">
+    <div class="step">8단계 · 정리</div>
+    <h2>이항분포를 한 문장으로</h2>
+    <p class="say">이항분포는 <span class="hl">결과가 둘뿐인 일을 정해진 횟수만큼 할 때, 한쪽이 몇 번 나오는지의 분포</span>다.</p>
+    <div class="keys">
+      <div class="card"><h3>베르누이를 더한 개수</h3><p style="margin:0">한 자리마다 여성 1, 남성 0. 12자리를 더한 값이 여성 수입니다. 횟수가 정해져 있고, 확률이 매번 같고, 서로 영향이 없어야 합니다.</p></div>
+      <div class="card"><h3>산 모양은 줄의 가짓수</h3><p style="margin:0">여성 6명이 되는 줄은 924가지, 1명은 12가지. 가운데가 높은 건 그쪽으로 가는 길이 많기 때문입니다. 평균은 인원 × 비율입니다.</p></div>
+      <div class="card"><h3>꼬리로 드문 정도를 잰다</h3><p style="margin:0">반반 명단에서 12명 중 여성 1명 이하는 1,000번 중 약 3번. 기준선 아래 꼬리의 크기가 "이게 얼마나 드문 일인가"의 답입니다.</p></div>
+    </div>
+
+    <div class="card case">
+      <div>
+        <div class="small" style="font-weight:700">실제로 쓰인 계산 · 미국 대법원 Castaneda v. Partida (1977)</div>
+        <h3>법정이 이항분포로 배심원 선정을 따졌습니다</h3>
+        <p>미국 텍사스의 한 카운티는 인구의 약 79%가 멕시코계였습니다. 그런데 11년 동안 대배심(기소 여부를 정하는 배심) 후보로 소환된 870명 중 멕시코계는 339명, 39%뿐이었습니다.</p>
+        <p>대법원은 판결문 각주에서 이 페이지와 같은 계산을 했습니다. 무작위로 뽑았다면 멕시코계는 약 688명이 나와야 하고, 보통 들쭉날쭉하는 폭은 12명 남짓입니다. 실제 결과는 그 폭의 약 29배나 벗어나 있었습니다. 각주는 이 폭의 2~3배만 넘어도 "무작위였다"는 설명이 의심스럽다고 적었습니다.</p>
+        <p style="margin:0">그래도 대법원은 숫자 하나로 결론 내리지 않았습니다. 선발 방식과 다른 증언까지 함께 보고, 차별을 의심할 만한 1차 증거가 있다고 판단했습니다. <b>드물다는 건 "설명이 필요하다"는 신호이지, 그 자체로 증명은 아닙니다.</b></p>
+        <p class="small" style="margin:12px 0 0">출처: Castaneda v. Partida, 430 U.S. 482 (1977), 각주 17. <a href="https://www.law.cornell.edu/supremecourt/text/430/482">판결문 (Cornell LII)</a></p>
+      </div>
+      <div>
+        <div class="cmp" role="img" aria-label="870명 중 무작위라면 기대되는 688명과 실제 339명 비교">
+          <div class="r">무작위라면 기대되는 수: 약 688명<div class="t"><i style="width:79.1%;background:var(--mute)"></i></div></div>
+          <div class="r">실제로 소환된 수: 339명<div class="t"><i style="width:39%;background:var(--c)"></i></div></div>
+          <div class="r small" style="font-weight:500">막대 전체 = 소환된 870명</div>
+        </div>
+      </div>
+    </div>
+
+    <h3>확인 문제</h3>
+    <div class="qs" id="quiz" style="max-width:640px"></div>
+  </div>
+</section>
+
+<style>
+details.card{padding:0}
+details summary{cursor:pointer;font-weight:900;font-size:21px;padding:18px 22px;min-height:44px;list-style:none}
+details summary::-webkit-details-marker{display:none}
+details summary::after{content:" ＋";color:var(--c)}details[open] summary::after{content:" －"}
+.fx{padding:0 22px 22px}
+.eq{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:18px;font-weight:700;margin:8px 0 6px}
+.eq button{background:transparent;color:var(--c);border-color:var(--c);padding:6px 12px}
+.eq button.on{background:var(--c);color:var(--onc)}
+.eq .n{font-weight:900}
+.fx h3{font-size:17px;margin:18px 0 0;color:var(--sub)}
+#fxOut{min-height:3.4em;margin-top:14px}
+</style>
+<section id="math">
+  <div class="wrap">
+    <details class="card">
+      <summary>수식으로 번역하면</summary>
+      <div class="fx">
+        <p>본문의 그림과 숫자를 그대로 기호로 옮긴 것입니다. 기호를 누르면 그림의 어느 숫자인지 알려 드립니다.</p>
+        <h3>이름표 (3단계)</h3>
+        <div class="eq"><button data-k="x">X ~ B(n, p)</button><span>=</span><span class="n">B(12, 0.5)</span></div>
+        <h3>줄의 가짓수 (4단계)</h3>
+        <div class="eq"><button data-k="all">2ⁿ</button><span>=</span><span class="n">2¹² = 4,096</span></div>
+        <div class="eq"><button data-k="c">₁₂C₆</button><span>=</span><span class="n">924</span><span>,</span><span class="n">₁₂C₁ = 12</span><span>,</span><span class="n">₁₂C₀ = 1</span></div>
+        <div class="eq"><button data-k="t">P(X ≤ 1)</button><span>=</span><span class="n">(1 + 12) ÷ 4,096 ≈ 0.0032</span><span>→ 1,000번 중 약 3번</span></div>
+        <h3>반반이 아닐 때 (5단계)</h3>
+        <div class="eq"><button data-k="f">P(X = k) = ₙCₖ · pᵏ · (1 − p)ⁿ⁻ᵏ</button></div>
+        <div class="eq"><button data-k="f30">여성 30%, 12명 중 1명</button><span class="n">12 × 0.3 × 0.7¹¹ ≈ 12 × 0.3 × 0.0198 ≈ 0.071</span><span>→ 1,000번 중 약 71번</span></div>
+        <div class="eq"><button data-k="e">E(X) = np</button><span>=</span><span class="n">12 × 0.5 = 6</span><span>,</span><span class="n">12 × 0.3 = 3.6</span></div>
+        <h3>꼬리 (6단계)</h3>
+        <div class="eq"><button data-k="tail">P(X ≤ 2)</button><span>=</span><span class="n">(1 + 12 + 66) ÷ 4,096 ≈ 0.019</span><span>→ 1,000번 중 약 19번</span></div>
+        <p id="fxOut" aria-live="polite">대문자 X는 "아직 뽑지 않은 12명 중 여성의 수"에 붙인 이름표입니다.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<style>
+footer{border-top:2px solid var(--line);padding:28px 0 40px;color:var(--sub);font-size:14px}
+</style>
+<footer><div class="wrap">
+  <p>배심원 명단과 본문의 인원은 설명용 가상 수치입니다. 정리 단계의 판례 수치만 실제 판결문에서 가져왔습니다.</p>
+  <p><b>문과를 위한 확률·통계</b> · 이항분포</p>
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const fmt=n=>n.toLocaleString('ko-KR');
+const RM=matchMedia('(prefers-reduced-motion: reduce)');
+const C=(n,k)=>{let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return Math.round(r)};
+const pmf=(n,p)=>Array.from({length:n+1},(_,k)=>C(n,k)*p**k*(1-p)**(n-k));
+const per=v=>v<9.95?(Math.round(v*10)/10).toLocaleString('ko-KR'):fmt(Math.round(v));
+const B12=pmf(12,.5).map(v=>v*1000);
+const cum=k=>B12.slice(0,k+1).reduce((a,b)=>a+b,0);
+const xl=(el,n)=>{el.style.setProperty('--n',n+1);el.innerHTML=Array.from({length:n+1},(_,k)=>`<span>${n>15&&k%5?'':k}</span>`).join('')};
+xl($('xl2'),12);xl($('xl4'),12);xl($('xl6'),12);
+function bars(el,vals,o={}){
+  const mx=o.scale||Math.max(...vals);
+  el.style.setProperty('--n',vals.length);
+  el.innerHTML=vals.map((v,k)=>{
+    const cls=['col'];if(o.box&&o.box(k))cls.push('box');if(o.pick===k)cls.push('pick');
+    const m=o.mute&&o.mute(k)?' m':'';
+    return `<div class="${cls.join(' ')}"><div class="b${m}" style="height:${mx?v/mx*100:0}%"></div></div>`}).join('');
+}
+function zoom(el,vals,ks,o={}){
+  const mx=o.scale||Math.max(...ks.map(k=>vals[k]),1);
+  el.innerHTML=ks.map(k=>`<div class="zr"><span>${k}명</span><span class="zb"><i class="${o.mute&&o.mute(k)?'m':''}" style="width:${Math.min(100,vals[k]/mx*100)}%"></i></span><span>${o.f?o.f(vals[k]):vals[k]}</span></div>`).join('');
+}
+function seatHTML(arr){return arr.map(w=>`<span class="${w?'w':'m'}">${w?'여':'남'}</span>`).join('')}
+
+/* 1단계 */
+let guess=null;
+const gName={'100':'100번쯤','30':'30번쯤','3':'3번쯤','0':'거의 0번'};
+document.querySelectorAll('#pred button').forEach(b=>b.addEventListener('click',()=>{
+  guess=b.dataset.g;document.querySelectorAll('#pred button').forEach(x=>x.classList.toggle('on',x===b));
+  $('predOut').innerHTML=`"${gName[guess]}"를 골랐어요. <a href="#draw" style="color:var(--c);font-weight:700">2단계</a>에서 직접 뽑아 봅시다.`;
+  ui2();drawWhy();
+}));
+
+/* 2단계 */
+const seat2=$('seat2');seat2.innerHTML='<span></span>'.repeat(12);const s2=[...seat2.children];
+let cnt=Array(13).fill(0),total=0,busy=false;
+const one=()=>{let w=0;for(let i=0;i<12;i++)if(Math.random()<.5)w++;return w};
+function ui2(){
+  const mx=Math.max(...cnt);
+  const el=$('bars2');el.style.setProperty('--n',13);
+  if(mx<=20){el.innerHTML=cnt.map((v,k)=>`<div class="col${k<=1?' box':''}">${'<div class="bk"></div>'.repeat(v)}</div>`).join('')}
+  else bars(el,cnt,{box:k=>k<=1});
+  zoom($('zoom2'),cnt,[0,1,2],{scale:Math.max(cnt[2],10)});
+  const low=cnt[0]+cnt[1];
+  $('tally2').innerHTML=total?`뽑은 횟수 <b>${fmt(total)}</b>번 · 여성 1명 이하 <b>${fmt(low)}</b>번`:'아직 한 번도 뽑지 않았습니다.';
+  $('chips2').innerHTML=total?cnt.map((v,k)=>`<span${k<=1?'':' class="m"'}>${k}명 <b>${fmt(v)}</b></span>`).join(''):'';
+  $('d1').disabled=$('d100').disabled=$('dAll').disabled=busy||total>=1000;
+  let s;
+  if(!total)s='자, 먼저 한 번 뽑아 볼까요?';
+  else if(total<10)s='한 번 뽑을 때마다 결과가 들쭉날쭉하죠? 대부분 5~7명 근처에 떨어집니다. 몇 번 더 눌러 보거나, [100번 더]로 한꺼번에 쌓아 보세요.';
+  else if(total<1000)s=`벽돌이 가운데 6명 근처에 높이 쌓이고, 양 끝으로 갈수록 낮아집니다. 0명·1명 칸은 ${fmt(total)}번 중 ${fmt(low)}번. 너무 작아 안 보이면 오른쪽 "꼬리 확대"를 보세요.`;
+  else{s=`1,000번을 다 채웠습니다. 여성 1명 이하는 <span class="hl">1,000번 중 ${fmt(low)}번</span>. 무작위로 뽑아도 아주 가끔은 나오지만, 정말 드뭅니다. 정확한 값은 4단계에서 셉니다.`;
+    if(guess)s+=guess==='3'?' 예측이 딱 맞았네요!':guess==='0'?' "거의 0번"을 고르셨는데, 드물긴 해도 0은 아닙니다.':` "${gName[guess]}"를 고르셨는데, 실제로는 그보다 훨씬 드뭅니다.`}
+  $('drawSay').innerHTML=s;
+}
+function showSeats(w){const a=Array(12).fill(0);for(let i=0;i<w;i++)a[i]=1;for(let i=11;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+$('d1').addEventListener('click',()=>{
+  if(busy||total>=1000)return;busy=true;ui2();
+  const w=one(),a=showSeats(w);s2.forEach(s=>{s.className='';s.textContent=''});
+  let i=0;const tick=()=>{s2[i].className=a[i]?'w':'m';s2[i].textContent=a[i]?'여':'남';i++;if(i<12)setTimeout(tick,60);else{cnt[w]++;total++;busy=false;ui2()}};
+  if(RM.matches){for(;i<12;i++){s2[i].className=a[i]?'w':'m';s2[i].textContent=a[i]?'여':'남'}cnt[w]++;total++;busy=false;ui2()}else tick();
+});
+function many(n){
+  if(busy)return;busy=true;let left=Math.min(n,1000-total);
+  const step=()=>{const k=RM.matches?left:Math.min(left,Math.max(10,Math.ceil(n/30)));for(let i=0;i<k;i++)cnt[one()]++;total+=k;left-=k;ui2();if(left>0)requestAnimationFrame(step);else{busy=false;ui2()}};
+  step();
+}
+$('d100').addEventListener('click',()=>many(100));
+$('dAll').addEventListener('click',()=>many(1000));
+$('dR').addEventListener('click',()=>{if(busy)return;cnt=Array(13).fill(0);total=0;s2.forEach(s=>{s.className='';s.textContent=''});ui2()});
+ui2();
+
+/* 3단계 */
+$('pp').innerHTML=Array.from({length:30},(_,i)=>`<span class="${[0,2,3,5,7,8].includes(i%10)?'one':''}"></span>`).join('');
+{const a=[0,1,0,0,0,0,0,0,0,0,0,0];$('sumRow').outerHTML=a.map((v,i)=>`<i class="${v?'w':'m'}">${v}</i>${i<11?'+':''}`).join('')+'<span>= 1 (여성 1명)</span>'}
+function qHTML(q,i,pre){return `<div class="card q" id="${pre}${i}">${q.tag?`<div class="tag">${q.tag}</div>`:''}<h3>${q.t}</h3><div class="opts">${q.o.map((o,j)=>`<button data-j="${j}">${o}</button>`).join('')}</div><div class="ex"><span class="v"></span> ${q.e}</div></div>`}
+function bindQ(box,list,pre){
+  box.innerHTML=list.map((q,i)=>qHTML(q,i,pre)).join('');
+  list.forEach((q,i)=>{const el=$(pre+i),bs=el.querySelectorAll('.opts button');
+    bs.forEach(btn=>btn.addEventListener('click',()=>{const j=+btn.dataset.j;bs.forEach(x=>x.classList.remove('right','wrong'));bs[q.a].classList.add('right');if(j!==q.a)btn.classList.add('wrong');
+      const v=el.querySelector('.ex .v');v.textContent=j===q.a?'맞아요.':'아쉬워요.';v.className='v '+(j===q.a?'ok':'no');el.classList.add('done')}))});
+}
+const YN=['이항분포다','아니다'];
+bindQ($('cards3'),[
+  {tag:'상황 ①',t:'전국에서 무작위로 고른 1,000명에게 물었을 때, 찬성한 사람의 수는?',o:YN,a:0,e:'1,000명으로 횟수가 정해져 있고, 한 사람마다 찬성(1)·반대(0) 둘 중 하나입니다. 무작위로 골랐으니 확률도 매번 같고 서로 영향도 없습니다. 세 조건이 다 맞는 이항분포입니다.'},
+  {tag:'상황 ②',t:'119 상황실에 하루 동안 들어온 신고 건수는?',o:YN,a:1,e:'"몇 번 시도해서 몇 번"이 아니라 하루 동안 그냥 쏟아지는 건수입니다. 시도 횟수가 정해져 있지 않으니 <b>조건 1</b>에 어긋납니다. 이런 건수는 앞 편 「확률분포」에서 벽돌로 쌓았던 다른 종류의 분포로 다룹니다.'},
+  {tag:'상황 ③',t:'다섯 식구 중 독감에 걸린 사람의 수는?',o:YN,a:1,e:'횟수(5명)는 정해져 있지만, 한 사람이 걸리면 같은 집에 사는 다른 식구도 걸리기 쉬워집니다. 서로 영향을 주니 <b>조건 3</b>에 어긋납니다. 이럴 때 이항분포로 계산하면 결과를 잘못 읽게 됩니다.'}
+],'c3');
+
+/* 4단계 */
+function exRows(k){
+  const sets=[];
+  const first=Array.from({length:12},(_,i)=>i<k?1:0);
+  const last=Array.from({length:12},(_,i)=>i>=12-k?1:0);
+  const even=Array(12).fill(0);for(let j=0;j<k;j++)even[Math.floor((j+.5)*12/k)]=1;
+  [even,first,last].forEach(a=>{if(!sets.some(b=>b.join('')===a.join('')))sets.push(a)});
+  return sets;
+}
+function drawWhy(){
+  const k=+$('kk').value,c=C(12,k);
+  $('kkV').textContent=k+'명';$('kkC').textContent=fmt(c);
+  const ex=exRows(k);
+  $('ex12').innerHTML=ex.map(a=>`<div class="seats">${seatHTML(a)}</div>`).join('')+(c>ex.length?`<div class="small">… 이런 식으로 모두 ${fmt(c)}가지</div>`:'');
+  bars($('bars4'),B12,{pick:k,mute:j=>j!==k});
+  zoom($('zoom4'),B12,[0,1,2],{scale:20,f:per,mute:j=>j!==k});
+  $('whyCalc').innerHTML=`${fmt(c)} ÷ 4,096 × 1,000 =`;
+  $('whyBig').textContent=per(B12[k])+'번';
+  let s;
+  if(k===0||k===12)s=`모두 ${k?'여성':'남성'}인 줄은 단 1가지뿐입니다. 4,096가지 중 하나, 1,000번 중 0.2번꼴이죠.`;
+  else if(k===1)s='여성 한 명이 앉을 자리를 고르는 방법은 12가지. 여기에 여성 0명인 1가지를 더하면 13가지입니다. <span class="hl">13 ÷ 4,096 × 1,000 ≈ 3.2번</span>. 이게 1단계 질문의 정확한 답, "1,000번 중 약 3번"입니다.'+(guess?(guess==='3'?' 예측하신 그대로죠.':' 예측과 비교해 보세요.'):'');
+  else if(k===6)s='여성 6명이 앉는 방법은 924가지로 가장 많습니다. 그래서 산꼭대기가 6명입니다. 그래도 924 ÷ 4,096이니 "딱 6명"은 1,000번 중 226번 정도뿐입니다.';
+  else s=`여성 ${k}명이 앉는 방법은 ${fmt(c)}가지. 가운데(6명)에 가까울수록 섞어 앉는 방법이 많아져 막대가 높아집니다. 양쪽은 대칭이라 ${k}명과 ${12-k}명의 가짓수가 같습니다.`;
+  $('whySay').innerHTML=s;
+}
+$('kk').addEventListener('input',drawWhy);
+
+/* 5단계 */
+function drawShape(){
+  const p=+$('sp').value/100,n=+$('sn').value,v=pmf(n,p).map(x=>x*1000);
+  $('spV').textContent=Math.round(p*100)+'%';$('snV').textContent=n+'명';
+  bars($('bars5'),v,{scale:Math.max(...v)});xl($('xl5'),n);
+  const m=n*p;$('meanLine').style.left=`calc(${(m+.5)/(n+1)*100}% - 1.5px)`;
+  $('shapeBig').textContent=(Math.round(m*10)/10).toLocaleString('ko-KR')+'명';
+  const top=v.indexOf(Math.max(...v));
+  let s=`${n}명 × ${Math.round(p*100)}% = 평균 ${(Math.round(m*10)/10).toLocaleString('ko-KR')}명. 산꼭대기는 ${top}명입니다. `;
+  if(p===.5)s+='반반이면 산이 좌우 대칭입니다.';
+  else s+=p<.5?'여성 비율이 낮으면 산이 왼쪽으로 옮겨 가고, 오른쪽으로 꼬리를 길게 늘입니다. 이 명단이라면 여성이 적게 뽑히는 건 이상한 일이 아니죠.':'여성 비율이 높으면 산이 오른쪽으로 옮겨 가고, 왼쪽으로 꼬리를 늘입니다.';
+  if(n>=24)s+=' 인원이 많아지니 산이 매끈해지고, 칸이 늘어난 만큼 한 칸의 높이는 낮아집니다.';
+  else if(n<=7)s+=' 인원이 적으면 칸이 몇 개 안 되어 산이 뭉툭합니다.';
+  $('shapeSay').innerHTML=s;
+}
+$('sp').addEventListener('input',drawShape);$('sn').addEventListener('input',drawShape);
+
+/* 6단계 */
+function drawLine(){
+  const t=+$('tk').value,c=cum(t);
+  $('tkV').textContent=t+'명';
+  bars($('bars6'),B12,{mute:k=>k>t});
+  zoom($('zoom6'),B12,[0,1,2,3],{scale:60,f:per,mute:k=>k>t});
+  $('lineBig').textContent=per(c);
+  const L={
+    0:'모두 남성일 때만 이상하다고 하면, 무작위 뽑기에서 걸리는 일은 1,000번 중 0.2번. 아주 엄격한 기준입니다. 대신 여성 1명짜리 배심원단은 "괜찮다"고 넘어가게 되죠.',
+    1:'1,000번 중 약 3번. 우리 사례가 바로 여기입니다. 공정하게 뽑았다면 300번 남짓에 1번꼴로나 나올 결과입니다.',
+    2:'1,000번 중 약 19번. 사회과학에서 흔히 쓰는 기준 하나는 <span class="hl">"1,000번 중 50번(5%)보다 드물면 우연이라 보기 어렵다"</span>입니다. 2명 이하까지는 그 기준 안쪽입니다.',
+    3:'1,000번 중 73번. 이제 5% 기준(50번)을 넘었습니다. 여성 3명이 뽑힌 배심원단을 "이상하다"고 하면, 공정한 뽑기 14번 중 1번꼴로 억울한 의심을 받게 됩니다.',
+    4:'1,000번 중 194번. 다섯 번에 한 번꼴이니, 이 정도는 무작위에서도 흔히 나옵니다.',
+    5:'1,000번 중 387번. 이걸 이상하다고 하면 거의 매번 의심하는 셈입니다.',
+    6:'1,000번 중 613번. 가운데까지 포함하면 대부분이 "이상한" 결과가 되어 기준의 의미가 사라집니다.'
+  };
+  $('lineSay').innerHTML=L[t]+(t>=1&&t<=3?' 기준선을 왼쪽으로 옮길수록 억울한 의심은 줄지만, 진짜 문제를 놓치기 쉬워집니다.':'');
+}
+$('tk').addEventListener('input',drawLine);
+
+/* 7단계 */
+const r6=[[6,225.6],[5,193.4],[7,193.4],['그 밖',387.6]];
+const mini=`<div class="mini12" aria-hidden="true">${r6.map(([k,v])=>`<div class="r"><span>${typeof k==='number'?'딱 '+k+'명':'다른 인원'}</span><i><b style="width:${v/400*100}%"></b></i></div>`).join('')}</div>`;
+const pool=`<div class="pool" aria-hidden="true">${Array.from({length:20},(_,i)=>`<span class="${i<10?'w':'m'}">${i<10?'여':'남'}</span>`).join('')}</div>`;
+bindQ($('myths'),[
+  {tag:'오해 ①',t:'"평균이 6명이니, 12명을 뽑으면 보통 딱 6명이 나온다."',o:['맞는 말','틀린 말'],a:1,
+   e:'4단계에서 셌듯이 딱 6명이 되는 줄은 924가지, 4,096가지 중 약 23%입니다.'+mini+'1,000번 중 226번만 딱 6명이고, 나머지 774번은 5명, 7명, 그 밖입니다. 평균은 "가장 흔한 쪽"을 가리킬 뿐, "대부분 그렇게 나온다"는 뜻이 아닙니다.'},
+  {tag:'오해 ②',t:'"명단이 20명뿐이어도, 반반이면 똑같이 계산하면 된다."',o:['맞는 말','틀린 말'],a:1,
+   e:'여성 10명, 남성 10명인 명단에서 12명을 뽑는다고 해 봅시다.'+pool+'한 명을 뽑을 때마다 남은 명단의 비율이 바뀌니 <b>조건 2(확률이 매번 같다)</b>가 깨집니다. 극단적으로, 남성이 10명뿐이라 여성이 1명 이하로 뽑히는 일은 <b>아예 불가능</b>합니다. 이항분포라면 1,000번 중 3번이라고 답했겠죠. 명단이 뽑는 인원보다 충분히 클 때만 이항분포로 근사할 수 있습니다.'},
+  {tag:'오해 ③',t:'"무작위라면 1,000번 중 3번 나올 결과이니, 차별이 있었을 확률은 99.7%다."',o:['맞는 말','틀린 말'],a:1,
+   e:'1,000번 중 3번은 "<b>공정하게 뽑았다면</b> 이런 결과가 얼마나 나오나"에 대한 답입니다. "이 결과를 보고 나서 차별이 있었을 확률"은 방향이 거꾸로인 다른 질문이고, 그 답은 이 숫자만으로 나오지 않습니다. 이 둘을 뒤집어 읽는 실수는 이 시리즈의 「베이즈 정리」 편에서 다룬 함정과 같은 뿌리입니다.'}
+],'my');
+
+bindQ($('quiz'),[
+  {t:'여성이 반인 명단에서 12명을 뽑았더니 여성이 2명이었습니다. 무작위라면 이런 일(2명 이하)은 1,000번 중 약 19번입니다. 가장 알맞은 해석은?',o:['공정한 뽑기에서는 드문 결과라 뽑는 과정을 따져 볼 만하다','차별이 있었을 확률이 98%다','19번이나 나오니 전혀 이상하지 않다'],a:0,
+   e:'1,000번 중 19번이면 흔히 쓰는 5% 기준(50번)보다 드뭅니다. "설명이 필요하다"는 신호이지만, 차별이 있었을 확률을 직접 알려 주는 숫자는 아닙니다(오해 ③). 판례에서도 통계와 함께 선발 방식 같은 다른 증거를 보았죠.'}
+],'qz');
+
+/* 수식 상자 */
+const fx={
+  x:'X는 "아직 뽑지 않은 12명 중 여성의 수"입니다. B는 이항분포(Binomial), 12는 3단계의 조건 1 "정해진 횟수", 0.5는 조건 2 "매번 같은 확률(반반)"입니다.',
+  all:'4단계 첫 문장입니다. 자리마다 여성/남성 2가지씩, 12자리이니 2를 열두 번 곱해 4,096가지 줄이 나옵니다.',
+  c:'C는 "12자리 중 여성이 앉을 자리 k개를 고르는 방법의 수"입니다. 4단계 슬라이더의 큰 숫자, 6명이면 924, 1명이면 12, 0명이면 1입니다.',
+  t:'1단계 예측의 정답입니다. 여성 0명인 줄 1가지와 1명인 줄 12가지를 더해 13가지, 이를 4,096가지로 나누면 0.0032, 1,000번 중 약 3.2번입니다.',
+  f:'5단계에서 말한 "계산이 한 단계 늘어난다"는 부분입니다. 줄의 가짓수 ₙCₖ에, 그런 줄 하나가 나올 확률(여성 자리마다 p, 남성 자리마다 1 − p를 곱한 값)을 곱합니다. 반반이면 줄 하나의 확률이 늘 1 ÷ 4,096이라 가짓수만 세면 됐던 것이죠.',
+  f30:'여성 30% 명단, 12명 중 여성 1명. 여성이 앉을 자리 12가지, 그런 줄 하나의 확률은 여성 자리 0.3 × 남성 자리 0.7을 열한 번 곱한 값입니다. 5단계 슬라이더를 30%, 12명에 놓으면 1명 칸이 바로 이 값(1,000번 중 약 71번)입니다.',
+  e:'5단계의 보라색 세로선, 평균 = 인원 × 여성 비율입니다. 반반 12명이면 6명, 30% 12명이면 3.6명입니다.',
+  tail:'6단계에서 기준선을 2명에 놓았을 때의 큰 숫자입니다. 0명, 1명, 2명 줄의 가짓수 1 + 12 + 66 = 79가지를 4,096으로 나눈 값, 1,000번 중 약 19번입니다.'
+};
+document.querySelectorAll('.eq button').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.eq button').forEach(x=>x.classList.toggle('on',x===btn));$('fxOut').textContent=fx[btn.dataset.k]}));
+
+drawWhy();drawShape();drawLine();
+}
+</script>
+</body>
+</html>

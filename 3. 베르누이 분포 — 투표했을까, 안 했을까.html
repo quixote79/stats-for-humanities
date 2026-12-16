@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3. 베르누이 분포 — 투표했을까, 안 했을까</title>
+<meta name="claude:search" content="문과 성인을 위한 베르누이 분포 인터랙티브 학습 페이지. 유권자 한 명이 투표했는지를 1과 0으로 바꾸고, 1,000명 점 격자와 막대 두 개로 평균이 곧 비율임을 확인한다. 투표율 슬라이더로 흩어짐(분산)을 사각형 넓이로 보며 반반일 때 가장 크다는 것을 관찰하고, 베르누이 판별 카드, 흔한 오해 카드, 확인 문제, 접이식 수식 설명이 이어진다. 이항분포 입문 전 단계.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121419);--ink:light-dark(#171a22,#eef0f5);--sub:light-dark(#5b6273,#a5acbc);--line:light-dark(#dfe2ea,#2c313e);--card:light-dark(#ffffff,#1a1d25);--c:light-dark(#0f7f86,#3fc1c9);--c2:#e8604c;--hero:light-dark(#0f7f86,#0b5c61);--band:light-dark(color-mix(in srgb,#0f7f86 6%,#fff),color-mix(in srgb,#3fc1c9 8%,#121419));--hl:light-dark(#ffd54a,rgba(255,213,74,.42));--ok:light-dark(#2a8a57,#4cc27e);--zero:light-dark(#b9bfcc,#555c6e);--empty:light-dark(#eceef3,#242832)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all;overflow-x:clip}
+h1,h2,h3{font-weight:900;line-height:1.2;margin:0 0 .5em}h2{font-size:clamp(27px,4.6vw,40px)}h3{font-size:21px;line-height:1.4}
+p{margin:0 0 1em;max-width:64ch}.small{font-size:14px;color:var(--sub)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 18px}section{padding:60px 0}section.band{background:var(--band)}html{scroll-padding-top:72px}
+.step{color:var(--c);font-size:15px;font-weight:700;margin-bottom:6px}
+.hl{background:linear-gradient(transparent 60%,var(--hl) 60%)}
+.card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:20px}
+.say{border-left:5px solid var(--c);padding:6px 0 6px 16px;margin:0 0 1em;font-weight:500;max-width:64ch}
+button{font:inherit;font-weight:700;min-height:44px;border-radius:12px;padding:8px 18px;cursor:pointer;border:2px solid var(--ink);background:var(--ink);color:var(--bg)}button.ghost{background:transparent;color:var(--ink)}button.on{background:var(--c);border-color:var(--c);color:#fff}button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid #ffd54a;outline-offset:2px}
+input[type=range]{width:100%;height:44px;accent-color:var(--c);margin:0}
+.big{font-size:clamp(46px,9vw,56px);font-weight:900;color:var(--c);line-height:1.1}
+.two{display:grid;gap:28px}@media(min-width:900px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.lbl{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-weight:700}.lbl .v{font-size:32px;font-weight:900;color:var(--c);line-height:1}
+.ppl{display:grid;grid-template-columns:repeat(40,minmax(0,1fr));gap:1px}@media(min-width:600px){.ppl{gap:2px}}
+.ppl span{aspect-ratio:1;border-radius:50%;background:var(--empty)}.ppl span.one{background:var(--c)}.ppl span.zero{background:var(--zero)}
+.b2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+.b2 .col{text-align:center}.b2 .n{font-weight:900;font-size:18px;display:block}
+.b2 .track{height:110px;display:flex;align-items:flex-end;border-bottom:2px solid var(--line)}
+.b2 .bar{width:100%;border-radius:8px 8px 0 0;transition:height .25s}.b2 .bar.one{background:var(--c)}.b2 .bar.zero{background:var(--zero)}
+.b2 .k{font-size:15px;font-weight:700;color:var(--sub)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--hero);color:#fff;padding:48px 0 56px}
+.hero h1{font-size:clamp(34px,5.4vw,54px);margin-bottom:.3em}
+.hero .q{font-size:clamp(21px,3vw,26px);font-weight:700;line-height:1.45;margin-bottom:1em}
+.hero p{color:#eafafa}.hero .small{color:#d3f1f2}
+.hero .card{color:var(--ink)}
+.facts{list-style:none;padding:0;margin:0 0 1em;display:grid;gap:8px}
+.facts li{background:rgba(255,255,255,.14);border-radius:12px;padding:10px 14px}.facts b{font-weight:900}
+.opts3{display:grid;gap:10px;margin:14px 0}
+.opts3 button{background:transparent;color:var(--ink);border-color:var(--line);text-align:left}
+.opts3 button.on{background:color-mix(in srgb,var(--c) 14%,var(--card));border-color:var(--c)}
+#predOut{font-weight:500;margin:0}
+</style>
+<header class="hero">
+  <div class="wrap two">
+    <div>
+      <h1>베르누이 분포</h1>
+      <div class="q">무작위로 고른 유권자 한 명,<br>투표했을까요, 안 했을까요?</div>
+      <p>지난 선거 이야기입니다. 한 도시에 투표율이 아주 다른 두 동네가 있었습니다.</p>
+      <ul class="facts">
+        <li>한 동네는 투표율 <b>50%</b>, 다른 동네는 <b>90%</b>였습니다.</li>
+        <li>각 동네에서 유권자 한 명을 무작위로 골라, 그 사람이 투표했는지 맞히는 게임을 합니다.</li>
+      </ul>
+      <p>"투표했다 / 안 했다"처럼 <span class="hl" style="color:#171a22">결과가 딱 둘인 일을 한 번 하는 것</span>. 이 단순한 상황의 확률 모양을 베르누이 분포라고 부릅니다.</p>
+      <p class="small">이 페이지의 수치는 모두 설명용 가상 수치입니다.</p>
+    </div>
+    <div class="card" id="predict">
+      <div class="step">1단계 · 예측</div>
+      <h3>어느 동네에서 맞히기가 더 어려울까요?</h3>
+      <p class="small" style="margin:0">고른 한 사람이 투표했는지 안 했는지, 결과를 예측하기 더 힘든 쪽입니다.</p>
+      <div class="opts3" id="pred">
+        <button data-g="50">투표율 50% 동네</button>
+        <button data-g="90">투표율 90% 동네</button>
+        <button data-g="same">똑같다</button>
+      </div>
+      <p id="predOut" aria-live="polite">하나를 골라 보세요. 정답은 5단계에서 숫자로 재어 확인합니다.</p>
+    </div>
+  </div>
+</header>
+
+<style>
+nav{border-bottom:2px solid var(--line);background:var(--bg);z-index:5}
+nav .scroll{display:flex;gap:4px;overflow-x:auto;padding:6px 18px;max-width:1120px;margin:0 auto}
+nav a{flex:none;color:var(--ink);text-decoration:none;font-weight:700;font-size:15px;padding:11px 12px;border-radius:10px;min-height:44px}
+nav a:hover{background:var(--band)}
+@media(min-width:900px){nav{position:sticky;top:0}}
+</style>
+<nav aria-label="단계"><div class="scroll">
+  <a href="#predict">1 예측</a><a href="#code">2 1과 0으로</a><a href="#which">3 베르누이일까</a><a href="#mean">4 평균은 비율</a><a href="#spread">5 흩어짐</a><a href="#myth">6 흔한 오해</a><a href="#sum">7 정리</a><a href="#math">수식</a>
+</div></nav>
+
+<style>
+.pick{display:flex;align-items:center;gap:16px;margin:16px 0}
+.pick .pv{flex:none;width:72px;height:72px;border-radius:18px;display:grid;place-items:center;font-size:42px;font-weight:900;border:2px solid var(--line);color:var(--sub)}
+.pick .pv.one{background:var(--c);border-color:var(--c);color:#fff}.pick .pv.zero{background:var(--zero);border-color:var(--zero);color:#171a22}
+.pick span{font-weight:500}
+.cnt{font-weight:700;margin:12px 0 0}.cnt b{font-size:26px;font-weight:900;color:var(--c)}
+</style>
+<section class="band" id="code">
+  <div class="wrap">
+    <div class="step">2단계 · 1과 0으로 바꾸기</div>
+    <h2>"했다"는 1, "안 했다"는 0으로 적습니다</h2>
+    <div class="two">
+      <div>
+        <p>이제 투표율 <b>60%</b>인 동네 하나를 놓고 보겠습니다. 유권자는 1,000명, 그중 600명이 투표했습니다.</p>
+        <p>한 사람을 고를 때마다 투표했으면 <b>1</b>, 안 했으면 <b>0</b>이라고 적겠습니다. 말 대신 숫자로 적어 두면 더하고 나눌 수 있게 됩니다. 이 작은 발상이 이 페이지 전체의 열쇠입니다.</p>
+        <div class="pick"><div class="pv" id="pv" aria-hidden="true">?</div><span id="pt" aria-live="polite">아직 아무도 뽑지 않았습니다.</span></div>
+        <div class="row"><button id="g1">한 명 뽑기</button><button id="gAll">나머지 한꺼번에</button><button class="ghost" id="gR">다시 하기</button></div>
+        <p class="say" id="codeSay" style="margin-top:16px">자, 한 명씩 뽑아 볼까요?</p>
+      </div>
+      <div class="card">
+        <div class="ppl" id="ppl2" role="img" aria-label="유권자 1,000명 점 격자. 투표한 사람은 청록, 안 한 사람은 회색"></div>
+        <p class="cnt" id="cnt2"></p>
+        <div class="b2">
+          <div class="col"><span class="n" id="b2zN">0명</span><div class="track"><div class="bar zero" id="b2z" style="height:0"></div></div><span class="k">0 · 안 했다</span></div>
+          <div class="col"><span class="n" id="b2oN">0명</span><div class="track"><div class="bar one" id="b2o" style="height:0"></div></div><span class="k">1 · 했다</span></div>
+        </div>
+        <p class="small" style="margin:10px 0 0">막대 높이는 지금까지 뽑은 사람 중 각 결과의 몫입니다.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.qs{display:grid;gap:20px}@media(min-width:900px){.qs.three{grid-template-columns:repeat(3,minmax(0,1fr))}.qs.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.q .opts{display:grid;gap:8px;margin:12px 0}
+.q .opts button{background:transparent;color:var(--ink);border-color:var(--line);text-align:left;font-weight:500}
+.q .opts button.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card))}
+.q .opts button.wrong{border-color:var(--c);background:color-mix(in srgb,var(--c) 12%,var(--card))}
+.q .ex{display:none;font-size:16px}.q.done .ex{display:block}
+.q .ex .v{font-weight:900}.q .ex .v.ok{color:var(--ok)}.q .ex .v.no{color:var(--c)}
+.q .tag{font-size:14px;font-weight:700;color:var(--sub)}
+.rule{display:grid;gap:10px;margin:0 0 24px}@media(min-width:700px){.rule{grid-template-columns:1fr 1fr}}
+.rule div{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px 18px;font-weight:500}.rule b{color:var(--c);font-weight:900}
+</style>
+<section id="which">
+  <div class="wrap">
+    <div class="step">3단계 · 베르누이일까, 아닐까</div>
+    <h2>두 가지 조건만 맞으면 베르누이입니다</h2>
+    <p>투표 말고도 베르누이로 볼 수 있는 일은 많습니다. 확인할 것은 딱 두 가지입니다.</p>
+    <div class="rule"><div><b>조건 1.</b> 한 번 하는 일이다 (한 사람, 한 번의 시도)</div><div><b>조건 2.</b> 결과가 딱 둘이다 (1 아니면 0)</div></div>
+    <p>아래 상황들이 베르누이인지 골라 보세요.</p>
+    <div class="qs four" id="cards3"></div>
+  </div>
+</section>
+
+<section class="band" id="mean">
+  <div class="wrap">
+    <div class="step">4단계 · 평균은 곧 비율</div>
+    <h2>1과 0의 평균은 투표율 그 자체입니다</h2>
+    <div class="two">
+      <div>
+        <p>1과 0으로 적어 두었으니 평균을 낼 수 있습니다. 1,000명의 숫자를 모두 더하면 0은 보태는 게 없으니, <b>합은 곧 투표한 사람 수</b>가 됩니다. 그걸 1,000으로 나누면?</p>
+        <p>슬라이더로 투표율을 바꿔 가며 평균이 어떻게 되는지 보세요.</p>
+        <div class="lbl"><label for="pm">투표율</label><span class="v" id="pmV">60%</span></div>
+        <input type="range" id="pm" min="0" max="100" step="1" value="60">
+        <p class="say" id="meanSay" style="margin-top:14px"></p>
+      </div>
+      <div class="card">
+        <div class="ppl" id="ppl4" role="img" aria-label="투표율에 따라 색이 바뀌는 유권자 1,000명 점 격자"></div>
+        <div class="b2">
+          <div class="col"><span class="n" id="b4zN"></span><div class="track"><div class="bar zero" id="b4z"></div></div><span class="k">0 · 안 했다</span></div>
+          <div class="col"><span class="n" id="b4oN"></span><div class="track"><div class="bar one" id="b4o"></div></div><span class="k">1 · 했다</span></div>
+        </div>
+        <p style="margin:16px 0 0;font-weight:500" id="meanCalc"></p>
+        <div class="big" id="meanBig"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.rectbox{display:grid;gap:18px}@media(min-width:600px){.rectbox{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center}}
+#rect{width:100%;max-width:340px;display:block;margin:0 auto}
+#rect .frame{fill:none;stroke:var(--line);stroke-width:1;stroke-dasharray:3 2}
+#rect .area{fill:var(--c);transition:all .2s}
+#rect text{font:700 7px "Noto Sans KR",sans-serif;fill:var(--sub)}#rect text.in{fill:#fff;font-size:9px;font-weight:900}
+#curve{width:100%;display:block}
+#curve path{fill:none;stroke:var(--c);stroke-width:2.5}#curve line{stroke:var(--line);stroke-width:1.5}
+#curve circle{fill:#ffd54a;stroke:var(--ink);stroke-width:1.5}#curve text{font:500 10px "Noto Sans KR",sans-serif;fill:var(--sub)}
+.jump{margin:14px 0 0}.jump button{padding:8px 14px}
+</style>
+<section id="spread">
+  <div class="wrap">
+    <div class="step">5단계 · 들쭉날쭉함 재기</div>
+    <h2>흩어짐은 사각형의 넓이로 잴 수 있습니다</h2>
+    <div class="two">
+      <div>
+        <p>평균만으로는 1단계의 질문에 답할 수 없습니다. 맞히기 어렵다는 건 <b>결과가 얼마나 들쭉날쭉한가</b>의 문제이기 때문이죠. 통계에서는 이것을 흩어짐, 정식 이름으로 <b>분산</b>이라고 부릅니다.</p>
+        <p>흩어짐은 사람마다 평균에서 얼마나 떨어져 있는지를 모아 평균 낸 값입니다. 투표율 60%라면 평균은 0.6이고, 투표한 사람(1)은 평균에서 0.4, 안 한 사람(0)은 0.6만큼 떨어져 있습니다. 이 떨어진 정도를 정해진 방식대로 모으면 신기하게도 <span class="hl">투표한 비율 × 안 한 비율</span>로 딱 떨어집니다. 계산 과정은 맨 끝 수식 상자에 있습니다.</p>
+        <p>그래서 흩어짐은 <b>가로가 투표한 비율, 세로가 안 한 비율인 사각형의 넓이</b>로 그릴 수 있습니다. 슬라이더를 움직여 사각형이 언제 가장 넓어지는지 찾아보세요.</p>
+        <div class="lbl"><label for="ps">투표율</label><span class="v" id="psV">60%</span></div>
+        <input type="range" id="ps" min="0" max="100" step="1" value="60">
+        <div class="row jump"><button class="ghost" data-p="50">50% 동네</button><button class="ghost" data-p="90">90% 동네</button><button class="ghost" data-p="10">10% 동네</button></div>
+        <p class="say" id="spreadSay" style="margin-top:16px" aria-live="polite"></p>
+      </div>
+      <div class="card">
+        <div class="rectbox">
+          <svg id="rect" viewBox="-14 -4 118 120" role="img" aria-label="가로 투표한 비율, 세로 안 한 비율인 사각형">
+            <rect class="frame" x="0" y="0" width="100" height="100"/>
+            <rect class="area" id="rr" x="0" y="40" width="60" height="60"/>
+            <text id="tw" x="30" y="110" text-anchor="middle">0.6</text>
+            <text id="th" x="-3" y="72" text-anchor="end">0.4</text>
+            <text id="ta" class="in" x="30" y="73" text-anchor="middle">0.24</text>
+          </svg>
+          <div>
+            <div class="small">흩어짐 (사각형 넓이)</div>
+            <div class="big" id="spBig">0.24</div>
+            <p class="small" style="margin:6px 0 0">가로 = 투표한 비율<br>세로 = 안 한 비율<br>점선 = 가로·세로 1인 전체</p>
+          </div>
+        </div>
+        <svg id="curve" viewBox="0 0 200 76" role="img" aria-label="투표율에 따른 흩어짐의 변화 곡선">
+          <text x="10" y="10">투표율에 따른 흩어짐</text>
+          <line x1="10" y1="64" x2="190" y2="64"/>
+          <path id="cp"/>
+          <circle id="cm" r="4.5" cx="118" cy="16"/>
+          <text x="10" y="75" text-anchor="middle">0%</text><text x="100" y="75" text-anchor="middle">50%</text><text x="190" y="75" text-anchor="end">100%</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.minis{display:flex;gap:16px;margin:10px 0;align-items:flex-end}
+.minis figure{margin:0;text-align:center;font-size:14px;font-weight:700;flex:1}
+.minis svg{width:100%;max-width:120px;display:block;margin:0 auto 4px}
+.minis .fr{fill:none;stroke:var(--line);stroke-dasharray:3 2}.minis .ar{fill:var(--c)}
+.mppl{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:2px;margin:10px 0;max-width:260px}
+.mppl span{aspect-ratio:1;border-radius:50%;background:var(--zero)}.mppl span.one{background:var(--c)}
+</style>
+<section class="band" id="myth">
+  <div class="wrap">
+    <div class="step">6단계 · 흔한 오해</div>
+    <h2>그럴듯하지만 틀린 말 세 가지</h2>
+    <p>베르누이 분포를 알고 나서도 자주 빠지는 함정들입니다. 각 문장이 맞는 말인지 먼저 골라 보세요.</p>
+    <div class="qs three" id="myths"></div>
+  </div>
+</section>
+
+<style>
+.keys{display:grid;gap:14px;margin-bottom:28px}
+@media(min-width:900px){.keys{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.next{display:grid;gap:14px;margin-bottom:36px}@media(min-width:900px){.next{grid-template-columns:1fr 1fr}}
+</style>
+<section id="sum">
+  <div class="wrap">
+    <div class="step">7단계 · 정리</div>
+    <h2>베르누이 분포를 한 문장으로</h2>
+    <p class="say">베르누이 분포는 <span class="hl">결과가 둘뿐인 일을 한 번 할 때, 1이 나올 몫과 0이 나올 몫을 나타낸 막대 두 개</span>다.</p>
+    <div class="keys">
+      <div class="card"><h3>둘로 나뉘면 1과 0으로</h3><p style="margin:0">했다/안 했다, 합격/불합격처럼 결과가 둘이면 1과 0으로 적을 수 있습니다. 시험 점수도 기준을 정해 둘로 자르면 베르누이가 됩니다.</p></div>
+      <div class="card"><h3>평균은 곧 비율</h3><p style="margin:0">1과 0을 더하면 1의 개수, 나누면 비율입니다. 투표율 60% 동네의 평균은 0.6. 다만 0.6이라는 값을 가진 사람은 아무도 없습니다.</p></div>
+      <div class="card"><h3>흩어짐은 반반일 때 최대</h3><p style="margin:0">흩어짐은 투표한 비율 × 안 한 비율. 50%일 때 0.25로 가장 크고, 90%일 때는 0.09, 모두가 같은 답이면 0입니다.</p></div>
+    </div>
+    <div class="next">
+      <div class="card"><h3>여론조사 찬성률도 같은 원리입니다</h3><p style="margin:0">응답자마다 찬성은 1, 반대는 0으로 적고 평균을 내면 그게 찬성률입니다. 비율을 평균으로 볼 수 있으니, 평균을 다루는 통계 도구를 비율에도 그대로 쓸 수 있습니다.</p></div>
+      <div class="card"><h3>다음 이야기: 이걸 여러 번 하면?</h3><p style="margin:0">유권자 한 명이 아니라 무작위로 고른 20명이라면, 그중 투표한 사람은 몇 명일까요? 베르누이를 여러 번 모은 이 질문의 답이 <b>이항분포</b>입니다.</p></div>
+    </div>
+    <h3>확인 문제</h3>
+    <div class="qs" id="quiz" style="max-width:640px"></div>
+  </div>
+</section>
+
+<style>
+details.card{padding:0}
+details summary{cursor:pointer;font-weight:900;font-size:21px;padding:18px 22px;min-height:44px;list-style:none}
+details summary::-webkit-details-marker{display:none}
+details summary::after{content:" ＋";color:var(--c)}details[open] summary::after{content:" －"}
+.fx{padding:0 22px 22px}
+.eq{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:18px;font-weight:700;margin:8px 0 6px}
+.eq button{background:transparent;color:var(--c);border-color:var(--c);padding:6px 12px}
+.eq button.on{background:var(--c);color:#fff}
+.eq .n{font-weight:900}
+.fx h3{font-size:17px;margin:18px 0 0;color:var(--sub)}
+#fxOut{min-height:3.4em;margin-top:14px}
+</style>
+<section class="band" id="math">
+  <div class="wrap">
+    <details class="card">
+      <summary>수식으로 번역하면</summary>
+      <div class="fx">
+        <p>본문의 그림과 숫자를 그대로 기호로 옮긴 것입니다. 기호를 누르면 그림의 어느 숫자인지 알려 드립니다. 예시는 투표율 60% 동네입니다.</p>
+        <h3>막대 두 개 (2단계)</h3>
+        <div class="eq"><button data-k="x">X</button><span>= 1 (투표함) 또는 0 (안 함)</span></div>
+        <div class="eq"><button data-k="p">P(X = 1) = p</button><span>=</span><span class="n">600 ÷ 1,000 = 0.6</span></div>
+        <div class="eq"><button data-k="q">P(X = 0) = 1 − p</button><span>=</span><span class="n">400 ÷ 1,000 = 0.4</span></div>
+        <h3>평균 (4단계)</h3>
+        <div class="eq"><button data-k="e">E(X) = p</button><span>=</span><span class="n">0.6</span></div>
+        <h3>흩어짐 (5단계)</h3>
+        <div class="eq"><button data-k="v">V(X) = p(1 − p)</button><span>=</span><span class="n">0.6 × 0.4 = 0.24</span></div>
+        <div class="eq"><button data-k="d">계산 과정</button><span class="n">0.6 × (1 − 0.6)² + 0.4 × (0 − 0.6)² = 0.096 + 0.144 = 0.24</span></div>
+        <p id="fxOut" aria-live="polite">대문자 X는 "아직 모르는 한 사람의 결과"에 붙인 이름표입니다. 확률변수라고 부릅니다.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<style>
+footer{border-top:2px solid var(--line);padding:28px 0 40px;color:var(--sub);font-size:14px}
+</style>
+<footer><div class="wrap">
+  <p>이 페이지의 투표율과 인원은 모두 설명용 가상 수치이며, 실제 선거 통계와는 관계가 없습니다.</p>
+  <p><b>문과를 위한 확률·통계</b> · 베르누이 분포</p>
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const fmt=n=>n.toLocaleString('ko-KR');
+const RM=matchMedia('(prefers-reduced-motion: reduce)');
+const N=1000;
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const grid=el=>{el.innerHTML='<span></span>'.repeat(N);return [...el.children]};
+const f2=x=>x.toFixed(2);
+
+/* 1단계 */
+let guess=null;
+const gName={'50':'투표율 50% 동네','90':'투표율 90% 동네',same:'똑같다'};
+document.querySelectorAll('#pred button').forEach(b=>b.addEventListener('click',()=>{
+  guess=b.dataset.g;document.querySelectorAll('#pred button').forEach(x=>x.classList.toggle('on',x===b));
+  $('predOut').innerHTML=`"${gName[guess]}"를 골랐어요. <a href="#spread" style="color:var(--c);font-weight:700">5단계</a>에서 흩어짐을 재어 확인합시다.`;
+  drawS();
+}));
+
+/* 2단계 */
+const s2=grid($('ppl2'));
+let v2=[],shown=0,busy=false;
+function reset2(){v2=shuffle([...Array(600).fill(1),...Array(400).fill(0)]);shown=0;s2.forEach(s=>s.className='');$('pv').className='pv';$('pv').textContent='?';$('pt').textContent='아직 아무도 뽑지 않았습니다.';ui2()}
+function ui2(){
+  let o=0;for(let i=0;i<shown;i++)o+=v2[i];const z=shown-o;
+  $('cnt2').innerHTML=shown?`뽑은 사람 <b>${fmt(shown)}</b>명 · 1의 몫 <b>${Math.round(o/shown*100)}%</b>`:'아직 아무도 뽑지 않았습니다.';
+  $('b2o').style.height=shown?o/shown*100+'%':'0';$('b2z').style.height=shown?z/shown*100+'%':'0';
+  $('b2oN').textContent=fmt(o)+'명';$('b2zN').textContent=fmt(z)+'명';
+  $('g1').disabled=$('gAll').disabled=busy||shown>=N;
+  let s;
+  if(shown===0)s='자, 한 명씩 뽑아 볼까요?';
+  else if(shown<10)s='한 사람의 답은 언제나 1 아니면 0입니다. 다음 사람이 1일지 0일지는 뽑기 전엔 알 수 없죠. 몇 명 더 뽑아 보세요.';
+  else if(shown<N)s=`뽑을수록 1의 몫이 60% 근처에서 자리를 잡아 갑니다. 지금은 ${Math.round(o/shown*100)}%입니다.`;
+  else s='1,000명이 다 채워졌습니다. 1이 600명, 0이 400명. <span class="hl">이 막대 두 개가 바로 베르누이 분포</span>입니다. 결과는 1과 0 두 가지뿐이고, 한 명을 골랐을 때 1이 나올 몫은 60%, 0이 나올 몫은 40%라는 뜻이죠.';
+  $('codeSay').innerHTML=s;
+}
+function reveal(){const v=v2[shown];s2[shown].className=v?'one':'zero';shown++;return v}
+$('g1').addEventListener('click',()=>{if(busy||shown>=N)return;const v=reveal();$('pv').className='pv '+(v?'one':'zero');$('pv').textContent=v;$('pt').textContent=v?`${shown}번째 사람: 투표했다 → 1`:`${shown}번째 사람: 안 했다 → 0`;ui2()});
+$('gAll').addEventListener('click',()=>{
+  if(busy||shown>=N)return;busy=true;$('pv').className='pv';$('pv').textContent='…';$('pt').textContent='나머지를 한꺼번에 뽑는 중입니다.';
+  const step=()=>{const k=RM.matches?N:25;for(let i=0;i<k&&shown<N;i++)reveal();ui2();if(shown<N)requestAnimationFrame(step);else{busy=false;$('pv').textContent='✓';$('pt').textContent='1,000명을 모두 뽑았습니다.';ui2()}};
+  step();
+});
+$('gR').addEventListener('click',()=>{if(!busy)reset2()});
+reset2();
+
+/* 3단계 */
+function qHTML(q,i,pre){return `<div class="card q" id="${pre}${i}">${q.tag?`<div class="tag">${q.tag}</div>`:''}<h3>${q.t}</h3><div class="opts">${q.o.map((o,j)=>`<button data-j="${j}">${o}</button>`).join('')}</div><div class="ex"><span class="v"></span> ${q.e}</div></div>`}
+function bindQ(box,list,pre){
+  box.innerHTML=list.map((q,i)=>qHTML(q,i,pre)).join('');
+  list.forEach((q,i)=>{const el=$(pre+i),bs=el.querySelectorAll('.opts button');
+    bs.forEach(btn=>btn.addEventListener('click',()=>{const j=+btn.dataset.j;bs.forEach(x=>x.classList.remove('right','wrong'));bs[q.a].classList.add('right');if(j!==q.a)btn.classList.add('wrong');
+      const v=el.querySelector('.ex .v');v.textContent=j===q.a?'맞아요.':'아쉬워요.';v.className='v '+(j===q.a?'ok':'no');el.classList.add('done')}))});
+}
+const YN=['베르누이다','아니다'];
+bindQ($('cards3'),[
+  {tag:'상황 ①',t:'이번 선거에서 무작위로 고른 유권자 한 명이 투표했는가?',o:YN,a:0,e:'한 사람에 대한 한 번의 확인이고, 결과는 했다(1)와 안 했다(0) 둘뿐입니다. 두 조건을 모두 만족하니 이 페이지의 주인공, 베르누이입니다.'},
+  {tag:'상황 ②',t:'119 상황실에 하루 동안 들어온 신고 건수는?',o:YN,a:1,e:'하루라는 한 번의 관찰이긴 하지만, 결과가 0건, 1건, 2건… 여러 가지입니다. 조건 2에 어긋나죠. 앞 편 「확률분포」에서 벽돌로 쌓았던 바로 그 분포입니다.'},
+  {tag:'상황 ③',t:'한 학생이 받은 시험 점수 (0~100점)는?',o:YN,a:1,e:'점수 그대로는 결과가 101가지라 베르누이가 아닙니다. 그런데 "60점 이상이면 합격(1), 아니면 불합격(0)"으로 나누면 결과가 둘이 되어 <b>베르누이가 됩니다</b>. 무엇이든 기준을 정해 둘로 자르면 베르누이로 볼 수 있습니다.'},
+  {tag:'상황 ④',t:'동전을 한 번 던져 앞면이 나오는가?',o:YN,a:0,e:'한 번 던지고, 앞면(1) 아니면 뒷면(0)입니다. 앞면이 나올 몫이 50%인 베르누이죠. 투표율 50% 동네에서 한 명을 고르는 것과 똑같은 모양입니다.'}
+],'c3');
+
+/* 4단계 */
+const s4=grid($('ppl4'));
+const perm=shuffle([...Array(N).keys()]);
+function drawM(){
+  const p=+$('pm').value,k=p*10;
+  $('pmV').textContent=p+'%';
+  perm.forEach((idx,r)=>s4[idx].className=r<k?'one':'zero');
+  $('b4o').style.height=p+'%';$('b4z').style.height=(100-p)+'%';
+  $('b4oN').textContent=fmt(k)+'명';$('b4zN').textContent=fmt(N-k)+'명';
+  $('meanCalc').innerHTML=`1을 모두 더하면 <b>${fmt(k)}</b> (투표한 사람 수)<br>${fmt(k)} ÷ 1,000 = 평균`;
+  $('meanBig').textContent=f2(k/N);
+  let s;
+  if(p===0)s='아무도 투표하지 않으면 모두 0, 평균도 0입니다.';
+  else if(p===100)s='모두 투표하면 모두 1, 평균도 1입니다.';
+  else s=`투표율 ${p}%일 때 평균은 ${f2(k/N)}. <span class="hl">평균과 투표율이 같은 숫자</span>입니다. 1과 0으로 적어 두면 "비율"과 "평균"이 같은 말이 되는 거죠. 그런데 이 동네에 ${f2(k/N)}만큼 투표한 사람이 있을까요? 아무도 없습니다. 모두 1 아니면 0입니다.`;
+  $('meanSay').innerHTML=s;
+}
+$('pm').addEventListener('input',drawM);
+
+/* 5단계 */
+const X=p=>10+180*p,Y=v=>64-48*v/.25;
+{let d='';for(let i=0;i<=100;i++){const p=i/100;d+=(i?'L':'M')+X(p).toFixed(1)+' '+Y(p*(1-p)).toFixed(1)}$('cp').setAttribute('d',d)}
+function drawS(){
+  const pc=+$('ps').value,p=pc/100,q=1-p,v=p*q;
+  $('psV').textContent=pc+'%';
+  const w=p*100,h=q*100,rr=$('rr');
+  rr.setAttribute('width',w);rr.setAttribute('height',h);rr.setAttribute('y',100-h);
+  $('tw').setAttribute('x',Math.max(4,w/2));$('tw').textContent=String(+p.toFixed(2));
+  $('th').setAttribute('y',Math.min(98,100-h/2+3));$('th').textContent=String(+q.toFixed(2));
+  const ta=$('ta');ta.style.display=w>22&&h>14?'':'none';ta.setAttribute('x',w/2);ta.setAttribute('y',100-h/2+3);ta.textContent=f2(v);
+  $('spBig').textContent=f2(v);
+  $('cm').setAttribute('cx',X(p));$('cm').setAttribute('cy',Y(v));
+  document.querySelectorAll('.jump button').forEach(b=>b.classList.toggle('on',+b.dataset.p===pc));
+  let s;
+  if(pc===0||pc===100)s=`흩어짐 0. 사각형이 납작하게 사라졌습니다. 모두가 ${pc?'투표했으니':'투표하지 않았으니'} 누구를 골라도 답이 같고, 맞히기는 100% 확실합니다.`;
+  else if(pc===50)s='0.25. 정사각형이 되면서 <span class="hl">넓이가 가장 커졌습니다</span>. 1과 0이 반반이라, 한 명을 골랐을 때 어느 쪽일지 전혀 짐작할 수 없는 상태입니다.';
+  else if(pc===90)s='0.09. 50%일 때(0.25)의 3분의 1 남짓입니다. 열에 아홉이 1이니 "투표했다"고 찍으면 거의 맞습니다. 그만큼 덜 들쭉날쭉합니다.';
+  else if(pc===10)s='0.09. 90% 동네와 똑같습니다. 사각형이 옆으로 누웠다가 세로로 섰을 뿐, 넓이는 같죠. 이번엔 "안 했다"고 찍으면 거의 맞습니다.';
+  else s=`투표율 ${pc}%: 가로 ${p.toFixed(2)} × 세로 ${q.toFixed(2)} = ${f2(v)}. ${pc<50?'50%에 가까워질수록':'50%에서 멀어질수록'} 사각형이 ${pc<50?'넓어집니다':'좁아집니다'}.`;
+  if(pc===50||pc===90){s+=' <b>1단계의 답: 50% 동네가 더 맞히기 어렵습니다</b>(0.25 대 0.09).';if(guess)s+=guess==='50'?' 예측이 맞았습니다!':guess==='90'?' 90% 동네를 고르셨는데, 결과가 한쪽으로 쏠릴수록 오히려 예측하기 쉬워집니다.':' "똑같다"를 고르셨는데, 투표율이 다르면 흩어짐도 다릅니다.'}
+  $('spreadSay').innerHTML=s;
+}
+$('ps').addEventListener('input',drawS);
+document.querySelectorAll('.jump button').forEach(b=>b.addEventListener('click',()=>{$('ps').value=b.dataset.p;drawS()}));
+
+/* 6단계 */
+const mppl=`<div class="mppl" aria-hidden="true">${Array.from({length:100},(_,i)=>`<span class="${[1,3,4,6,8,9].includes(i%10)?'one':''}"></span>`).join('')}</div>`;
+const mr=(w,h,t)=>`<figure><svg viewBox="-2 -2 104 104" aria-hidden="true"><rect class="fr" x="0" y="0" width="100" height="100"/><rect class="ar" x="0" y="${100-h}" width="${w}" height="${h}"/></svg>${t}</figure>`;
+bindQ($('myths'),[
+  {tag:'오해 ①',t:'"결과가 둘뿐이니, 어느 쪽이든 확률은 반반이다."',o:['맞는 말','틀린 말'],a:1,
+   e:'결과의 <b>가짓수</b>와 각 결과의 <b>몫</b>은 다른 이야기입니다. 2단계의 60% 동네를 100명으로 줄여 보면 이렇습니다.'+mppl+'결과는 둘이지만 1이 60명, 0이 40명입니다. 반반은 수많은 베르누이 중 50%라는 특별한 경우 하나일 뿐입니다.'},
+  {tag:'오해 ②',t:'"평균이 0.6이라는 건, 사람들이 대체로 0.6만큼 투표했다는 뜻이다."',o:['맞는 말','틀린 말'],a:1,
+   e:'4단계 격자의 점 1,000개는 하나하나가 청록(1) 아니면 회색(0)이었습니다. 0.6짜리 점은 하나도 없죠. 평균 0.6은 한 사람의 값이 아니라 <b>1,000명 중 600명이 1</b>이라는 몫을 말합니다. 평균이 실제로는 나올 수 없는 값일 수도 있다는 것, 베르누이가 보여 주는 중요한 교훈입니다.'},
+  {tag:'오해 ③',t:'"투표율 10% 동네는 거의 다 안 했으니, 90% 동네보다 흩어짐이 작다."',o:['맞는 말','틀린 말'],a:1,
+   e:'5단계 사각형으로 보면 바로 알 수 있습니다.<div class="minis">'+mr(10,90,'10% 동네<br>0.1 × 0.9')+mr(90,10,'90% 동네<br>0.9 × 0.1')+'</div>세로로 선 사각형과 가로로 누운 사각형, 넓이는 둘 다 <b>0.09</b>입니다. 흩어짐은 1 쪽으로 쏠렸든 0 쪽으로 쏠렸든 <b>얼마나 쏠렸는지</b>만 봅니다.'}
+],'my');
+
+const quiz=[
+  {t:'어느 여론조사에서 응답자 1,000명의 답을 찬성 1, 반대 0으로 적어 평균을 냈더니 0.42였습니다. 이 숫자가 뜻하는 것은?',o:['응답자의 42%, 1,000명 중 420명이 찬성했다','응답자들이 평균적으로 0.42만큼 찬성하는 마음이다','찬성과 반대의 흩어짐이 0.42이다'],a:0,
+   e:'1과 0의 평균은 곧 1의 비율입니다. 1,000명 중 420명이 찬성(1)했다는 뜻이죠. 흩어짐이라면 0.42 × 0.58 ≈ 0.24로 따로 계산해야 합니다.'}
+];
+bindQ($('quiz'),quiz,'qz');
+
+/* 수식 상자 */
+const fx={
+  x:'X는 "아직 모르는 한 사람의 결과"에 붙인 이름표입니다. 2단계에서 "한 명 뽑기"를 누르기 직전의 물음표 상자가 바로 X입니다.',
+  p:'p는 1이 나올 몫, 즉 투표율입니다. 2단계 막대에서 "1 · 했다" 막대의 높이, 1,000명 중 600명입니다.',
+  q:'1 − p는 0이 나올 몫입니다. 2단계의 "0 · 안 했다" 막대, 1,000명 중 400명입니다. 두 막대를 합치면 언제나 1(1,000명 전체)이 됩니다.',
+  e:'E는 평균(기댓값)을 뜻합니다. 4단계에서 1을 모두 더한 600을 1,000으로 나눈 0.60, 투표율과 같은 숫자입니다.',
+  v:'V는 흩어짐(분산)을 뜻합니다. 5단계 사각형의 가로 p(투표한 비율) × 세로 1 − p(안 한 비율), 넓이 0.24입니다.',
+  d:'5단계 본문의 "떨어진 정도를 정해진 방식대로 모은다"를 적은 것입니다. 투표한 60%는 평균에서 0.4 떨어져 있고, 안 한 40%는 0.6 떨어져 있습니다. 떨어진 거리를 제곱해 각자의 몫만큼 섞어 더하면 0.24, 사각형의 넓이와 같습니다.'
+};
+document.querySelectorAll('.eq button').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.eq button').forEach(x=>x.classList.toggle('on',x===btn));$('fxOut').textContent=fx[btn.dataset.k]}));
+
+drawM();drawS();
+}
+</script>
+</body>
+</html>

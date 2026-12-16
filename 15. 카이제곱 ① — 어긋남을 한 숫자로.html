@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>15. 카이제곱 ① — 어긋남을 한 숫자로</title>
+<meta name="claude:search" content="카이제곱 분포와 적합도 검정을 문과 성인 눈높이로 풀어 주는 인터랙티브 학습 페이지입니다. 투표소 200곳 득표수의 끝자리 0~9가 고르게 나왔는지를 두고, 공정한 개표를 직접 돌려 보고, 칸마다 어긋남을 자로 재서 제곱해 더하고, 그 값이 쌓여 생기는 카이제곱 분포의 산과 자유도를 확인합니다. 벽돌 막대, 정사각형 넓이 그림, 칸 수 칩, 판별 카드와 흔한 오해 카드가 있습니다. 통계 입문 강의, 카이제곱 적합도 검정 인터랙티브 교재에 해당합니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121419);--ink:light-dark(#171a22,#eef0f5);--sub:light-dark(#5b6273,#a5acbc);--line:light-dark(#dfe2ea,#2c313e);--card:light-dark(#ffffff,#1a1d25);--acc:light-dark(#b8327f,#f27bbd);--pair:#1f8fb3;--hl:#ffd54a;--ok:light-dark(#2a8a57,#4cc27e);--tint:light-dark(color-mix(in srgb,#b8327f 6%,#fff),color-mix(in srgb,#f27bbd 8%,#121419));--band:light-dark(#b8327f,#7d1f55);--on:light-dark(#fff,#171a22);--soft:light-dark(#c9cdd8,#4a5163)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all;overflow-x:clip}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+.w{max-width:1120px;margin:0 auto;padding:0 18px}
+section{padding:60px 0}section.alt{background:var(--tint)}
+h1,h2,h3{font-weight:900;line-height:1.2;margin:0 0 .5em}
+h2{font-size:clamp(27px,4.6vw,40px)}h3{font-size:21px;line-height:1.4}
+p{max-width:40em;margin:0 0 1em}small,.sm{font-size:14px;color:var(--sub)}
+.step{color:var(--acc);font-size:15px;font-weight:700;margin-bottom:6px}
+mark{background:linear-gradient(transparent 60%,var(--hl) 60%);color:inherit}
+.say{border-left:5px solid var(--acc);padding:6px 0 6px 16px;margin:18px 0;font-weight:500;max-width:40em}
+.card,.fig{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:20px}
+.btn{min-height:44px;border-radius:12px;padding:6px 16px;font:inherit;font-size:16px;font-weight:700;border:2px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+.btn.sec{background:transparent;color:var(--ink)}
+.btn[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
+.big{font-size:clamp(46px,8vw,56px);font-weight:900;color:var(--acc);line-height:1}
+.two{display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}}
+.choice{display:grid;gap:10px;margin:12px 0}
+.choice button{text-align:left;min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:16px;padding:10px 14px;cursor:pointer}
+.choice button.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card))}
+.choice button.no{border-color:var(--acc);border-width:3px;background:color-mix(in srgb,var(--acc) 12%,var(--card))}
+.ex p:last-child{margin-bottom:0}.vd{margin-right:4px}.vd.y{color:var(--ok)}.vd.n{color:var(--acc)}
+.stats{display:flex;flex-wrap:wrap;gap:14px 26px;margin:14px 0}
+.stats div{display:grid}.stats span{font-size:14px;color:var(--sub)}.stats b{font-size:26px;font-weight:900}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;font-size:14px}
+.chips span{border:2px solid var(--line);border-radius:999px;padding:3px 12px;display:inline-flex;align-items:center;gap:6px}
+.sw{width:12px;height:12px;display:inline-block;background:var(--soft);border-radius:3px}
+.sw.u{background:var(--acc)}.sw.d{background:color-mix(in srgb,var(--pair) 18%,var(--card));border:2px solid var(--pair)}.sw.k{background:var(--ink)}
+.figt{font-weight:700;font-size:15px;margin-bottom:6px}
+a{color:var(--acc);font-weight:700}
+:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+/* 끝자리 벽돌 막대 */
+.dg{--h:5px;position:relative;height:calc(var(--h)*40 + 24px);border-bottom:2px solid var(--line)}
+.dg .cols{position:absolute;inset:0;display:flex;align-items:flex-end;gap:6px}
+.dg .cols>div{flex:1;display:flex;flex-direction:column-reverse}
+.dg .cols i{display:block;height:var(--h);background:var(--soft);border-top:1px solid var(--card)}
+.dg .cols i.up{background:var(--acc)}
+.dg .cols i.dn{background:color-mix(in srgb,var(--pair) 15%,var(--card));border:1.5px solid var(--pair)}
+.dg .cols b{text-align:center;font-size:14px;font-weight:700;line-height:1.5}
+.dg .cols .mk b{color:var(--acc);font-size:16px;font-weight:900}
+.dg .exp{position:absolute;left:0;right:0;bottom:calc(var(--h)*20);border-top:2px dashed var(--ink);pointer-events:none}
+.dl{display:flex;gap:6px;font-size:15px;font-weight:700;color:var(--sub);text-align:center}
+.dl span{flex:1}.dl .mk{color:var(--acc)}
+/* 카이제곱 벽돌 */
+.bk{position:relative;height:220px;border-bottom:2px solid var(--line);margin-top:30px}
+.bk .cols{position:absolute;inset:0;display:flex;align-items:flex-end;gap:1px}
+.bk .cols>div{flex:1;height:100%;display:flex;flex-direction:column-reverse}
+.bk .cols i{display:block;background:var(--soft);border-top:1px solid var(--card)}
+.bk .cols.thin i{border-top:0}
+.bk .cols i.tl{background:var(--acc)}.bk .cols i.nw{background:var(--ink)}
+.bk .empty{position:absolute;inset:0;display:grid;place-items:center;font-size:15px;color:var(--sub);text-align:center;padding:10px}
+svg.ov{position:absolute;inset:-24px 0 0 0;width:100%;height:calc(100% + 24px);pointer-events:none;overflow:visible}
+.ov .obs{stroke:var(--ink);stroke-width:2.5;stroke-dasharray:6 4}.ov .obt{fill:var(--ink);font-size:14px;font-weight:700}
+.ov .tk{stroke:var(--acc);stroke-width:2.5;stroke-dasharray:4 3}.ov .tkt{fill:var(--acc);font-size:14px;font-weight:700}
+.ov text{paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round}
+.ov .cv{fill:none;stroke:var(--ink);stroke-width:2.5;stroke-dasharray:3 3}
+.axis{position:relative;height:26px;font-size:14px;color:var(--sub)}
+.axis span{position:absolute;transform:translateX(-50%);top:3px;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--band);color:#fff;padding:56px 0}
+.hero .g{display:grid;gap:28px;grid-template-columns:minmax(0,1fr);align-items:center}
+@media(min-width:860px){.hero .g{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}}
+.hero h1{font-size:clamp(34px,5.4vw,54px)}
+.kick{font-size:15px;font-weight:700;opacity:.9;margin-bottom:10px}
+.hero p{font-size:18px}
+.hero .card{color:var(--ink)}
+</style>
+<header class="hero" id="top">
+  <div class="w g">
+    <div>
+      <div class="kick">문과를 위한 확률·통계 · 15 · 카이제곱 ①</div>
+      <h1>카이제곱 ①<br>어긋남을 한 숫자로</h1>
+      <p>어느 도시의 구청장 선거가 끝났습니다. 한 시민단체가 투표소 200곳에서 1위 후보가 받은 표를 모아 <b>끝자리 숫자</b>만 세어 봤어요. 423표면 3, 1,087표면 7을 세는 식이에요.</p>
+      <p>공정한 개표라면 끝자리 0~9는 각각 200곳의 10%, 즉 <b>20곳 안팎</b>이어야 합니다. 그런데 끝자리 7이 <b>31곳</b>이나 나왔어요. 시민단체는 "숫자를 지어낸 흔적"이라고 주장합니다. 정말 그럴까요? 약 28분 걸려요.</p>
+    </div>
+    <div class="card">
+      <div class="step">1단계 · 예측</div>
+      <p class="sm" style="margin:0 0 4px">설명용 가상 수치입니다. 벽돌 한 장이 투표소 한 곳이에요.</p>
+      <div class="dg" id="dh" aria-label="끝자리 0부터 9까지 투표소 수 벽돌 막대"></div><div class="dl" id="dhl"></div>
+      <div class="chips"><span><i class="sw"></i>기대 20곳까지</span><span><i class="sw u"></i>기대보다 많음</span><span><i class="sw d"></i>기대보다 모자람</span><span>점선 = 기대 20곳</span></div>
+      <h3 style="margin-top:14px">개표가 완벽히 공정해도, 0~9 가운데 <u>어느 숫자 하나</u>가 31곳 이상 나오는 일은 1,000번 중 몇 번쯤일까요?</h3>
+      <div class="choice" id="pred" data-q>
+        <button type="button" data-fb="많은 사람이 이렇게 답해요. 31곳은 기대 20곳보다 절반 넘게 많으니까요. 2단계에서 직접 돌려 보면 생각보다 훨씬 흔합니다.">약 1번. 거의 불가능하다</button>
+        <button type="button" data-fb="숫자 7 하나만 정해 놓고 보면 그 정도예요. 하지만 질문은 '어느 숫자든'입니다. 2단계에서 확인해 봐요.">약 10번</button>
+        <button type="button" data-ok="1" data-fb="좋은 감이에요. 열 개 숫자 중 어느 하나만 튀면 되니, 열한 번에 한 번꼴로 생깁니다. 2단계에서 직접 확인해 봐요.">약 90번</button>
+        <button type="button" data-fb="그보다는 드뭅니다. 2단계에서 직접 돌려 확인해 봐요.">약 400번</button>
+      </div>
+      <div class="ex" hidden><p class="sm" style="color:inherit"><span class="ft"></span></p></div>
+    </div>
+  </div>
+</header>
+
+<style>
+nav.top{background:var(--bg);border-bottom:2px solid var(--line);z-index:5}
+@media(min-width:900px){nav.top{position:sticky;top:0}}
+nav.top .w{display:flex;gap:6px;overflow-x:auto;padding-top:8px;padding-bottom:8px}
+nav.top a{flex:none;color:var(--ink);text-decoration:none;font-size:15px;font-weight:700;padding:10px 12px;border-radius:10px;min-height:44px;display:flex;align-items:center}
+nav.top a:hover{background:var(--tint)}
+</style>
+<nav class="top" aria-label="단계">
+  <div class="w"><a href="#top">1 예측</a><a href="#s2">2 공정한 개표</a><a href="#s3">3 자로 재기</a><a href="#s4">4 제곱해서 더하기</a><a href="#s5">5 카이제곱 분포</a><a href="#s6">6 칸 수와 자유도</a><a href="#s7">7 몇부터 이상할까</a><a href="#s8">8 써도 될까</a><a href="#s9">9 흔한 오해</a><a href="#s10">10 정리</a></div>
+</nav>
+
+<section id="s2">
+  <div class="w two">
+    <div>
+      <div class="step">2단계 · 공정한 개표를 돌려 보기</div>
+      <h2>공정해도 끝자리는 고르게 나오지 않습니다</h2>
+      <p>득표수가 수백, 수천 표쯤 되면 끝자리는 사실상 운이에요. 423표가 될지 427표가 될지는 투표하러 온 사람 몇 명의 사정에 달린 일이라, 누구도 조종하지 않습니다. 그래서 공정한 개표의 끝자리는 0~9가 <b>똑같은 확률(10%)</b>로 나와요.</p>
+      <p>그렇다면 컴퓨터로 공정한 개표를 흉내 내 봅시다. 투표소 200곳마다 끝자리를 0~9 중에서 무작위로 하나씩 뽑으면 됩니다. 「한 번 개표」를 몇 번 눌러 보세요. 매번 어느 숫자는 넘치고 어느 숫자는 모자랍니다.</p>
+      <div class="stats">
+        <div><span>돌린 개표</span><b id="n2">0번</b></div>
+        <div><span>이번에 가장 많이 나온 끝자리</span><b id="m2">–</b></div>
+        <div><span>어느 숫자든 31곳 이상</span><b class="big" id="k2">0번</b></div>
+      </div>
+      <p>1,000번을 채우면 "어느 숫자 하나가 31곳 이상"은 <b>90번 안팎</b>입니다. 열한 번에 한 번꼴이니, 7이 31곳 나왔다는 사실 하나만으로는 조작이라고 하기 어려워요.</p>
+      <p class="say">그런데 지금은 열 칸 중 <mark>가장 튀는 칸 하나</mark>만 봤습니다. 나머지 아홉 칸의 어긋남도 함께 따져야 공정하겠죠. 열 칸의 어긋남을 한꺼번에 재는 방법이 필요합니다.</p>
+    </div>
+    <div class="fig">
+      <div class="row">
+        <button class="btn" type="button" id="f1">한 번 개표</button>
+        <button class="btn" type="button" id="f100">100번 개표</button>
+        <button class="btn" type="button" id="f1k">1,000번 채우기</button>
+        <button class="btn sec" type="button" id="f0">우리 도시로</button>
+      </div>
+      <div class="figt" id="t2">우리 도시의 실제 끝자리</div>
+      <div class="dg" id="dc2" aria-label="개표 결과 끝자리 벽돌 막대"></div><div class="dl" id="dc2l"></div>
+      <div class="chips"><span><i class="sw"></i>기대 20곳까지</span><span><i class="sw u"></i>기대보다 많음</span><span><i class="sw d"></i>기대보다 모자람</span><span>점선 = 기대 20곳</span></div>
+      <p class="sm" id="b2" style="margin:12px 0 0">페이지가 같은 방식으로 10만 번 돌려 1,000번 기준으로 환산하면: 계산 중…</p>
+    </div>
+  </div>
+</section>
+
+<style>
+.zr{display:grid;gap:6px;margin-top:8px}
+.zr>div{display:grid;grid-template-columns:2em minmax(0,1fr);align-items:center;gap:6px}
+.zr>div>span{font-weight:700;text-align:center}
+.zr .tr{position:relative;height:28px;background:repeating-linear-gradient(90deg,transparent 0,transparent calc(100%/7 - 1px),var(--line) calc(100%/7 - 1px),var(--line) calc(100%/7))}
+.zr .tr::before{content:"";position:absolute;left:50%;top:-4px;bottom:-4px;border-left:2px solid var(--ink)}
+.zr .tr i{position:absolute;top:5px;height:18px;border-radius:4px;background:var(--acc)}
+.zr .tr i.n{background:color-mix(in srgb,var(--pair) 15%,var(--card));border:2px solid var(--pair)}
+.zr .tr b{position:absolute;top:2px;font-size:14px;white-space:nowrap}
+.zax{position:relative;height:24px;margin-left:calc(2em + 6px);font-size:14px;color:var(--sub)}
+.zax span{position:absolute;transform:translateX(-50%)}
+.link{margin-top:22px}
+.tag{display:inline-block;font-size:14px;font-weight:700;color:var(--acc);margin-bottom:6px}
+</style>
+<section id="s3" class="alt">
+  <div class="w two">
+    <div>
+      <div class="step">3단계 · 칸마다 어긋남을 재기</div>
+      <h2>어긋남은 '곳'이 아니라 자로 잽니다</h2>
+      <p>우리 도시에서 7은 기대보다 11곳 많고, 5는 7곳 모자랍니다. 그런데 11곳이 큰 걸까요? 기대가 20곳일 때의 11곳과, 기대가 2,000곳일 때의 11곳은 무게가 전혀 다르죠.</p>
+      <p>그래서 <a href="https://claude.ai/artifact/KAMo2YqvZ4wsXGZSNxBBfb">정규분포 편</a>에서처럼 어긋남을 <b>자</b>로 잽니다. 기대가 20곳인 칸은 공정해도 대략 √20 ≈ <b>4.5곳</b>씩 흔들려요. 이 4.5곳이 자 한 칸입니다. 계산은 수식 상자에 있어요.</p>
+      <p>「자로 재기」를 눌러 보세요. 7은 +11곳 ÷ 4.5곳 ≈ <b>+2.5칸</b>, 5는 <b>−1.6칸</b>, 0은 <b>−1.3칸</b>입니다. 나머지는 모두 1칸 안쪽이에요.</p>
+      <p class="say">칸마다 <mark>기대에서 자로 몇 칸 벗어났는지</mark>를 재면, 기대가 다른 칸끼리도 같은 눈금으로 비교할 수 있습니다.</p>
+      <div class="card link">
+        <span class="tag">다른 편과 잇기 · 포아송분포</span>
+        <h3>왜 자가 √20일까요?</h3>
+        <p>포아송분포 편에서 교차로 100곳의 사고 건수를 세었을 때, 평균이 정해지면 들쭉날쭉한 정도도 함께 정해졌습니다. "평균이 곧 들쭉날쭉함"이었죠.</p>
+        <p style="margin:0">투표소 200곳 중 끝자리가 7인 곳을 세는 것도 드문 일을 세는 것과 비슷해요. 그래서 기대가 20곳이면 흔들림의 자도 기대 하나로 정해져 √20 ≈ 4.5곳이 됩니다. <a href="https://claude.ai/artifact/CEEZTLFGfVHzSdZ24Gw8bk">포아송분포 편 보기</a></p>
+      </div>
+    </div>
+    <div class="fig">
+      <div class="row">
+        <button class="btn" type="button" id="v3a" aria-pressed="true">곳 수로 보기</button>
+        <button class="btn" type="button" id="v3b" aria-pressed="false">자로 재기</button>
+      </div>
+      <div id="p3a">
+        <div class="figt">우리 도시의 끝자리 (기대 20곳)</div>
+        <div class="dg" id="dc3"></div><div class="dl" id="dc3l"></div>
+      </div>
+      <div id="p3b" hidden>
+        <div class="figt">기대에서 자로 몇 칸 벗어났나 (자 한 칸 = 4.5곳)</div>
+        <div class="zax" id="zax"></div>
+        <div class="zr" id="zr3"></div>
+        <div class="chips"><span><i class="sw u"></i>기대보다 많음 (오른쪽)</span><span><i class="sw d"></i>기대보다 모자람 (왼쪽)</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.sqs{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 14px;min-height:120px;margin-top:6px}
+.sqs>div{display:grid;justify-items:center;gap:2px;font-size:14px}
+.sqs i{display:block;background:var(--acc);border-radius:2px;transition:width .5s,height .5s}
+.sqs i.n{background:color-mix(in srgb,var(--pair) 15%,var(--card));border:2px solid var(--pair)}
+.sqs b{font-weight:700}.sqs span{color:var(--sub);font-weight:700}
+.sumline{font-size:16px;line-height:2;border:2px solid var(--line);border-radius:14px;padding:10px 14px;margin-top:6px}
+.stk{position:relative;height:42px;display:flex;margin-top:10px;border-radius:8px;overflow:hidden;background:var(--line)}
+.stk i{display:grid;place-items:center;height:100%;font-style:normal;font-size:14px;font-weight:700;border-right:2px solid var(--card);overflow:hidden;color:var(--on);background:var(--acc)}
+.stk i.n{background:var(--pair);color:#fff}
+.stkax{position:relative;height:24px;font-size:14px;color:var(--sub)}
+.stkax span{position:absolute;transform:translateX(-50%);top:2px}
+</style>
+<section id="s4">
+  <div class="w two">
+    <div>
+      <div class="step">4단계 · 제곱해서 하나로</div>
+      <h2>열 개의 어긋남을 숫자 하나로</h2>
+      <p>이제 열 칸의 어긋남을 하나로 모읍시다. 가장 먼저 떠오르는 방법은 그냥 더하는 거예요. 「그냥 더하기」를 눌러 보세요. 결과는 언제나 <b>0</b>입니다. 투표소는 모두 200곳으로 정해져 있으니, 어느 칸이 넘친 만큼 다른 칸이 반드시 모자라거든요.</p>
+      <p>그래서 「제곱해서 더하기」를 씁니다. 어긋남을 제곱하면 모자람도 양수가 되어 서로 지워지지 않아요. 그림에서 각 칸은 <b>한 변이 '자로 몇 칸'인 정사각형</b>이 되고, 그 넓이를 모두 더합니다.</p>
+      <p>제곱에는 장점이 하나 더 있습니다. 1칸 어긋남은 넓이 1이지만 2.5칸 어긋남은 넓이 6이 넘어요. <b>크게 튄 칸을 훨씬 무겁게</b> 세는 거죠. 우리 도시의 합은 <b>11.0</b>, 그중 절반 이상이 7 한 칸에서 나옵니다.</p>
+      <p>이렇게 만든 숫자를 <b>카이제곱 값</b>이라고 불러요. 기대와 실제가 완벽히 같으면 0이고, 어긋날수록 커집니다.</p>
+      <p class="say">카이제곱 값 = <mark>칸마다 '자로 몇 칸'을 제곱해서 모두 더한 것</mark>. 계산은 수식 상자에 있어요.</p>
+    </div>
+    <div class="fig">
+      <div class="row">
+        <button class="btn" type="button" id="a4" aria-pressed="true">그냥 더하기</button>
+        <button class="btn" type="button" id="q4" aria-pressed="false">제곱해서 더하기</button>
+      </div>
+      <div id="p4a">
+        <div class="figt">열 칸의 '자로 몇 칸'을 그대로 더하면</div>
+        <div class="sumline" id="sl4"></div>
+      </div>
+      <div id="p4b" hidden>
+        <div class="figt">칸마다 정사각형 (한 변 = 자로 몇 칸, 숫자 = 넓이)</div>
+        <div class="sqs" id="sq4"></div>
+        <div class="figt" style="margin-top:14px">넓이를 한 줄로 이어 붙이면</div>
+        <div class="stk" id="st4"></div><div class="stkax" id="stax"></div>
+      </div>
+      <div class="stats"><div><span id="o4l">그냥 더한 값</span><b class="big" id="o4">0</b></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="s5" class="alt">
+  <div class="w two">
+    <div>
+      <div class="step">5단계 · 카이제곱 분포</div>
+      <h2>공정한 개표 1,000번이 만드는 산</h2>
+      <p>카이제곱 값 11.0은 큰 걸까요, 작은 걸까요? 공정한 개표에서도 어긋남은 늘 생기니, 공정한 개표가 내는 카이제곱 값부터 모아 봐야 합니다.</p>
+      <p>2단계에서 돌린 개표마다 카이제곱 값을 계산해 벽돌 한 장으로 쌓았어요. 더 돌려서 1,000번을 채워 보세요. 0 근처는 드물고(열 칸이 모두 딱 맞기는 어려우니까요), <b>7~8 근처에서 가장 높고</b>, 오른쪽으로 긴 꼬리를 끄는 산이 생깁니다. 평균은 <b>약 9</b>예요.</p>
+      <p>이 산 모양이 <b>카이제곱 분포</b>입니다. 「곡선 겹치기」를 누르면, 1,000번을 돌리지 않고 공식으로 그린 곡선이 벽돌에 거의 그대로 겹쳐요.</p>
+      <p>이제 「꼬리 칠하기」를 눌러 보세요. 공정한 개표가 11.0 이상을 내는 경우는 1,000번 중 <b>약 280번</b>입니다. <a href="https://claude.ai/artifact/Eqv5v1EbXwMZqSmAMyDYyh">가설검정 ① 편</a>에서 본 p값, 곧 꼬리의 넓이가 약 0.28이에요.</p>
+      <div class="stats">
+        <div><span>쌓은 벽돌</span><b id="n5">0개</b></div>
+        <div><span>11.0 이상 (꼬리)</span><b class="big" id="k5">–</b></div>
+      </div>
+      <p class="say">우리 도시의 어긋남은 공정한 개표 <mark>네 번 중 한 번꼴로 나오는 흔한 수준</mark>입니다.</p>
+    </div>
+    <div class="fig">
+      <div class="row">
+        <button class="btn" type="button" id="c1">한 번 개표</button>
+        <button class="btn" type="button" id="c1k">1,000번 채우기</button>
+        <button class="btn sec" type="button" id="cv5" aria-pressed="false">곡선 겹치기</button>
+        <button class="btn sec" type="button" id="tl5" aria-pressed="false">꼬리 칠하기</button>
+      </div>
+      <div class="figt">공정한 개표마다의 카이제곱 값 (벽돌 하나 = 개표 한 번)</div>
+      <div class="bk" id="bk5"><svg class="ov" aria-hidden="true"></svg></div><div class="axis" id="ax5"></div>
+      <div class="chips"><span><i class="sw"></i>개표 한 번</span><span><i class="sw k"></i>방금 돌린 개표</span><span><i class="sw u"></i>11.0 이상 (꼬리)</span><span>점선 곡선 = 카이제곱 분포</span></div>
+      <p class="sm" id="b5" style="margin:10px 0 0">페이지가 같은 방식으로 10만 번 돌려 1,000번 기준으로 환산하면: 계산 중…</p>
+    </div>
+  </div>
+</section>
+
+<style>
+.chiprow{display:flex;flex-wrap:wrap;gap:8px}
+.chiprow .btn{min-width:64px;padding:6px 12px}
+.lastc{border:2px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:14px;font-size:16px}
+.lastc b.q{display:inline-block;min-width:2.2em;text-align:center;border:2px dashed var(--acc);border-radius:6px;color:var(--acc)}
+</style>
+<section id="s6">
+  <div class="w two">
+    <div>
+      <div class="step">6단계 · 칸 수가 모양을 정한다</div>
+      <h2>칸이 많을수록 산은 오른쪽으로</h2>
+      <p>카이제곱 값은 칸마다의 넓이를 더한 것이니, 칸이 많으면 더할 것도 많아집니다. 오른쪽에서 칸 수를 바꿔 보세요. 공정한 동전 던지기처럼 칸이 2개면 0 근처에 몰린 가파른 산, 칸이 20개면 20 근처에 솟은 완만한 산이 됩니다.</p>
+      <p>규칙이 하나 보여요. 칸이 10개일 때 평균은 10이 아니라 <b>9</b>, 칸이 20개면 <b>19</b>입니다. 왜 하나씩 모자랄까요?</p>
+      <p>투표소가 모두 200곳으로 정해져 있기 때문이에요. 앞의 아홉 칸이 정해지면 마지막 칸은 저절로 정해집니다. 오른쪽 아래 상자처럼요. <b>자유롭게 움직이는 칸은 9개</b>뿐이고, 이 수를 <b>자유도</b>라고 부릅니다. 자유로운 칸 하나가 평균 1씩 보태니, 산의 평균이 곧 자유도예요.</p>
+      <p>사실 카이제곱 분포는 종 모양으로 흔들리는 '자로 몇 칸'을 제곱해서 자유도 개수만큼 더한 값의 분포입니다. 그래서 <mark>자유도 하나로 모양이 정해져요.</mark> 5% 선도 자유도마다 다릅니다.</p>
+      <p class="say">카이제곱 값을 읽을 때는 언제나 <mark>"자유도 몇짜리 산에서?"</mark>를 함께 물어야 합니다.</p>
+    </div>
+    <div class="fig">
+      <div class="row"><span class="figt" style="margin:0">칸 수</span><div class="chiprow" id="k6"></div></div>
+      <div class="figt" id="t6">공정하게 200곳씩 1,000번 돌린 카이제곱 값</div>
+      <div class="bk" id="bk6"><svg class="ov" aria-hidden="true"></svg></div><div class="axis" id="ax6"></div>
+      <div class="stats">
+        <div><span>자유도 (칸 수 − 1)</span><b id="d6">9</b></div>
+        <div><span>1,000번의 평균</span><b id="m6">–</b></div>
+        <div><span>5% 선</span><b id="c6">16.9</b></div>
+      </div>
+      <div class="lastc">우리 도시: 0~8의 투표소를 더하면 14 + 18 + 22 + 19 + 21 + 13 + 20 + 31 + 22 = <b>180곳</b>. 그러면 끝자리 9는 200 − 180 = <b class="q">20</b>곳일 수밖에 없습니다.</div>
+    </div>
+  </div>
+</section>
+
+<style>
+#cv7{width:100%;height:170px;display:block}
+#cv7 .ar{fill:var(--soft)}#cv7 .tl{fill:var(--acc)}#cv7 .ln{fill:none;stroke:var(--ink);stroke-width:2}#cv7 .ax{stroke:var(--line);stroke-width:2}
+#cv7 .q{stroke:var(--acc);stroke-width:2.5;stroke-dasharray:4 3}#cv7 .ob{stroke:var(--ink);stroke-width:2.5;stroke-dasharray:6 4}
+#cv7 text{fill:var(--sub);font-size:14px}#cv7 .qt{fill:var(--acc);font-weight:700}#cv7 .ot{fill:var(--ink);font-weight:700}
+.verdict{font-weight:900;font-size:19px;margin:8px 0 0}
+</style>
+<section id="s7" class="alt">
+  <div class="w two">
+    <div>
+      <div class="step">7단계 · 몇부터 이상할까</div>
+      <h2>기준선은 16.9, 그리고 콕 집기의 함정</h2>
+      <p>흔히 쓰는 5% 기준을 자유도 9짜리 산에 그으면 <b>16.9</b>입니다. 공정한 개표가 이보다 큰 값을 내는 일은 1,000번 중 50번뿐이에요. 우리 도시(A구)의 11.0은 선 한참 안쪽이니, 판정은 "우연으로 충분히 설명된다"입니다.</p>
+      <p>이웃 B구도 살펴봅시다. B구 역시 투표소 200곳인데, 끝자리 7이 34곳, 0이 9곳, 5가 12곳이에요. 카이제곱 값은 <b>21.4</b>로 선을 넘습니다. 공정한 개표라면 1,000번 중 <b>약 11번</b> 나올 값이에요.</p>
+      <div class="card" style="margin-top:20px">
+        <h3>7만 콕 집으면 더 수상해 보이는데요?</h3>
+        <p>우리 도시에서 7 한 칸만 떼어 보면, 공정한 개표에서 7이 31곳 이상 나오는 일은 1,000번 중 <b>약 10번</b>뿐입니다. 아주 수상해 보이죠.</p>
+        <p style="margin:0">하지만 7을 고른 건 결과를 <b>보고 나서</b>예요. 어느 숫자든 31곳 이상 나오는 일은 2단계에서 본 대로 약 90번입니다. 결과를 보고 가장 튀는 칸을 골라 검정하면, 가설검정 ② 편에서 본 '여러 번 검정'과 같은 함정에 빠져요. 카이제곱은 <mark>열 칸을 한꺼번에 재서</mark> 이 함정을 피합니다.</p>
+      </div>
+    </div>
+    <div class="fig">
+      <div class="row" id="z7">
+        <button class="btn" type="button" data-z="0" aria-pressed="true">A구 (우리 도시)</button>
+        <button class="btn" type="button" data-z="1" aria-pressed="false">B구 (이웃)</button>
+      </div>
+      <div class="dg" id="dc7"></div><div class="dl" id="dc7l"></div>
+      <div class="figt" style="margin-top:16px">공정한 개표가 내는 카이제곱 값 (자유도 9)</div>
+      <svg id="cv7" aria-hidden="true"></svg>
+      <div class="stats" style="margin-bottom:0">
+        <div><span>카이제곱 값</span><b id="x7">–</b></div>
+        <div><span>공정해도 이만큼 이상 나올 확률</span><b class="big" id="p7">–</b></div>
+      </div>
+      <p class="verdict" id="v7"></p>
+    </div>
+  </div>
+</section>
+
+<style>
+.grid3{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.grid3{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.grid3 h3{font-size:19px}
+</style>
+<section id="s8">
+  <div class="w">
+    <div class="step">8단계 · 카이제곱 검정을 써도 될까</div>
+    <h2>숫자만 넣으면 계산은 됩니다. 믿어도 되는지가 문제예요</h2>
+    <p>카이제곱 검정은 세 가지를 먼저 확인합니다. 하나, 표에 넣은 것이 <b>개수</b>인가. 둘, 칸마다 <b>기대 개수가 5 이상</b>인가(그래야 벽돌 산과 곡선이 맞아요). 셋, 하나하나가 <b>서로 따로</b> 정해졌는가. 아래 세 사례를 판정해 보세요. 사례 속 숫자도 설명용 가상 수치입니다.</p>
+    <div class="grid3">
+      <div class="card">
+        <h3>다른 도시: 투표소 500곳, 득표수는 모두 수백~수천 표. 끝자리 0~9를 세어 기대 50곳씩과 비교.</h3>
+        <div class="choice" data-q><button type="button" data-ok="1">써도 된다</button><button type="button">그대로 쓰면 위험하다</button></div>
+        <div class="ex" hidden><p><b class="vd"></b>개수를 셌고, 칸마다 기대가 50곳으로 넉넉하며, 투표소마다 따로 개표했어요. 득표수가 충분히 커서 끝자리가 운에 맡겨진다는 전제도 맞습니다. 자유도 9짜리 산에 그대로 대 보면 됩니다.</p></div>
+      </div>
+      <div class="card">
+        <h3>우리 도시 자료를 퍼센트로 바꿔서(0이 7%, 7이 15.5% …) 표에 넣고, 기대도 10%씩으로 계산.</h3>
+        <div class="choice" data-q><button type="button">써도 된다</button><button type="button" data-ok="1">그대로 쓰면 위험하다</button></div>
+        <div class="ex" hidden><p><b class="vd"></b>퍼센트를 넣으면 투표소 100곳짜리 자료처럼 계산되어 카이제곱 값이 11.0에서 5.5로 줄어요. 같은 퍼센트가 2,000곳에서 나왔다면 진짜 값은 110이나 됩니다. 자의 길이가 개수에 따라 달라지니, <b>반드시 개수 그대로</b> 넣어야 해요.</p></div>
+      </div>
+      <div class="card">
+        <h3>집계표를 옮기다 우리 도시 투표소 200곳의 기록이 모두 두 번씩 들어가 400개가 됨. 그대로 끝자리를 세어 기대 40곳씩과 비교.</h3>
+        <div class="choice" data-q><button type="button">써도 된다</button><button type="button" data-ok="1">그대로 쓰면 위험하다</button></div>
+        <div class="ex" hidden><p><b class="vd"></b>개수가 모두 두 배가 되면 카이제곱 값도 두 배, 11.0이 <b>22.0</b>이 됩니다. 5% 선을 넘어 "1,000번 중 약 9번"이라는 판정이 나오죠. 하지만 새로 알게 된 사실은 하나도 없어요. 같은 투표소를 두 번 센 400개는 <b>서로 따로 정해진</b> 400개가 아니니까요.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="s9" class="alt">
+  <div class="w">
+    <div class="step">9단계 · 흔한 오해</div>
+    <h2>맞는 말일까요?</h2>
+    <p>카이제곱 검정은 선거, 회계 감사, 설문 분석에서 자주 쓰이는 만큼 자주 잘못 읽힙니다. 카드마다 먼저 답해 보고 해설을 확인하세요.</p>
+    <div class="grid3">
+      <div class="card">
+        <h3>"B구는 5% 선을 넘었으니 조작이 확인됐다."</h3>
+        <div class="choice" data-q><button type="button">맞는 말이다</button><button type="button" data-ok="1">아니다</button></div>
+        <div class="ex" hidden>
+          <p><b class="vd"></b>카이제곱 검정이 말해 주는 것은 "공정한 개표라면 1,000번 중 약 11번 나올 만큼 드물다"까지예요. 선거구가 1,000곳이면 공정해도 11곳쯤은 이 정도로 튑니다.</p>
+          <p>게다가 끝자리가 고르지 않은 이유는 조작 말고도 있어요. 집계표 옮겨 적기 실수, 득표수가 작은 투표소가 많은 경우처럼요. 검정은 <mark>더 들여다볼 곳을 알려 주는 경보</mark>이지 판결이 아닙니다.</p>
+        </div>
+      </div>
+      <div class="card">
+        <h3>"끝자리가 고르게 나올수록 깨끗한 개표다."</h3>
+        <div class="choice" data-q><button type="button">맞는 말이다</button><button type="button" data-ok="1">아니다</button></div>
+        <div class="ex" hidden>
+          <p><b class="vd"></b>C구의 끝자리가 18, 21, 19, 22, 20, 19, 21, 20, 22, 18곳이라고 해 봅시다. 카이제곱 값은 <b>1.0</b>. 5단계의 산을 보면 0 근처는 거의 비어 있었죠. 공정한 개표가 이만큼 고른 값을 낼 일은 1,000번 중 1번도 안 됩니다.</p>
+          <p>너무 잘 맞는 것도 의심할 이유예요. 실제로 통계학자 피셔는 1936년, 멘델의 완두콩 실험 결과가 기대와 <mark>지나치게 잘 맞는다</mark>고 지적했습니다. 산의 <b>왼쪽 꼬리</b>도 드문 곳이에요.</p>
+        </div>
+      </div>
+      <div class="card">
+        <h3>"카이제곱 값이 22면, 11보다 두 배 수상하다."</h3>
+        <div class="choice" data-q><button type="button">맞는 말이다</button><button type="button" data-ok="1">아니다</button></div>
+        <div class="ex" hidden>
+          <p><b class="vd"></b>22가 얼마나 드문지는 산에 따라 다릅니다. 6단계에서 칸 10개(자유도 9)로 두면 22는 1,000번 중 약 9번 나오는 드문 값이에요.</p>
+          <p>하지만 칸 20개(자유도 19)로 바꾸면 산의 꼭대기가 17~18 근처라, 22는 1,000번 중 <b>약 287번</b> 나오는 흔한 값입니다. 카이제곱 값은 <mark>숫자 자체가 아니라 산 위의 위치</mark>로 읽어야 해요.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.sum{display:grid;gap:12px;margin:0;padding-left:1.3em}
+.cases{display:grid;gap:20px;grid-template-columns:minmax(0,1fr);margin-top:24px}
+@media(min-width:900px){.cases{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.src{font-size:14px;color:var(--sub);margin:0}
+details.card{margin-top:28px}
+details summary{cursor:pointer;font-weight:900;font-size:21px;min-height:44px;display:flex;align-items:center}
+.fx{display:grid;gap:14px;margin-top:14px}
+.fx div{border:2px solid var(--line);border-radius:14px;padding:12px 14px}
+.fx .k{font-size:15px;color:var(--sub);margin-bottom:6px}
+.fx .m{font-size:19px;line-height:2;font-family:"Times New Roman",serif;overflow-wrap:anywhere}
+.fx button{font:inherit;font-style:italic;min-width:44px;min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;padding:0 8px}
+.fx button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on)}
+#fxo{border-left:5px solid var(--acc);padding:6px 0 6px 14px;margin-top:14px;font-size:16px}
+footer{border-top:2px solid var(--line);padding:28px 0 40px;font-size:14px;color:var(--sub)}
+</style>
+<section id="s10">
+  <div class="w">
+    <div class="step">10단계 · 정리</div>
+    <h2>카이제곱은 "여러 칸의 어긋남을 한 숫자로" 잰다</h2>
+    <div class="card">
+      <ol class="sum">
+        <li>공정해도 칸마다 어긋남은 생깁니다. 어느 숫자 하나가 31곳 이상 나오는 일은 공정한 개표 1,000번 중 약 90번이에요.</li>
+        <li>칸마다 어긋남을 <b>자(√기대 개수)</b>로 재고, <b>제곱해서 모두 더한 값</b>이 카이제곱 값입니다. 우리 도시는 11.0이었어요.</li>
+        <li>공정한 세계에서 카이제곱 값이 쌓여 만드는 산이 <b>카이제곱 분포</b>입니다. 모양은 <b>자유도(칸 수 − 1)</b> 하나로 정해지고, 평균이 곧 자유도예요.</li>
+        <li>실제 값이 산의 어디에 서 있는지 보는 것이 <b>적합도 검정</b>입니다. 11.0 이상은 1,000번 중 약 280번(p ≈ 0.28), 5% 선 16.9 안쪽이라 우연으로 충분히 설명돼요.</li>
+        <li>결과를 보고 튀는 칸 하나를 골라 검정하지 말고, <mark>열 칸을 한꺼번에</mark> 잽니다.</li>
+        <li>개수로 넣고, 칸마다 기대가 5 이상인지 확인하고, 드문 값은 판결이 아니라 경보로 읽습니다. 너무 잘 맞는 것도 드문 일이에요.</li>
+      </ol>
+    </div>
+    <div class="cases">
+      <div class="card">
+        <span class="tag">실제 사례 · 2009년 이란 대통령 선거</span>
+        <h3>"악마는 끝자리에 있다"</h3>
+        <p>정치학자 베버와 스카코는 2009년 이란 대통령 선거의 주별 득표수 <b>116개</b>의 끝자리를 셌습니다. 공정하다면 각 숫자가 약 10%씩 나와야 하는데, 7은 <b>17%</b>, 5는 <b>4%</b>였어요.</p>
+        <p>사람이 숫자를 지어내면 7을 좋아하고 5나 0을 피하는 버릇이 있다는 심리학 연구와 맞아떨어지는 모양이었습니다. 두 사람은 이 결과를 조작을 강하게 시사하는 증거로 제시했고, 이후 스웨덴·세네갈·나이지리아 선거 자료로 이 방법을 더 다듬었어요. 다른 연구자들은 다른 숫자 검사로 다른 해석을 내기도 했습니다.</p>
+        <p class="src">출처: Bernd Beber &amp; Alexandra Scacco, "The Devil Is in the Digits," <i>The Washington Post</i>, 2009년 6월 20일. Bernd Beber &amp; Alexandra Scacco, "What the Numbers Say: A Digit-Based Test for Election Fraud," <i>Political Analysis</i> 20(2), 2012, 211–234쪽.</p>
+      </div>
+      <div class="card" id="next">
+        <span class="tag">다음 편 · 카이제곱 ②</span>
+        <h3>두 가지는 관련이 있을까</h3>
+        <p>이번 편에서는 기대 개수가 처음부터 정해져 있었어요(칸마다 20곳). 그런데 "성별과 합격 여부는 관련이 있을까?"처럼 <b>두 가지를 엇갈려 센 표</b>에서는 기대 개수를 어떻게 정할까요?</p>
+        <p style="margin:0">다음 편에서는 표의 가장자리 합으로 "관련이 없는 세계"를 만들고, 이번 편의 카이제곱 산으로 판정합니다. <a href="https://claude.ai/artifact/1iKbGdrqbnM1yZRxRssRXq">카이제곱 ② 보기</a></p>
+      </div>
+    </div>
+
+    <details class="card">
+      <summary>수식으로 번역하면</summary>
+      <p class="sm">기호를 누르면 본문의 어느 숫자인지 알려 드려요. 숫자는 본문과 같은 설명용 가상 수치입니다.</p>
+      <div class="fx">
+        <div><div class="k">3단계 · 자 한 칸과 '자로 몇 칸'</div>
+          <div class="m">자 = √<button type="button" data-x="E">E</button> = √20 ≈ 4.47<br>끝자리 7: (<button type="button" data-x="O">O</button> − <button type="button" data-x="E">E</button>) ÷ √<button type="button" data-x="E">E</button> = (31 − 20) ÷ 4.47 ≈ +2.46칸<br>끝자리 5: (13 − 20) ÷ 4.47 ≈ −1.57칸</div></div>
+        <div><div class="k">4단계 · 제곱해서 더하기</div>
+          <div class="m"><button type="button" data-x="x2">χ²</button> = Σ (<button type="button" data-x="O">O</button> − <button type="button" data-x="E">E</button>)² ÷ <button type="button" data-x="E">E</button><br>= (6² + 2² + 2² + 1² + 1² + 7² + 0² + 11² + 2² + 0²) ÷ 20<br>= (36 + 4 + 4 + 1 + 1 + 49 + 0 + 121 + 4 + 0) ÷ 20 = 220 ÷ 20 = 11.0</div></div>
+        <div><div class="k">6단계 · 자유도와 평균</div>
+          <div class="m"><button type="button" data-x="k">자유도</button> = 칸 수 − 1 = 10 − 1 = 9<br><button type="button" data-x="x2">χ²</button><sub>9</sub> ≈ Z<sub>1</sub>² + Z<sub>2</sub>² + … + Z<sub>9</sub>², 평균 = 9</div></div>
+        <div><div class="k">5·7단계 · 꼬리의 넓이와 5% 선</div>
+          <div class="m">A구: <button type="button" data-x="p">p</button> = P(<button type="button" data-x="x2">χ²</button><sub>9</sub> ≥ 11.0) ≈ 0.276 → 1,000번 중 약 276번<br>5% 선: P(χ²<sub>9</sub> ≥ 16.92) = 0.05<br>B구: (121 + 4 + 16 + 9 + 1 + 64 + 1 + 196 + 0 + 16) ÷ 20 = 21.4, <button type="button" data-x="p">p</button> ≈ 0.011</div></div>
+      </div>
+      <div id="fxo" aria-live="polite">기호를 눌러 보세요.</div>
+    </details>
+  </div>
+</section>
+
+<footer>
+  <div class="w">이 페이지의 도시와 구, 투표소 수와 끝자리 개수, 판별 카드 사례는 모두 설명용 가상 수치입니다. 모의실험은 투표소마다 끝자리를 0~9 중 하나로 똑같은 확률로 뽑습니다. 실제 사례 카드의 숫자는 출처에 적힌 자료에서 왔습니다.<br>문과를 위한 확률·통계 · 15. 카이제곱 ① 어긋남을 한 숫자로</div>
+</footer>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const OBS=[14,18,22,19,21,13,20,31,22,20],BD=[9,22,24,23,19,12,21,34,20,16],E=20,N=200,RT=Math.sqrt(20);
+const chiOf=(c,e)=>c.reduce((s,o)=>s+(o-e)**2/e,0);
+const fmt=n=>n.toLocaleString('ko-KR');
+const sg=(x,k=2)=>(x>0?'+':x<0?'−':'')+Math.abs(x).toFixed(k);
+const per=p=>{const v=p*1000;return v<.1?'0.1번 미만':v<1?'약 '+v.toFixed(1)+'번':'약 '+fmt(Math.round(v))+'번'};
+/* 감마 함수와 카이제곱 */
+function lg(x){const c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,.1208650973866179e-2,-.5395239384953e-5];let y=x,t=x+5.5;t-=(x+.5)*Math.log(t);let s=1.000000000190015;for(const v of c)s+=v/++y;return -t+Math.log(2.5066282746310005*s/x)}
+function gq(a,x){if(x<=0)return 1;const ln=-x+a*Math.log(x)-lg(a);
+  if(x<a+1){let ap=a,sum=1/a,del=sum;for(let n=0;n<500;n++){ap++;del*=x/ap;sum+=del;if(Math.abs(del)<Math.abs(sum)*1e-14)break}return 1-sum*Math.exp(ln)}
+  let b=x+1-a,c=1e300,d=1/b,h=d;for(let i=1;i<500;i++){const an=-i*(i-a);b+=2;d=an*d+b;if(Math.abs(d)<1e-300)d=1e-300;c=b+an/c;if(Math.abs(c)<1e-300)c=1e-300;d=1/d;const de=d*c;h*=de;if(Math.abs(de-1)<1e-14)break}
+  return Math.exp(ln)*h}
+const csf=(x,k)=>gq(k/2,x/2);
+const cpdf=(x,k)=>Math.exp((k/2-1)*Math.log(x)-x/2-(k/2)*Math.LN2-lg(k/2));
+const Q95={1:3.84,3:7.81,9:16.92,19:30.14};
+function fair(k,n){const c=new Array(k).fill(0);for(let i=0;i<n;i++)c[Math.random()*k|0]++;return c}
+
+/* 끝자리 벽돌 막대 */
+function dchart(id,c,mark){
+  const el=$(id);
+  el.innerHTML='<div class="cols">'+c.map((v,d)=>{let s='';const top=Math.max(v,E);for(let j=0;j<top;j++)s+=`<i class="${j<Math.min(v,E)?'':j<v?'up':'dn'}"></i>`;return `<div class="${mark===d?'mk':''}">${s}<b>${v}</b></div>`}).join('')+'</div><i class="exp"></i>';
+  $(id+'l').innerHTML=c.map((v,d)=>`<span class="${mark===d?'mk':''}">${d}</span>`).join('');
+}
+dchart('#dh',OBS,7);
+
+/* 2·5단계: 공정한 개표 */
+const runs=[];let lastI=-1;
+function addRuns(n){let c;for(let i=0;i<n;i++){c=fair(10,N);runs.push({x:chiOf(c,E),mx:Math.max(...c)})}lastI=runs.length-1;return c}
+function show2(c){
+  if(c){const mx=Math.max(...c),d=c.indexOf(mx);dchart('#dc2',c,d);$('#t2').textContent=`공정한 개표 ${fmt(runs.length)}번째 결과`;$('#m2').textContent=`${d} · ${mx}곳`}
+  $('#n2').textContent=fmt(runs.length)+'번';$('#k2').textContent=fmt(runs.filter(r=>r.mx>=31).length)+'번';
+}
+$('#f1').onclick=()=>{show2(addRuns(1));draw5()};
+$('#f100').onclick=()=>{show2(addRuns(100));draw5()};
+$('#f1k').onclick=()=>{const need=1000-runs.length;show2(addRuns(need>0?need:1000));draw5()};
+$('#f0').onclick=()=>{dchart('#dc2',OBS,7);$('#t2').textContent='우리 도시의 실제 끝자리';$('#m2').textContent='7 · 31곳'};
+dchart('#dc2',OBS,7);
+
+/* 3단계 */
+dchart('#dc3',OBS,7);
+$('#zax').innerHTML=[-3,-2,-1,0,1,2,3].map(k=>`<span style="left:${50+k/3.5*50}%">${k>0?'+'+k:k<0?'−'+(-k):'0'}</span>`).join('');
+$('#zr3').innerHTML=OBS.map((v,d)=>{const z=(v-E)/RT,w=Math.min(Math.abs(z),3.5)/3.5*50;
+  const pos=z<0?`right:50%`:`left:50%`,lp=z<0?`right:calc(50% + ${w}% + 4px)`:`left:calc(50% + ${w}% + 4px)`;
+  return `<div><span>${d}</span><div class="tr"><i class="${z<0?'n':''}" style="${pos};width:${w}%"></i><b style="${lp}">${sg(z,1)}칸</b></div></div>`}).join('');
+function set3(b){$('#p3a').hidden=b;$('#p3b').hidden=!b;$('#v3a').setAttribute('aria-pressed',!b);$('#v3b').setAttribute('aria-pressed',b)}
+$('#v3a').onclick=()=>set3(false);$('#v3b').onclick=()=>set3(true);
+
+/* 4단계 */
+const Z=OBS.map(v=>(v-E)/RT);
+$('#sl4').innerHTML=Z.map((z,d)=>`<span style="white-space:nowrap">(${d}) ${sg(z)}</span>`).join(' + ')+' = <b>0</b>';
+function draw4sq(){const u=($('#sq4').clientWidth||320)<420?26:30;
+  $('#sq4').innerHTML=Z.map((z,d)=>{const s=Math.max(2,Math.abs(z)*u);return `<div><i class="${z<0?'n':''}" style="width:${s}px;height:${s}px"></i><b>${(z*z).toFixed(2)}</b><span>${d}</span></div>`}).join('')}
+const SC=24;
+$('#st4').innerHTML=Z.map((z,d)=>{const a=z*z,w=a/SC*100;return a<.001?'':`<i class="${z<0?'n':''}" style="width:${w}%" title="${d}">${w>6?d:''}</i>`}).join('');
+$('#stax').innerHTML=[0,5,10,15,20].map(v=>`<span style="left:${v/SC*100}%">${v}</span>`).join('');
+function set4(b){$('#p4a').hidden=b;$('#p4b').hidden=!b;$('#a4').setAttribute('aria-pressed',!b);$('#q4').setAttribute('aria-pressed',b);
+  $('#o4l').textContent=b?'카이제곱 값 (넓이의 합)':'그냥 더한 값';$('#o4').textContent=b?'11.0':'0';if(b)draw4sq()}
+$('#a4').onclick=()=>set4(false);$('#q4').onclick=()=>set4(true);
+
+/* 카이제곱 벽돌 */
+const axisHTML=(hi,step)=>{let s='';for(let v=0;v<=hi;v+=step)s+=`<span style="left:${v/hi*100}%">${v}</span>`;return s};
+$('#ax5').innerHTML=axisHTML(40,5);$('#ax6').innerHTML=axisHTML(50,10);
+function cb(el,vals,o){
+  const hi=o.hi,cols=Array.from({length:hi},()=>[]);
+  vals.forEach((v,i)=>cols[Math.min(hi-1,Math.floor(v+1e-9))].push(i));
+  const mx=Math.max(1,...cols.map(c=>c.length)),H=Math.min(8,190/Math.max(mx,25));
+  let w=el.querySelector('.cols');if(!w){w=document.createElement('div');el.prepend(w)}
+  w.className='cols'+(H<4?' thin':'');
+  w.innerHTML=cols.map(c=>'<div>'+c.map(i=>`<i class="${o.cls?o.cls(vals[i],i):''}" style="height:${H}px"></i>`).join('')+'</div>').join('');
+  let e=el.querySelector('.empty');if(!vals.length){if(!e){e=document.createElement('div');e.className='empty';el.append(e)}e.textContent=o.empty||''}else if(e)e.remove();
+  el._H=H;el._n=vals.length;el._o=o;ov(el)}
+function ov(el){
+  const o=el._o;if(!o)return;const svg=el.querySelector('svg.ov'),W=el.clientWidth,Hh=el.clientHeight+24;if(!W)return;
+  svg.setAttribute('viewBox',`0 0 ${W} ${Hh}`);const X=v=>v/o.hi*W;let s='';
+  if(o.curve&&el._n){let d='';for(let j=0;j<o.hi;j++){const c=el._n*(csf(j,o.k)-csf(j+1,o.k)),y=Math.max(4,Hh-c*el._H);d+=(j?'L':'M')+X(j+.5).toFixed(1)+' '+y.toFixed(1)}s+=`<path class="cv" d="${d}"/>`}
+  if(o.q95){const x=X(o.q95);s+=`<line class="tk" x1="${x}" x2="${x}" y1="20" y2="${Hh}"/><text class="tkt" x="${x+5}" y="15">5% 선 ${o.q95.toFixed(1)}</text>`}
+  if(o.obs!=null){const x=X(o.obs);s+=`<line class="obs" x1="${x}" x2="${x}" y1="20" y2="${Hh}"/><text class="obt" x="${x+5}" y="15">${o.obsT}</text>`}
+  svg.innerHTML=s}
+const st5={curve:false,tail:false};
+function draw5(){
+  const xs=runs.map(r=>r.x),n=xs.length,k=xs.filter(v=>v>=11-1e-9).length;
+  cb($('#bk5'),xs,{hi:40,k:9,curve:st5.curve,obs:11,obsT:'우리 도시 11.0',cls:(v,i)=>i===lastI?'nw':st5.tail&&v>=11-1e-9?'tl':'',empty:'「한 번 개표」나 「1,000번 채우기」를 눌러 보세요.'});
+  $('#n5').textContent=fmt(n)+'개';$('#k5').textContent=st5.tail&&n?`${fmt(k)}개`:'–';
+}
+const fill=()=>{if(runs.length<1000)show2(addRuns(1000-runs.length))};
+$('#c1').onclick=()=>{show2(addRuns(1));draw5()};
+$('#c1k').onclick=()=>{const need=1000-runs.length;show2(addRuns(need>0?need:1000));draw5()};
+$('#cv5').onclick=()=>{fill();st5.curve=!st5.curve;$('#cv5').setAttribute('aria-pressed',st5.curve);draw5()};
+$('#tl5').onclick=()=>{fill();st5.tail=!st5.tail;$('#tl5').setAttribute('aria-pressed',st5.tail);draw5()};
+
+/* 6단계 */
+const KS=[2,4,10,20],S6={};let k6=10;
+$('#k6').innerHTML=KS.map(k=>`<button type="button" class="btn sec" data-k="${k}" aria-pressed="${k===10}">${k}칸</button>`).join('');
+function draw6(){
+  if(!S6[k6]){const a=[];for(let r=0;r<1000;r++)a.push(chiOf(fair(k6,N),N/k6));S6[k6]=a}
+  const a=S6[k6],df=k6-1,m=a.reduce((s,v)=>s+v,0)/a.length;
+  cb($('#bk6'),a,{hi:50,k:df,curve:true,q95:Q95[df]});
+  $('#d6').textContent=df;$('#m6').textContent=m.toFixed(1);$('#c6').textContent=Q95[df].toFixed(1);
+  $('#t6').textContent=`공정하게 200곳씩, 칸 ${k6}개로 1,000번 돌린 카이제곱 값`;
+}
+$('#k6').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;k6=+b.dataset.k;for(const x of $$('#k6 [data-k]'))x.setAttribute('aria-pressed',x===b);draw6()};
+
+/* 7단계 */
+let z7=0;
+function draw7(){
+  const c=z7?BD:OBS,x=chiOf(c,E),p=csf(x,9);
+  dchart('#dc7',c,7);
+  $('#x7').textContent=x.toFixed(1);$('#p7').textContent='1,000번 중 '+per(p);
+  $('#v7').textContent=x>=16.92?'5% 선을 넘음: 우연으로 보기 어렵다 (귀무가설 기각)':'5% 선 안쪽: 우연으로 설명된다 (기각하지 못함)';
+  $('#v7').style.color=x>=16.92?'var(--acc)':'var(--ink)';
+  const sv=$('#cv7'),W=sv.clientWidth||600,CH=170,base=140,xc=v=>12+v/40*(W-24);
+  let mxp=0;for(let v=.5;v<40;v+=.2)mxp=Math.max(mxp,cpdf(v,9));const yy=v=>base-cpdf(v,9)/mxp*110;
+  const area=(a,b)=>{let s=`M${xc(a)} ${base}`;for(let i=0;i<=200;i++){const v=a+(b-a)*i/200;s+=`L${xc(v).toFixed(1)} ${yy(Math.max(v,.01)).toFixed(1)}`}return s+`L${xc(b)} ${base}Z`};
+  let s=`<path class="ar" d="${area(0,40)}"/><path class="tl" d="${area(Math.min(x,40),40)}"/>`;
+  let d='';for(let i=0;i<=400;i++){const v=Math.max(i*.1,.01);d+=(i?'L':'M')+xc(v).toFixed(1)+' '+yy(v).toFixed(1)}
+  s+=`<path class="ln" d="${d}"/><line class="ax" x1="12" x2="${W-12}" y1="${base}" y2="${base}"/>`;
+  const q=xc(16.92);s+=`<line class="q" x1="${q}" x2="${q}" y1="34" y2="${base}"/><text class="qt" x="${q-5}" y="46" text-anchor="end">5% 선 16.9</text>`;
+  const o=xc(x);s+=`<line class="ob" x1="${o}" x2="${o}" y1="8" y2="${base}"/><text class="ot" x="${Math.min(o+5,W-80)}" y="18">${z7?'B구':'A구'} ${x.toFixed(1)}</text>`;
+  for(const v of[0,10,20,30,40])s+=`<text x="${xc(v)}" y="${CH-8}" text-anchor="middle">${v}</text>`;
+  sv.setAttribute('viewBox',`0 0 ${W} ${CH}`);sv.innerHTML=s;
+  for(const b of $$('#z7 [data-z]'))b.setAttribute('aria-pressed',+b.dataset.z===z7);
+}
+$('#z7').onclick=e=>{const b=e.target.closest('[data-z]');if(!b)return;z7=+b.dataset.z;draw7()};
+
+/* 확인 문제·오해 카드 */
+for(const q of $$('[data-q]'))q.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  for(const x of q.children)x.className='';const ok=!!b.dataset.ok;b.className=ok?'ok':'no';
+  const ex=q.nextElementSibling;ex.hidden=false;
+  if(q.id==='pred'){ex.querySelector('.ft').textContent=b.dataset.fb;if(!ok)for(const x of q.children)if(x.dataset.ok)x.className='ok';return}
+  const vd=ex.querySelector('.vd');vd.className='vd '+(ok?'y':'n');vd.textContent=ok?'맞아요.':'다시 볼까요?';
+  if(!ok)for(const x of q.children)if(x.dataset.ok)x.className='ok'});
+
+/* 수식 상자 */
+const FX={O:'O는 실제로 센 개수예요. 우리 도시에서 끝자리 7은 31곳, 5는 13곳입니다.',
+E:'E는 공정하다면 기대하는 개수예요. 200곳의 10%, 칸마다 20곳입니다. √E ≈ 4.47곳이 3단계의 자 한 칸이에요.',
+x2:'χ²(카이제곱)는 4단계에서 정사각형 넓이를 모두 더한 값이에요. 우리 도시 11.0, B구 21.4입니다.',
+k:'자유도는 자유롭게 움직이는 칸의 수예요. 10칸 중 9칸이 정해지면 마지막 칸은 저절로 정해지니 9입니다. 6단계 산의 평균이에요.',
+p:'p는 공정한 개표가 이만큼 이상 어긋날 확률, 곧 5단계에서 칠한 꼬리의 넓이예요. 우리 도시 약 0.28입니다.'};
+for(const b of $$('.fx button'))b.onclick=()=>{for(const x of $$('.fx button'))x.setAttribute('aria-pressed',x.dataset.x===b.dataset.x);$('#fxo').textContent=FX[b.dataset.x]};
+
+/* 그리기 */
+draw5();draw6();draw7();
+const ro=new ResizeObserver(()=>{ov($('#bk5'));ov($('#bk6'));draw7();if(!$('#p4b').hidden)draw4sq()});
+ro.observe($('#bk5'));ro.observe($('#cv7'));
+
+/* 같은 조건으로 10만 번 */
+setTimeout(()=>{const R=100000;let a=0,b=0,c7=0;for(let r=0;r<R;r++){const c=fair(10,N);if(Math.max(...c)>=31)a++;if(c[7]>=31)c7++;if(chiOf(c,E)>=11-1e-9)b++}
+  $('#b2').textContent=`페이지가 같은 방식으로 10만 번 돌려 1,000번 기준으로 환산하면: 어느 숫자든 31곳 이상 ${per(a/R)}, 끝자리 7만 따로 보면 ${per(c7/R)}.`;
+  $('#b5').textContent=`페이지가 같은 방식으로 10만 번 돌려 1,000번 기준으로 환산하면: 카이제곱 값 11.0 이상 ${per(b/R)}.`},600);
+}
+</script>
+</body>
+</html>

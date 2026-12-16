@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2. 확률분포 — 평소란 어떤 모양일까</title>
+<meta name="claude:search" content="문과 성인을 위한 확률분포 인터랙티브 학습 페이지. 119 상황실의 하루 신고 건수를 1,000일 치 벽돌처럼 쌓아 분포의 모양을 만들고, 기다리는 시간처럼 재는 값은 칸을 잘게 나눠 곡선과 넓이로 본다. 슬라이더로 범위를 골라 범위 예측, 이례적인 결과 판단, 준비량 정하기를 해 보며, 흔한 오해 카드와 확인 문제, 접이식 수식 설명이 이어진다. 포아송분포, 지수분포, 히스토그램 입문서.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121419);--ink:light-dark(#171a22,#eef0f5);--sub:light-dark(#5b6273,#a5acbc);--line:light-dark(#dfe2ea,#2c313e);--card:light-dark(#ffffff,#1a1d25);--c:light-dark(#d9661f,#ff9a52);--c2:#2f6fd8;--hero:light-dark(#d9661f,#9c4512);--band:light-dark(color-mix(in srgb,#d9661f 6%,#fff),color-mix(in srgb,#ff9a52 8%,#121419));--hl:light-dark(#ffd54a,rgba(255,213,74,.42));--ok:light-dark(#2a8a57,#4cc27e);--soft:color-mix(in srgb,var(--c) 30%,var(--card))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all;overflow-x:clip}
+h1,h2,h3{font-weight:900;line-height:1.2;margin:0 0 .5em}h2{font-size:clamp(27px,4.6vw,40px)}h3{font-size:21px;line-height:1.4}
+p{margin:0 0 1em;max-width:64ch}.small{font-size:14px;color:var(--sub)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 18px}section{padding:60px 0}section.band{background:var(--band)}html{scroll-padding-top:72px}
+.step{color:var(--c);font-size:15px;font-weight:700;margin-bottom:6px}
+.hl{background:linear-gradient(transparent 60%,var(--hl) 60%)}
+.card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:20px}
+.say{border-left:5px solid var(--c);padding:6px 0 6px 16px;margin:0 0 1em;font-weight:500;max-width:64ch}
+button{font:inherit;font-weight:700;min-height:44px;border-radius:12px;padding:8px 18px;cursor:pointer;border:2px solid var(--ink);background:var(--ink);color:var(--bg)}button.ghost{background:transparent;color:var(--ink)}button.on{background:var(--c);border-color:var(--c);color:#fff}button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid #ffd54a;outline-offset:2px}
+input[type=range]{width:100%;height:44px;accent-color:var(--c);margin:0}
+.big{font-size:clamp(46px,9vw,56px);font-weight:900;color:var(--c);line-height:1.1}
+.two{display:grid;gap:28px}@media(min-width:900px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.lbl{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-weight:700}.lbl .v{font-size:32px;font-weight:900;color:var(--c);line-height:1}
+canvas{display:block;width:100%;height:300px}@media(min-width:900px){canvas{height:340px}}
+.chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.chip{border:2px solid var(--line);border-radius:12px;padding:8px 10px;font-size:14px;line-height:1.35;display:flex;gap:8px;align-items:flex-start}
+.chip i{flex:none;width:14px;height:14px;border-radius:4px;margin-top:3px}.chip b{display:block;font-size:20px;font-weight:900}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<i id="probe" style="display:none"></i>
+
+<style>
+.hero{background:var(--hero);color:#fff;padding:48px 0 56px}
+.hero h1{font-size:clamp(34px,5.4vw,54px);margin-bottom:.3em}
+.hero .q{font-size:clamp(21px,3vw,26px);font-weight:700;line-height:1.45;margin-bottom:1em}
+.hero p{color:#fff3ea}.hero .small{color:#ffe2cf}
+.hero .card{color:var(--ink)}
+.facts{list-style:none;padding:0;margin:0 0 1em;display:grid;gap:8px}
+.facts li{background:rgba(255,255,255,.14);border-radius:12px;padding:10px 14px}.facts b{font-weight:900}
+.shapes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.shapes button{background:transparent;color:var(--ink);border-color:var(--line);padding:10px;display:grid;gap:6px;justify-items:center;font-size:15px;line-height:1.3}
+.shapes button svg{width:100%;height:54px}
+.shapes button svg path{fill:var(--soft);stroke:var(--c);stroke-width:2}
+.shapes button.on{background:color-mix(in srgb,var(--c) 14%,var(--card));border-color:var(--c);color:var(--ink)}
+#predOut{font-weight:500;margin:0}
+</style>
+<header class="hero">
+  <div class="wrap two">
+    <div>
+      <h1>확률분포</h1>
+      <div class="q">어제 119 신고가 32건 들어왔습니다.<br>평소보다 많은 걸까요?</div>
+      <p>어느 도시의 119 상황실 이야기입니다. 상황은 이렇습니다.</p>
+      <ul class="facts">
+        <li>이 상황실에는 하루 평균 <b>20건</b> 정도 신고가 들어옵니다.</li>
+        <li>그런데 어제는 <b>32건</b>이 들어왔습니다.</li>
+        <li>팀장은 묻습니다. "우연히 바쁜 날이었나, 아니면 무슨 일이 있었나?"</li>
+      </ul>
+      <p>평균 하나만으로는 답할 수 없습니다. 평소의 날들이 <span class="hl" style="color:#171a22">어떤 모양으로 퍼져 있는지</span> 알아야 합니다. 그 모양이 바로 확률분포입니다.</p>
+      <p class="small">이 페이지의 수치는 모두 설명용 가상 수치입니다.</p>
+    </div>
+    <div class="card" id="predict">
+      <div class="step">1단계 · 예측</div>
+      <h3>1,000일 동안의 하루 신고 건수를 모으면, 어떤 모양일까요?</h3>
+      <p class="small" style="margin:0">가로는 하루 신고 건수, 세로는 그런 날이 며칠이었는지입니다.</p>
+      <div class="shapes" id="shapes">
+        <button data-s="spike"><svg viewBox="0 0 100 50" preserveAspectRatio="none"><path d="M2 48 H44 V6 H56 V48 H98 Z"/></svg>20건 근처에 딱 몰림</button>
+        <button data-s="flat"><svg viewBox="0 0 100 50" preserveAspectRatio="none"><path d="M2 48 V22 H98 V48 Z"/></svg>고르게 퍼짐</button>
+        <button data-s="bell"><svg viewBox="0 0 100 50" preserveAspectRatio="none"><path d="M2 48 C30 48 36 6 50 6 C64 6 70 48 98 48 Z"/></svg>가운데가 볼록</button>
+        <button data-s="skew"><svg viewBox="0 0 100 50" preserveAspectRatio="none"><path d="M2 48 V6 C20 8 30 44 98 47 V48 Z"/></svg>한쪽으로 치우침</button>
+      </div>
+      <p id="predOut" aria-live="polite">하나를 골라 보세요. 정답은 2단계에서 직접 쌓아 보며 확인합니다.</p>
+    </div>
+  </div>
+</header>
+
+<style>
+nav{border-bottom:2px solid var(--line);background:var(--bg);z-index:5}
+nav .scroll{display:flex;gap:4px;overflow-x:auto;padding:6px 18px;max-width:1120px;margin:0 auto}
+nav a{flex:none;color:var(--ink);text-decoration:none;font-weight:700;font-size:15px;padding:11px 12px;border-radius:10px;min-height:44px}
+nav a:hover{background:var(--band)}
+@media(min-width:900px){nav{position:sticky;top:0}}
+</style>
+<nav aria-label="단계"><div class="scroll">
+  <a href="#predict">1 예측</a><a href="#stack">2 쌓아 보기</a><a href="#curve">3 재는 값과 곡선</a><a href="#use">4 분포로 할 수 있는 일</a><a href="#myth">5 흔한 오해</a><a href="#sum">6 정리</a><a href="#math">수식</a>
+</div></nav>
+
+<style>
+.count{font-weight:700;margin:10px 0 0}.count b{font-size:28px;font-weight:900;color:var(--c)}
+</style>
+<section class="band" id="stack">
+  <div class="wrap">
+    <div class="step">2단계 · 쌓아 보기</div>
+    <h2>하루를 벽돌 하나로, 1,000일을 쌓아 봅시다</h2>
+    <div class="two">
+      <div>
+        <p>상황실의 지난 1,000일 기록을 하루씩 꺼내 보겠습니다. 그날 신고가 23건이었다면, 23건 자리에 <b>벽돌 하나</b>를 올립니다. 같은 건수의 날이 또 오면 그 위에 쌓습니다.</p>
+        <p>그러면 막대의 높이는 "그런 날이 며칠이었나"가 됩니다. 1,000일이 다 쌓였을 때의 모양, <span class="hl">그것이 하루 신고 건수의 분포</span>입니다.</p>
+        <p class="say" id="stackSay">자, 하루씩 꺼내 볼까요?</p>
+        <div class="row"><button id="a1">1일</button><button id="a10">10일</button><button id="aAll">1,000일 한꺼번에</button><button class="ghost" id="aR">다시 하기</button></div>
+      </div>
+      <div class="card">
+        <canvas id="cv2" role="img" aria-label="하루 신고 건수별로 날짜를 벽돌처럼 쌓은 그림"></canvas>
+        <p class="count" id="cnt2" aria-live="polite"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="curve">
+  <div class="wrap">
+    <div class="step">3단계 · 재는 값과 곡선</div>
+    <h2>재는 값은 칸으로 묶고, 확률은 넓이로 봅니다</h2>
+    <div class="two">
+      <div>
+        <p>신고 건수는 0건, 1건, 2건처럼 셀 수 있습니다. 그런데 "다음 신고가 올 때까지 걸리는 시간"은 다릅니다. 12분 3초일 수도, 12분 3.4초일 수도 있죠. 이렇게 <b>재는 값</b>은 똑같은 값이 두 번 나오는 일이 거의 없어서, 값마다 벽돌을 쌓을 수가 없습니다.</p>
+        <p>그래서 구간으로 묶습니다. 0~1시간, 1~2시간처럼 칸을 나누고, 칸마다 몇 번이었는지 막대로 그립니다. 이 상황실에서 잰 기다림 1,000번을 그렸습니다.</p>
+        <p>한 가지 약속이 있습니다. 칸을 좁히면 막대 높이를 그만큼 키워서, <span class="hl">막대의 넓이가 곧 횟수</span>가 되게 합니다. 슬라이더로 칸을 잘게 나눠 보세요.</p>
+        <div class="lbl"><label for="nb">칸 개수</label><span class="v" id="nbV">6칸</span></div>
+        <input type="range" id="nb" min="0" max="3" step="1" value="0">
+        <p class="say" id="curveSay" style="margin-top:14px"></p>
+      </div>
+      <div class="card">
+        <canvas id="cv3" role="img" aria-label="다음 신고까지 걸린 시간의 막대그래프와 곡선"></canvas>
+        <div class="chips" id="chips3"></div>
+        <p class="small" style="margin:10px 0 0">6시간 넘게 걸린 7번은 그림에서 뺐습니다.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:16px}
+.tabs button{padding:8px 6px;font-size:15px;line-height:1.3;background:transparent;color:var(--ink);border-color:var(--line)}
+.tabs button.on{background:var(--c);border-color:var(--c);color:#fff}
+.ctl{margin-bottom:10px}
+.res{margin-top:12px;font-weight:500}.res .big{display:block}
+</style>
+<section class="band" id="use">
+  <div class="wrap">
+    <div class="step">4단계 · 분포로 할 수 있는 일</div>
+    <h2>모양을 알면, 범위를 골라 셀 수 있습니다</h2>
+    <div class="two">
+      <div>
+        <p>다시 하루 신고 건수로 돌아오겠습니다. 분포가 손에 있으면 "이 범위의 날은 1,000일 중 며칠?"을 바로 셀 수 있습니다. 그리고 <span class="hl">1,000일 중 며칠이 곧 확률</span>입니다. 이것 하나로 세 가지 일을 할 수 있습니다.</p>
+        <div class="tabs" id="tabs"><button data-t="0" class="on">범위 예측</button><button data-t="1">이례적인 결과</button><button data-t="2">준비량 정하기</button></div>
+        <p class="say" id="useQ"></p>
+        <div class="ctl"><div class="lbl"><label for="lo">부터</label><span class="v" id="loV"></span></div><input type="range" id="lo" min="7" max="35" step="1"></div>
+        <div class="ctl"><div class="lbl"><label for="hi">까지</label><span class="v" id="hiV"></span></div><input type="range" id="hi" min="7" max="35" step="1"></div>
+        <p id="useSay" aria-live="polite"></p>
+      </div>
+      <div class="card">
+        <canvas id="cv4" role="img" aria-label="하루 신고 건수 분포에서 고른 범위를 칠한 그림"></canvas>
+        <div class="res" id="res4"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.qs{display:grid;gap:20px}@media(min-width:900px){.qs.three{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.q .opts{display:grid;gap:8px;margin:12px 0}
+.q .opts button{background:transparent;color:var(--ink);border-color:var(--line);text-align:left;font-weight:500}
+.q .opts button.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card))}
+.q .opts button.wrong{border-color:var(--c);background:color-mix(in srgb,var(--c) 12%,var(--card))}
+.q .ex{display:none;font-size:16px}.q.done .ex{display:block}
+.q .ex .v{font-weight:900}.q .ex .v.ok{color:var(--ok)}.q .ex .v.no{color:var(--c)}
+.q .tag{font-size:14px;font-weight:700;color:var(--sub)}
+.mini{margin:10px 0;display:grid;gap:10px}
+.mini .t{font-size:14px;font-weight:700}
+.mini .bars{display:flex;align-items:flex-end;gap:1px;height:56px;border-bottom:2px solid var(--line)}
+.mini .bars span{flex:1;border-radius:2px 2px 0 0}
+</style>
+<section id="myth">
+  <div class="wrap">
+    <div class="step">5단계 · 흔한 오해</div>
+    <h2>그럴듯하지만 틀린 말 세 가지</h2>
+    <p>분포를 보고 나서도 자주 빠지는 함정들입니다. 각 문장을 읽고, 맞는 말인지 먼저 골라 보세요.</p>
+    <div class="qs three" id="myths"></div>
+  </div>
+</section>
+
+<style>
+.keys{display:grid;gap:14px;margin-bottom:36px}
+@media(min-width:900px){.keys{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.gal{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:36px}
+.gal .card{padding:16px}
+.gal svg{width:100%;height:60px;display:block;margin-bottom:8px}
+.gal svg path{fill:var(--soft);stroke:var(--c);stroke-width:2}
+.gal h3{font-size:18px;margin:0 0 .2em}.gal p{font-size:15px;margin:0;line-height:1.55}
+</style>
+<section class="band" id="sum">
+  <div class="wrap">
+    <div class="step">6단계 · 정리</div>
+    <h2>확률분포를 한 문장으로</h2>
+    <p class="say">확률분포는 <span class="hl">일어날 수 있는 결과들이 얼마나 자주 나오는지를 모아 놓은 모양</span>이다. 확률은 그 모양에서 고른 범위가 차지하는 몫이다.</p>
+    <div class="keys">
+      <div class="card"><h3>쌓으면 모양이 된다</h3><p>하루하루는 제멋대로여도, 1,000일을 쌓으면 모양이 드러납니다. 이 상황실은 19~20건 근처가 가장 높고 양쪽으로 줄어드는 모양이었습니다.</p></div>
+      <div class="card"><h3>확률은 범위의 몫이다</h3><p>세는 값은 막대를 더하고, 재는 값은 곡선 아래 넓이를 잽니다. 15~25건은 1,000일 중 785일, 첫 1시간 안의 신고는 1,000번 중 565번이었습니다.</p></div>
+      <div class="card"><h3>모양을 알면 쓸 데가 많다</h3><p>내일의 범위를 말하고, 32건 같은 날이 얼마나 드문지 따지고(1,000일 중 7일), 27건까지 대비하면 950일은 넉넉하다는 계획을 세울 수 있습니다.</p></div>
+    </div>
+    <h3>세상에는 여러 모양의 분포가 있습니다</h3>
+    <p>모양마다 이름이 있습니다. 이 페이지에서 본 두 가지를 포함해 자주 만나는 것들입니다.</p>
+    <div class="gal">
+      <div class="card"><svg viewBox="0 0 100 50" preserveAspectRatio="none"><path d="M2 48 C22 48 30 34 34 24 C38 14 42 8 48 6 L50 6 C58 8 62 16 66 26 C72 40 80 48 98 48 Z"/></svg><h3>포아송분포</h3><p>정해진 시간에 몇 번 일어났나. 이 페이지의 하루 신고 건수.</p></div>
+      <div class="card"><svg viewBox="0 0 100 50" preserveAspectRatio="none"><path d="M2 48 V6 C20 8 30 44 98 47 V48 Z"/></svg><h3>지수분포</h3><p>다음 일이 일어날 때까지 기다리는 시간. 3단계의 곡선.</p></div>
+      <div class="card"><svg viewBox="0 0 100 50" preserveAspectRatio="none"><path d="M2 48 C30 48 36 6 50 6 C64 6 70 48 98 48 Z"/></svg><h3>정규분포</h3><p>좌우가 대칭인 종 모양. 키, 시험 점수, 측정 오차.</p></div>
+      <div class="card"><svg viewBox="0 0 100 50" preserveAspectRatio="none"><path d="M2 48 C24 48 26 14 42 10 C56 8 64 30 76 44 C84 48 92 48 98 48 Z"/></svg><h3>이항분포</h3><p>여러 명 중 몇 명이 "예"라고 했나. 여론조사의 찬성자 수.</p></div>
+      <div class="card"><svg viewBox="0 0 100 50" preserveAspectRatio="none"><path d="M2 48 V20 H98 V48 Z"/></svg><h3>균등분포</h3><p>모든 결과가 똑같이 자주 나옴. 공정한 추첨, 주사위.</p></div>
+    </div>
+    <h3>확인 문제</h3>
+    <div class="qs three" id="quiz"></div>
+  </div>
+</section>
+
+<style>
+details.card{padding:0}
+details summary{cursor:pointer;font-weight:900;font-size:21px;padding:18px 22px;min-height:44px;list-style:none}
+details summary::-webkit-details-marker{display:none}
+details summary::after{content:" ＋";color:var(--c)}details[open] summary::after{content:" －"}
+.fx{padding:0 22px 22px}
+.eq{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:18px;font-weight:700;margin:8px 0 6px}
+.eq button{background:transparent;color:var(--c);border-color:var(--c);padding:6px 12px}
+.eq button.on{background:var(--c);color:#fff}
+.eq .n{font-weight:900}
+.fx h3{font-size:17px;margin:18px 0 0;color:var(--sub)}
+#fxOut{min-height:3.4em;margin-top:14px}
+</style>
+<section id="math">
+  <div class="wrap">
+    <details class="card">
+      <summary>수식으로 번역하면</summary>
+      <div class="fx">
+        <p>본문의 그림과 숫자를 그대로 기호로 옮긴 것입니다. 기호를 누르면 그림의 어느 숫자인지 알려 드립니다.</p>
+        <h3>세는 값: 막대 하나, 막대 여러 개</h3>
+        <div class="eq"><button data-k="x">X</button><span>:</span><span>하루 신고 건수</span></div>
+        <div class="eq"><button data-k="p1">P(X = 20)</button><span>=</span><span class="n">89 ÷ 1,000 = 0.089</span></div>
+        <div class="eq"><button data-k="sum">Σ</button><span>P(15 ≤ X ≤ 25)</span><span>=</span><span class="n">785 ÷ 1,000 = 0.785</span></div>
+        <h3>재는 값: 곡선 아래 넓이</h3>
+        <div class="eq"><button data-k="t">T</button><span>:</span><span>다음 신고까지 걸리는 시간</span></div>
+        <div class="eq"><button data-k="f">f(t)</button><span>:</span><span>3단계 곡선의 높이</span></div>
+        <div class="eq"><button data-k="int">∫</button><span>P(0 ≤ T ≤ 60분)</span><span>=</span><span class="n">565 ÷ 1,000 ≈ 0.57</span></div>
+        <div class="eq"><button data-k="zero">P(T = 60분)</button><span>=</span><span class="n">0</span></div>
+        <p id="fxOut" aria-live="polite">대문자 X, T는 "아직 정해지지 않은 결과"를 나타내는 이름표입니다. 확률변수라고 부릅니다.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<style>
+footer{border-top:2px solid var(--line);padding:28px 0 40px;color:var(--sub);font-size:14px}
+</style>
+<footer><div class="wrap">
+  <p>이 페이지의 수치는 모두 설명용 가상 수치이며, 실제 119 신고 통계와는 관계가 없습니다.</p>
+  <p><b>문과를 위한 확률·통계</b> · 확률분포</p>
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const fmt=n=>n.toLocaleString('ko-KR');
+const RM=matchMedia('(prefers-reduced-motion: reduce)');
+
+/* 데이터: 하루 신고 건수 1,000일 (평균 20건) */
+const LO=5,HI=37;
+const DAYS={7:1,8:1,9:3,10:6,11:11,12:18,13:27,14:39,15:52,16:65,17:76,18:84,19:89,20:89,21:85,22:77,23:67,24:56,25:45,26:34,27:25,28:18,29:12,30:8,31:5,32:3,33:2,34:1,35:1};
+const full=[];for(let v=LO;v<=HI;v++)full.push(DAYS[v]||0);
+const sumR=(a,b)=>{let s=0;for(let v=a;v<=b;v++)s+=DAYS[v]||0;return s};
+/* 다음 신고까지 걸린 시간 1,000번 (평균 72분) */
+const MEAN=72,TS=[];for(let i=0;i<1000;i++)TS.push(-MEAN*Math.log(1-(i+.5)/1000));
+
+/* 색 읽기 */
+const probe=$('probe');let COL={};
+function readCol(){const g=v=>{probe.style.color=`var(${v})`;return getComputedStyle(probe).color};COL={c:g('--c'),c2:g('--c2'),ink:g('--ink'),sub:g('--sub'),line:g('--line'),soft:g('--soft')}}
+readCol();
+
+function prep(cv){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);const x=cv.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,r.width,r.height);return{x,W:r.width,H:r.height}}
+
+/* 벽돌 그림 */
+function bricks(cv,cur,o={}){
+  const {x,W,H}=prep(cv),n=HI-LO+1,pl=6,pr=6,pt=8,pb=30,cw=(W-pl-pr)/n,bh=(H-pt-pb)/90,base=H-pb;
+  const gap=bh>3.2?1:.5;
+  for(let i=0;i<n;i++){
+    const v=LO+i,inR=o.lo==null||(v>=o.lo&&v<=o.hi);
+    x.fillStyle=inR?COL.c:COL.soft;
+    for(let k=0;k<cur[i];k++)x.fillRect(pl+i*cw+1,base-(k+1)*bh+gap/2,cw-2,bh-gap);
+  }
+  if(o.fall){const i=o.fall.v-LO,k=cur[i],y=base-(k+1)*bh,y0=pt;x.fillStyle=COL.ink;x.fillRect(pl+i*cw+1,y0+(y-y0)*o.fall.p,cw-2,Math.max(bh-gap,2))}
+  x.strokeStyle=COL.line;x.lineWidth=2;x.beginPath();x.moveTo(pl,base+1);x.lineTo(W-pr,base+1);x.stroke();
+  x.fillStyle=COL.sub;x.font='14px "Noto Sans KR",sans-serif';x.textAlign='center';
+  for(let v=10;v<=35;v+=5)x.fillText(v,pl+(v-LO+.5)*cw,base+20);
+  x.textAlign='left';x.fillText('건',W-pr-14,base+20);
+}
+
+/* 1단계 */
+let guess=null;
+const shapeName={spike:'20건 근처에 딱 몰림',flat:'고르게 퍼짐',bell:'가운데가 볼록',skew:'한쪽으로 치우침'};
+document.querySelectorAll('#shapes button').forEach(b=>b.addEventListener('click',()=>{
+  guess=b.dataset.s;document.querySelectorAll('#shapes button').forEach(x=>x.classList.toggle('on',x===b));
+  $('predOut').innerHTML=`"${shapeName[guess]}"을 골랐어요. <a href="#stack" style="color:var(--c);font-weight:700">2단계</a>에서 직접 쌓아 보며 확인합시다.`;
+  if(shown===1000)say2();
+}));
+
+/* 2단계 */
+let order=[],shown=0,cur2=full.map(()=>0),queue=0,fast=false,anim=null,last=null;
+function shuffle(){order=[];for(let v=LO;v<=HI;v++)for(let k=0;k<(DAYS[v]||0);k++)order.push(v);for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}}
+function land(){const v=order[shown];cur2[v-LO]++;shown++;last=v}
+function draw2(fall){bricks($('cv2'),cur2,{fall});$('cnt2').innerHTML=shown?`지금까지 <b>${fmt(shown)}</b>일`+(last!=null?` · 방금 꺼낸 날: <b>${last}</b>건`:''):'아직 아무것도 쌓지 않았습니다.';
+  ['a1','a10','aAll'].forEach(id=>$(id).disabled=shown>=1000)}
+function say2(){
+  let s;
+  if(shown===0)s='자, 하루씩 꺼내 볼까요?';
+  else if(shown<30)s='아직은 들쭉날쭉합니다. 몇 개 쌓아서는 모양이 보이지 않죠. 조금 더 쌓아 보세요.';
+  else if(shown<1000)s='슬슬 가운데가 높아지고 있습니다. 끝까지 쌓으면 어떤 모양이 될까요?';
+  else{
+    s='1,000일이 다 쌓였습니다. <span class="hl">19~20건 근처가 가장 높고, 양쪽으로 갈수록 낮아지는</span> 모양이네요. 가장 높은 막대도 89일뿐이라, 매일 20건씩 들어오는 것은 아닙니다. 어제의 32건은 오른쪽 끝, 아주 낮은 막대에 있습니다.';
+    if(guess)s+=guess==='bell'?' 예측한 "가운데가 볼록"이 맞았습니다!':guess==='spike'?' "딱 몰림"을 고르셨는데, 실제로는 7건부터 35건까지 꽤 넓게 퍼져 있습니다.':guess==='flat'?' "고르게 퍼짐"을 고르셨는데, 실제로는 가운데에 훨씬 많이 몰려 있습니다.':' "한쪽으로 치우침"을 고르셨군요. 이 모양은 오른쪽 꼬리가 아주 조금 길 뿐 거의 좌우가 비슷합니다. 치우친 모양은 3단계에서 만납니다.';
+  }
+  $('stackSay').innerHTML=s;
+}
+function tick(){
+  if(anim){const p=Math.min(1,(performance.now()-anim.t)/anim.d);if(p<1){draw2({v:order[shown],p:p*p});requestAnimationFrame(tick);return}anim=null;land();queue--}
+  if(queue>0&&shown<1000){
+    if(fast||RM.matches){const k=fast&&!RM.matches?Math.max(1,Math.ceil(queue/45)):queue;for(let i=0;i<k&&shown<1000;i++){land();queue--}draw2();say2();requestAnimationFrame(tick);return}
+    anim={t:performance.now(),d:queue>1?140:320};requestAnimationFrame(tick);return}
+  queue=0;fast=false;draw2();say2();
+}
+function add(n,f){if(anim||queue)return;queue=Math.min(n,1000-shown);fast=f;tick()}
+$('a1').addEventListener('click',()=>add(1,false));
+$('a10').addEventListener('click',()=>add(10,false));
+$('aAll').addEventListener('click',()=>add(1000,true));
+$('aR').addEventListener('click',()=>{queue=0;anim=null;fast=false;shown=0;last=null;cur2=full.map(()=>0);shuffle();draw2();say2()});
+shuffle();
+
+/* 3단계 */
+const NBS=[6,12,24,72];
+const YMAX=1000/MEAN*1.12;
+function hist(nb){const w=360/nb,c=new Array(nb).fill(0);TS.forEach(t=>{if(t<360)c[Math.floor(t/w)]++});return{w,c}}
+function draw3(){
+  const nb=NBS[+$('nb').value],{w,c}=hist(nb),cv=$('cv3'),{x,W,H}=prep(cv),pl=6,pr=10,pt=10,pb=30,base=H-pb,sx=(W-pl-pr)/360,sy=(H-pt-pb)/YMAX;
+  $('nbV').textContent=nb+'칸';
+  c.forEach((n,i)=>{const h=n/w*sy,x0=pl+i*w*sx;x.fillStyle=(i+1)*w<=60?COL.c:COL.soft;x.fillRect(x0+(nb<40?1:.5),base-h,w*sx-(nb<40?2:1),h)});
+  if(nb>=24){x.strokeStyle=COL.ink;x.lineWidth=2.5;x.beginPath();for(let t=0;t<=360;t+=2){const y=base-1000/MEAN*Math.exp(-t/MEAN)*sy;t?x.lineTo(pl+t*sx,y):x.moveTo(pl,y)}x.stroke()}
+  x.strokeStyle=COL.line;x.lineWidth=2;x.beginPath();x.moveTo(pl,base+1);x.lineTo(W-pr,base+1);x.stroke();
+  x.fillStyle=COL.sub;x.font='14px "Noto Sans KR",sans-serif';x.textAlign='center';
+  for(let h=0;h<6;h++)x.fillText(h,Math.max(pl+6,pl+h*60*sx),base+20);
+  x.textAlign='right';x.fillText('6시간',W-2,base+20);
+  const first=TS.filter(t=>t<60).length;
+  $('chips3').innerHTML=chip('var(--c)','첫 1시간 안에 다음 신고',`1,000번 중 ${first}번`)+chip('var(--soft)','칸 하나의 너비',`${w}분`);
+  const S={6:'지금은 1시간짜리 칸 6개입니다. 진한 칸이 "1시간 안에 다음 신고가 온" 경우로, 1,000번 중 565번입니다. 이번 모양은 왼쪽이 가장 높고 오른쪽으로 길게 꼬리를 끄는, 한쪽으로 치우친 모양이네요.',
+           12:'30분짜리 칸 12개로 나눴습니다. 칸이 좁아진 만큼 막대가 높아졌지만, 진한 부분의 넓이는 그대로 565번입니다.',
+           24:'15분짜리 칸 24개입니다. 막대 윗부분이 매끈한 곡선을 따라가기 시작합니다. 검은 선이 그 곡선입니다.',
+           72:'5분짜리 칸 72개입니다. 막대가 거의 곡선이 되었죠. 칸을 끝없이 잘게 나누면 막대는 사라지고 곡선만 남습니다. 그래서 재는 값에서는 <span class="hl">확률 = 곡선 아래의 넓이</span>입니다. 진한 부분은 여전히 565번입니다.'};
+  $('curveSay').innerHTML=S[nb];
+}
+function chip(col,t,v){return `<div class="chip"><i style="background:${col}"></i><span>${t}<b>${v}</b></span></div>`}
+$('nb').addEventListener('input',draw3);
+
+/* 4단계 */
+const TABS=[
+  {q:'"내일은 신고가 대략 몇 건쯤 올까?" 범위로 답해 봅시다.',lo:15,hi:25},
+  {q:'"어제의 32건, 우연히 나올 만한 숫자일까?" 32건 이상인 날을 세어 봅시다.',lo:32,hi:35},
+  {q:'"하루 몇 건까지 감당할 인력을 두면, 1,000일 중 950일은 넉넉할까?" 7건부터 끝을 늘려 가며 찾아보세요.',lo:7,hi:27}
+];
+let tab=0;
+function draw4(){
+  let lo=+$('lo').value,hi=+$('hi').value;
+  if(lo>hi){if(this===$('lo')){hi=lo;$('hi').value=hi}else{lo=hi;$('lo').value=lo}}
+  $('loV').textContent=lo+'건';$('hiV').textContent=hi+'건';
+  const n=sumR(lo,hi);
+  bricks($('cv4'),full,{lo,hi});
+  $('res4').innerHTML=`하루 ${lo}~${hi}건인 날<span class="big">1,000일 중 ${fmt(n)}일</span>`;
+  let s;
+  if(tab===0){s=lo===15&&hi===25?'1,000일 중 785일, 대략 네 날 중 세 날이 15~25건입니다. "내일은 15~25건 사이일 가능성이 높다"고 말할 수 있죠. 범위를 13~27건으로 넓혀 보세요. 더 확실해지는 대신, 말하는 내용은 덜 날카로워집니다.':lo===13&&hi===27?'13~27건이면 1,000일 중 910일입니다. 범위를 넓히면 맞힐 가능성은 오르지만, 예측이 덜 쓸모 있어집니다. 얼마나 확실해야 하는지에 따라 범위를 정합니다.':`이 범위면 1,000일 중 ${fmt(n)}일, 약 ${Math.round(n/10)}%입니다.`}
+  else if(tab===1){s=lo===32&&hi===35?'32건 이상인 날은 1,000일 중 7일, 100일에 한 번도 안 되는 드문 날입니다. 그렇다고 "반드시 무슨 일이 있었다"는 뜻은 아닙니다. 다만 우연이라고 넘기기보다 <span class="hl">원인을 살펴볼 만한 신호</span>라고 말할 수 있습니다.':`${lo}건 이상인 날로 바꿔 보면 1,000일 중 ${fmt(n)}일입니다. 흔한 날일수록 "이례적"이라고 부르기 어렵습니다.`}
+  else{s=n===950?'27건까지 대비하면 1,000일 중 정확히 950일이 넉넉합니다. 나머지 50일은 이웃 상황실 지원 같은 비상 대책으로 메우는 식으로 계획을 세웁니다.':n<950?`지금은 1,000일 중 ${fmt(n)}일만 감당할 수 있습니다. "까지"를 조금 더 올려 보세요.`:`1,000일 중 ${fmt(n)}일을 감당합니다. 넉넉하지만 그만큼 인력이 더 듭니다. 950일을 넘기는 가장 작은 값을 찾아보세요.`}
+  $('useSay').innerHTML=s;
+}
+function setTab(t){tab=t;document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',+b.dataset.t===t));$('useQ').textContent=TABS[t].q;$('lo').value=TABS[t].lo;$('hi').value=TABS[t].hi;draw4()}
+document.querySelectorAll('#tabs button').forEach(b=>b.addEventListener('click',()=>setTab(+b.dataset.t)));
+$('lo').addEventListener('input',draw4);$('hi').addEventListener('input',draw4);
+
+/* 문제 카드 */
+function qHTML(q,i,pre){return `<div class="card q" id="${pre}${i}">${q.tag?`<div class="tag">${q.tag}</div>`:''}<h3>${q.t}</h3><div class="opts">${q.o.map((o,j)=>`<button data-j="${j}">${o}</button>`).join('')}</div><div class="ex"><span class="v"></span> ${q.e}</div></div>`}
+function bindQ(box,list,pre){
+  box.innerHTML=list.map((q,i)=>qHTML(q,i,pre)).join('');
+  list.forEach((q,i)=>{const el=$(pre+i),bs=el.querySelectorAll('.opts button');
+    bs.forEach(btn=>btn.addEventListener('click',()=>{const j=+btn.dataset.j;bs.forEach(x=>x.classList.remove('right','wrong'));bs[q.a].classList.add('right');if(j!==q.a)btn.classList.add('wrong');
+      const v=el.querySelector('.ex .v');v.textContent=j===q.a?'맞아요.':'아쉬워요.';v.className='v '+(j===q.a?'ok':'no');el.classList.add('done')}))});
+}
+
+/* 오해 ③: 평균이 같은 두 상황실 */
+const B={};for(let v=5;v<=35;v++)B[v]=[5,35,10,30,15,25,19,21].includes(v)?33:32;
+const bSum=(a,b)=>{let s=0;for(let v=a;v<=b;v++)s+=B[v]||0;return s};
+const miniBars=(get,col)=>{let h='';for(let v=LO;v<=HI;v++)h+=`<span style="height:${(get(v)||0)/89*100}%;background:${col}"></span>`;return `<div class="bars">${h}</div>`};
+const mini=`<div class="mini"><div><div class="t">우리 상황실 (평균 20건)</div>${miniBars(v=>DAYS[v],'var(--c)')}</div><div><div class="t">이웃 상황실 (평균 20건)</div>${miniBars(v=>B[v],'var(--c2)')}</div></div>`;
+let bNeed=5;while(bSum(5,bNeed)<950)bNeed++;
+
+const myths=[
+  {tag:'오해 ①',t:'"하루 평균이 20건이니, 내일 신고는 20건일 거라고 예상하면 거의 맞는다."',o:['맞는 말','틀린 말'],a:1,
+   e:'20건은 가장 높은 막대이긴 하지만, 2단계 그림에서 20건인 날은 1,000일 중 89일뿐입니다. 나머지 911일은 20건이 아니었죠. 가장 흔한 값도 <b>약 9%</b>에 불과합니다. 그래서 한 숫자 대신 "15~25건 사이"처럼 범위로 말해야 1,000일 중 785일을 맞힐 수 있습니다.'},
+  {tag:'오해 ②',t:'"다음 신고가 정확히 1시간 뒤에 올 확률도 어느 정도는 있다."',o:['맞는 말','틀린 말'],a:1,
+   e:'재는 값에서 "정확히 한 값"은 폭이 0인 칸입니다. 3단계 그림에서 59분~61분 사이 칸에는 1,000번 중 12번이 들어 있습니다. 이 칸을 1초, 0.001초로 좁히면 들어가는 횟수도 0에 가까워집니다. 넓이가 0인 칸이니 확률도 0입니다. 재는 값의 확률은 언제나 "59~61분 사이"처럼 <b>범위로</b> 묻습니다.'},
+  {tag:'오해 ③',t:'"두 상황실의 하루 평균 신고가 똑같이 20건이라면, 인력도 똑같이 두면 된다."',o:['맞는 말','틀린 말'],a:1,
+   e:'평균이 같아도 모양은 다를 수 있습니다.'+mini+`이웃 상황실은 5건인 날도, 35건인 날도 비슷하게 많습니다. 1,000일 중 950일을 감당하려면 우리 상황실은 27건까지, 이웃 상황실은 <b>${bNeed}건까지</b> 대비해야 합니다. 평균은 분포의 한 부분일 뿐, 얼마나 퍼져 있는지는 알려 주지 않습니다.`}
+];
+bindQ($('myths'),myths,'my');
+
+const quiz=[
+  {t:'1. 어느 도서관이 1,000일 동안 하루 방문객 수를 기록했습니다. 300명 이상 온 날이 12일이었습니다. 내일 300명 이상 올 확률로 가장 알맞은 것은?',o:['약 1.2%','약 12%','알 수 없다'],a:0,
+   e:'1,000일 중 12일이니 약 1.2%입니다. 4단계에서 "1,000일 중 며칠"을 확률로 읽은 것과 같습니다. 물론 내일이 축제일처럼 평소와 다른 날이라면 이 분포를 그대로 쓰기 어렵습니다.'},
+  {t:'2. 버스를 기다리는 시간처럼 재는 값에서 "정확히 5분일 확률"을 묻기 어려운 이유는?',o:['버스는 늘 늦게 오기 때문','정확히 한 값은 폭이 0이라 넓이도 0이기 때문','5분은 너무 짧기 때문'],a:1,
+   e:'재는 값의 확률은 곡선 아래 넓이입니다. 폭이 0인 한 점은 넓이가 0이니, "4~6분 사이"처럼 범위로 물어야 합니다.'},
+  {t:'3. 하루 신고 건수의 분포를 알아도 할 수 <b>없는</b> 일은?',o:['내일 신고가 몇 건에서 몇 건 사이일지 말하기','오늘 신고가 이례적으로 많은지 따지기','내일 신고가 정확히 몇 건일지 맞히기'],a:2,
+   e:'분포는 "얼마나 자주"를 알려 줄 뿐, 다음 한 번의 결과를 정해 주지는 않습니다. 가장 흔한 20건도 1,000일 중 89일뿐이었습니다.'}
+];
+bindQ($('quiz'),quiz,'qz');
+
+/* 수식 상자 */
+const fx={
+  x:'X는 "내일의 신고 건수"처럼 아직 모르는 결과에 붙인 이름표입니다. 2단계 그림의 가로축이 바로 X가 가질 수 있는 값들입니다.',
+  p1:'P(X = 20)은 "하루 신고가 20건일 확률"입니다. 2단계 그림에서 20건 자리 막대의 높이, 1,000일 중 89일입니다.',
+  sum:'Σ(시그마)는 "모두 더하라"는 기호입니다. 15건부터 25건까지의 막대 11개를 더한 것이 4단계 첫 화면의 1,000일 중 785일입니다.',
+  t:'T는 "다음 신고까지 걸리는 시간"에 붙인 이름표입니다. 3단계 그림의 가로축입니다.',
+  f:'f(t)는 3단계 검은 곡선의 높이입니다. 높이 자체는 확률이 아니라 "그 근처에 얼마나 빽빽하게 몰려 있나"를 뜻합니다. 확률은 높이에 폭을 곱한 넓이에서 나옵니다.',
+  int:'∫(인티그럴)은 "곡선 아래 넓이를 재라"는 기호로, 막대를 끝없이 잘게 나눠 더한 것(Σ)의 매끈한 판입니다. 3단계의 진한 부분, 첫 1시간 안의 넓이가 1,000번 중 565번입니다.',
+  zero:'폭이 0인 한 점의 넓이는 0입니다. 오해 ②에서 본 것처럼, 칸을 끝없이 좁히면 그 안에 드는 횟수도 0에 가까워집니다.'
+};
+document.querySelectorAll('.eq button').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.eq button').forEach(x=>x.classList.toggle('on',x===btn));$('fxOut').textContent=fx[btn.dataset.k]}));
+
+/* 그리기와 다시 그리기 */
+function redraw(){readCol();draw2();draw3();draw4()}
+setTab(0);draw2();say2();draw3();
+const ro=new ResizeObserver(()=>{draw2();draw3();draw4()});['cv2','cv3','cv4'].forEach(id=>ro.observe($(id)));
+const mo=new MutationObserver(redraw);mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redraw);
+if(document.fonts)document.fonts.ready.then(redraw);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>21. 어떤 검정을 쓸까 ① — 두 집단을 비교할 때</title>
+<meta name="claude:search" content="문과를 위한 확률·통계 시리즈 21편, 검정 고르기 지도의 첫 편. 한 표본·독립표본·대응표본 t검정과 짝꿍 비모수 검정(윌콕슨 부호순위, 맨-휘트니 U)을 케이스로 골라 보는 인터랙티브 학습 페이지. 갈림길 문답, 순위로 바꾸기, 튀는 값 실험, 케이스 연습 카드가 있다.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121419);--ink:light-dark(#171a22,#eef0f5);--sub:light-dark(#5b6273,#a5acbc);--line:light-dark(#dfe2ea,#2c313e);--card:light-dark(#ffffff,#1a1d25);--hl:#ffd54a;--ok:light-dark(#2a8a57,#4cc27e);--t:light-dark(#2f4fd8,#7d93ff);--t2:#f0a020;--band:light-dark(#2f4fd8,#26389c);--tint:light-dark(color-mix(in srgb,#2f4fd8 6%,#ffffff),color-mix(in srgb,#7d93ff 8%,#121419));--on:light-dark(#ffffff,#171a22);--grey:light-dark(#b9bfcc,#4a5161)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.7 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.wrap{max-width:1120px;margin:0 auto;padding:0 18px}
+p,li{max-width:64em}.txt p{max-width:38em}
+h1,h2,h3{font-weight:900;line-height:1.2;margin:0 0 .5em}
+h1{font-size:clamp(34px,5.4vw,54px)}h2{font-size:clamp(27px,4.6vw,40px)}h3{font-size:21px;line-height:1.35}
+a{color:var(--t);text-underline-offset:3px}
+small,.small{font-size:14px;color:var(--sub)}
+mark{background:linear-gradient(transparent 60%,var(--hl) 60%);color:inherit;padding:0 1px}
+:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+section{padding:60px 0}section.alt{background:var(--tint)}
+.stepno{color:var(--t);font-size:15px;font-weight:700;margin:0 0 6px}
+.band{background:var(--band);color:#fff;padding:34px 0 44px}
+.band a{color:#fff}
+.hero{display:grid;gap:26px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.hero{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);align-items:start}}
+.series{font-size:15px;font-weight:700;opacity:.92;margin:0 0 12px}
+.prev{font-size:15px;background:rgba(255,255,255,.14);border-radius:12px;padding:8px 12px;margin:0 0 16px}
+.band .lead{font-size:18px}
+.band .card{color:var(--ink)}
+nav.top{border-bottom:2px solid var(--line);background:var(--bg);z-index:20}
+@media(min-width:900px){nav.top{position:sticky;top:0}}
+nav.top .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:8px;padding-bottom:8px}
+nav.top a{flex:none;font-size:15px;font-weight:500;color:var(--sub);text-decoration:none;padding:9px 12px;border-radius:10px;min-height:44px;display:flex;align-items:center}
+nav.top a:hover{color:var(--ink);background:var(--tint)}
+.card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:20px}
+.grid2{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:820px){.grid2{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.grid3{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:760px){.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1040px){.grid3{grid-template-columns:repeat(3,minmax(0,1fr))}}
+button{font:inherit;color:inherit;cursor:pointer}
+.btn,.btn2,.chip{min-height:44px;border-radius:12px;padding:8px 16px;font-size:16px;font-weight:700;border:2px solid var(--ink)}
+.btn{background:var(--ink);color:var(--bg)}
+.btn2,.chip{background:transparent}
+.chip{border-color:var(--line);font-weight:500}
+.chip[aria-pressed=true],.btn2[aria-pressed=true]{background:var(--t);border-color:var(--t);color:var(--on)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.big{font-size:clamp(46px,7vw,56px);font-weight:900;color:var(--t);line-height:1.05}
+.say{border-left:5px solid var(--t);padding:6px 0 6px 16px;margin:18px 0;font-weight:500}
+.opts{display:grid;gap:8px;margin:12px 0}
+.opts button{text-align:left;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--card);padding:10px 14px;font-size:16px;line-height:1.5}
+.opts button.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card))}
+.opts button.no{border-color:var(--t);border-width:3px;background:color-mix(in srgb,var(--t) 10%,var(--card))}
+.opts button:disabled{cursor:default;color:inherit}
+.verdict{font-weight:900}.verdict.ok{color:var(--ok)}.verdict.no{color:var(--t)}
+.exp{margin-top:8px;font-size:16px}
+.q{font-weight:700;margin:0 0 4px}
+svg{display:block;width:100%;height:auto;overflow:visible}
+svg text{font-family:"Noto Sans KR",sans-serif;fill:var(--ink)}
+svg .halo{paint-order:stroke;stroke:var(--card);stroke-width:5px;stroke-linejoin:round}
+.fig{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:14px}
+.stats{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-top:12px}
+.stat{border:2px solid var(--line);border-radius:16px;padding:12px 14px;background:var(--card)}
+.stat b{display:block;font-size:26px;font-weight:900;line-height:1.2}
+.stat span{font-size:14px;color:var(--sub)}
+.tree .path{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.tree .path span{font-size:14px;border:2px solid var(--line);border-radius:999px;padding:4px 10px;color:var(--sub)}
+.leaf{border:3px solid var(--t);border-radius:18px;padding:16px;margin-top:6px}
+.leaf .nm{font-size:24px;font-weight:900;color:var(--t);line-height:1.3}
+.pairtag{display:inline-block;font-size:14px;font-weight:700;border-radius:8px;padding:2px 8px;background:var(--t2);color:#171a22;margin-right:6px}
+.myth .claim{font-weight:700;font-size:18px}
+table.t{border-collapse:collapse;width:100%;font-size:16px}
+table.t th,table.t td{border-bottom:2px solid var(--line);padding:10px 8px;text-align:left;vertical-align:top}
+table.t th{font-size:14px;color:var(--sub)}
+.scroll{overflow-x:auto}
+details.formula{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:6px 20px}
+details.formula summary{font-weight:900;font-size:21px;min-height:44px;display:flex;align-items:center;cursor:pointer}
+.fx{font-size:19px;margin:14px 0 6px;line-height:2}
+.sym{min-height:44px;min-width:44px;border-radius:10px;border:2px solid var(--t);background:transparent;color:var(--t);font-weight:900;font-size:18px;padding:2px 10px;margin:2px}
+.symout{font-size:16px;color:var(--sub);min-height:1.7em}
+.real{border:2px solid var(--line);border-radius:20px;padding:20px;background:var(--card)}
+.real .tag,.link .tag{font-size:14px;font-weight:700;color:var(--t);margin:0 0 6px}
+footer{border-top:2px solid var(--line);padding:30px 0 50px;color:var(--sub);font-size:14px}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:14px;color:var(--sub);margin-top:8px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:4px}
+.score{font-weight:900;color:var(--t)}
+@media(max-width:600px){table.t{font-size:15px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:2px solid var(--line)}table.t.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;font-size:14px;color:var(--sub)}}
+</style></head><body>
+<header class="band"><div class="wrap hero">
+<div>
+<p class="series">문과를 위한 확률·통계 · 21 · 어떤 검정을 쓸까 ①</p>
+<h1>21. 어떤 검정을 쓸까 ① — 두 집단을 비교할 때</h1>
+<p class="lead">평생교육원 글쓰기 강좌가 끝났습니다. 담당자 손에는 수강생 10명의 점수 기록이 있고, 묻고 싶은 것은 셋입니다. 기준보다 잘 썼나? 신청만 하고 기다린 사람들보다 잘 썼나? 강좌 전보다 나아졌나? <mark style="color:#171a22">질문이 바뀌면 꺼내는 검정도 바뀝니다.</mark></p>
+<p>이번 네 편은 계산을 배우는 편이 아닙니다. 케이스를 보고 "이건 ○○ 검정"이라고 고르는 감을 잡는 편입니다. 자, 먼저 하나 골라 볼까요?</p>
+<p class="small" style="color:#fff;opacity:.85">이 페이지의 숫자는 모두 설명용 가상 수치입니다.</p>
+</div>
+<div class="card"><p class="stepno">먼저 예측</p><div id="pred"></div></div>
+</div></header>
+<nav class="top" aria-label="단계"><div class="wrap" id="navlinks"></div></nav>
+
+<section id="s1" data-nav="1 질문 셋, 데이터 하나"><div class="wrap">
+<p class="stepno">1단계 · 질문 셋, 데이터 하나</p>
+<h2>같은 점수표로 세 가지를 물을 수 있다</h2>
+<div class="txt"><p>강좌의 점수표에는 수강생 10명의 첫날 점수와 마지막 날 점수, 그리고 다음 기수를 기다리는 대기자 10명의 점수가 있습니다. 버튼을 눌러 질문을 바꿔 보세요. 그림이 바뀌는 모양을 보면, 왜 검정이 달라지는지 눈에 들어옵니다.</p></div>
+<div class="row" id="q3b"></div>
+<div class="grid2" style="margin-top:8px">
+<div class="fig"><svg id="q3svg" role="img" aria-label="질문에 따라 바뀌는 점 그림"></svg><div class="legend" id="q3leg"></div></div>
+<div class="card" id="q3info"></div>
+</div>
+</div></section>
+
+<section id="s2" class="alt" data-nav="2 갈림길 두 개"><div class="wrap">
+<p class="stepno">2단계 · 갈림길 두 개</p>
+<h2>두 가지만 물으면 길이 갈린다</h2>
+<div class="grid2">
+<div class="txt"><p>세 검정을 외울 필요는 없습니다. 자료를 앞에 두고 딱 두 가지만 물으면 됩니다.</p>
+<p><b>첫째, 무엇과 비교하나?</b> 비교 상대가 "60점" 같은 정해진 숫자라면 한 표본, 다른 사람들의 점수라면 두 표본입니다.</p>
+<p><b>둘째, 두 묶음이 같은 사람인가?</b> 같은 사람을 두 번 쟀거나, 부부·쌍둥이·같은 동네처럼 하나씩 짝을 지어 모았다면 대응표본입니다. 짝이 없는 서로 다른 사람들이면 독립표본입니다.</p>
+<div class="say">아래 갈림길을 직접 따라가 보세요(넓은 화면에서는 옆). 도착하면 짝꿍 검정도 함께 나옵니다. 짝꿍이 무엇인지는 3단계에서 봅니다.</div></div>
+<div class="card tree" id="tr"></div>
+</div>
+</div></section>
+
+<section id="s3" data-nav="3 짝꿍: 순위로 바꾸기"><div class="wrap">
+<p class="stepno">3단계 · 짝꿍: 순위로 바꾸기</p>
+<h2>값 대신 등수만 남기면</h2>
+<div class="txt"><p>이번엔 두 동네 주민 8명씩의 아침 통근 시간입니다. 나 동네가 더 오래 걸리는 것 같습니다. 독립표본 t검정은 평균의 차이를 '자'로 잽니다. 그런데 나 동네의 마지막 한 사람이 52분이 아니라 150분이라면 어떻게 될까요? 장거리 출퇴근자 한 명이 끼는 일은 흔합니다.</p>
+<p>버튼으로 그 한 사람을 바꿔 보고, 아래 줄에서 <b>등수만 남긴 그림</b>도 함께 보세요.</p></div>
+<div class="row"><span class="small">나 동네 마지막 사람</span><button type="button" class="chip" data-o="52" aria-pressed="true">52분</button><button type="button" class="chip" data-o="150" aria-pressed="false">150분</button></div>
+<div class="fig"><svg id="rksvg" role="img" aria-label="통근 시간 점 그림과 등수 줄"></svg><div class="legend"><span><i style="background:var(--t2)"></i>가 동네(동그라미)</span><span><i style="background:var(--t);border-radius:2px"></i>나 동네(네모)</span></div></div>
+<div class="stats" id="rkst"></div>
+<div class="txt" style="margin-top:18px"><p>150분 한 명이 들어오자 나 동네 평균은 크게 뛰는데, t검정의 판정은 오히려 약해집니다. 튀는 값이 평균의 차이보다 '자'(흩어짐)를 더 크게 늘리기 때문입니다. 반면 등수 줄은 꿈쩍도 하지 않습니다. 52분이든 150분이든 꼴찌는 꼴찌니까요.</p>
+<p>이렇게 <mark>값을 등수로 바꾼 뒤 같은 질문을 하는 검정</mark>을 비모수 검정이라고 합니다. 등수로 바꾼 다음에는 <a href="https://claude.ai/artifact/B4KaEpCh7Hx9KrsYzZpxKY">t검정 편</a>에서 했던 이름표 섞기와 같은 생각으로 판정합니다. 세 검정마다 짝꿍이 하나씩 있습니다.</p></div>
+<div class="scroll"><table class="t stack" style="margin-top:8px"><thead><tr><th>질문</th><th>t검정 (모수)</th><th>짝꿍 (비모수)</th><th>등수를 매기는 곳</th></tr></thead><tbody>
+<tr><td>정해진 숫자와 비교</td><td>한 표본 t검정</td><td>윌콕슨 부호순위 검정</td><td>기준과의 차이에 등수</td></tr>
+<tr><td>다른 사람들과 비교</td><td>독립표본 t검정</td><td>맨-휘트니 U 검정 (윌콕슨 순위합)</td><td>두 묶음을 한 줄로 세워 등수</td></tr>
+<tr><td>같은 사람의 전후 비교</td><td>대응표본 t검정</td><td>윌콕슨 부호순위 검정</td><td>사람마다 전후 차이에 등수</td></tr>
+</tbody></table></div>
+</div></section>
+
+<section id="s4" class="alt" data-nav="4 갈아타는 신호"><div class="wrap">
+<p class="stepno">4단계 · 갈아타는 신호</p>
+<h2>언제 짝꿍으로 갈아탈까</h2>
+<div class="txt"><p>t검정은 "평균이 종 모양으로 흔들린다"는 전제 위에 서 있습니다. 사람이 아주 많으면 <a href="https://claude.ai/artifact/JTVvnhnscvTT4RHA8qtB69">정규분포 ② 편</a>의 이유로 대개 이 전제가 맞습니다. 하지만 사람이 적은데 아래 신호가 보이면 짝꿍을 먼저 떠올리세요.</p></div>
+<div class="grid3" id="signals" style="margin:14px 0 26px"></div>
+<div class="txt"><p>정말 그럴까요? 두 세계에서 10명씩 두 묶음을 1,000번 뽑아, 진짜 차이를 두 검정이 몇 번 잡는지 세 봅니다. 두 세계 모두 진짜로 차이가 있는 세계입니다.</p></div>
+<div class="row"><button type="button" class="chip" data-w="n" aria-pressed="true">종 모양 세계</button><button type="button" class="chip" data-w="l" aria-pressed="false">꼬리 긴 세계</button><button type="button" class="btn" id="simgo">1,000번 돌려 보기</button></div>
+<div class="fig" id="simbox"><svg id="simsvg" role="img" aria-label="두 검정이 진짜 차이를 잡은 횟수 막대"></svg></div>
+<div class="txt" style="margin-top:14px"><p>2만 번씩 돌려 1,000번 기준으로 환산하면, 종 모양 세계에서는 t검정이 약 720번, 맨-휘트니가 약 670번 잡습니다. t검정이 조금 낫습니다. 꼬리 긴 세계에서는 t검정이 약 320번, 맨-휘트니가 약 440번으로 뒤집힙니다.</p></div>
+<div class="say">신호가 없으면 t검정, 신호가 보이면 짝꿍. 어느 쪽을 쓸지는 결과를 보기 전에 정합니다. 그 이유는 6단계에서 봅니다.</div>
+</div></section>
+
+<section id="s5" data-nav="5 케이스 연습"><div class="wrap">
+<p class="stepno">5단계 · 케이스 연습</p>
+<h2>일곱 가지 케이스, 하나씩 골라 보기</h2>
+<div class="txt"><p>순서는 늘 같습니다. 무엇과 비교하나? 같은 사람인가? 갈아타는 신호가 있나?</p></div>
+<p id="csc" class="small" style="font-size:16px;color:var(--ink)"></p>
+<div class="grid2" id="cs"></div>
+</div></section>
+
+<section id="s6" class="alt" data-nav="6 흔한 오해"><div class="wrap">
+<p class="stepno">6단계 · 흔한 오해</p>
+<h2>고를 때 자주 하는 착각</h2>
+<div class="grid3" id="my"></div>
+</div></section>
+
+<section id="s7" data-nav="7 정리"><div class="wrap">
+<p class="stepno">7단계 · 정리</p>
+<h2>두 집단을 비교할 때, 세 질문</h2>
+<div class="grid2">
+<div class="txt">
+<p><b>1. 무엇과 비교하나?</b> 정해진 숫자면 한 표본, 다른 사람들이면 두 표본.</p>
+<p><b>2. 같은 사람인가?</b> 같은 사람이나 짝지은 쌍이면 대응표본, 아니면 독립표본.</p>
+<p><b>3. 갈아타는 신호가 있나?</b> 사람이 적은데 꼬리가 길거나, 튀는 값이 있거나, 처음부터 등수라면 짝꿍 비모수로.</p>
+<div class="say">고르는 일은 자료를 모으기 전, 질문을 정할 때 끝내 둡니다. 결과를 보고 고르면 5% 약속이 깨집니다.</div>
+</div>
+<div class="scroll"><table class="t stack"><thead><tr><th>갈림길</th><th>신호 없음</th><th>신호 있음</th></tr></thead><tbody>
+<tr><td>정해진 숫자와</td><td>한 표본 t</td><td>윌콕슨 부호순위</td></tr>
+<tr><td>다른 사람들과</td><td>독립표본 t</td><td>맨-휘트니 U</td></tr>
+<tr><td>같은 사람 전후</td><td>대응표본 t</td><td>윌콕슨 부호순위</td></tr>
+</tbody></table></div>
+</div>
+<div class="grid3" style="margin-top:26px">
+<div class="real link"><p class="tag">다른 편과 잇기 · <a href="https://claude.ai/artifact/B4KaEpCh7Hx9KrsYzZpxKY">t검정 편</a></p><h3>이름표 섞기를 등수로</h3><p>t검정 편에서는 토론식·강의식 두 반의 이름표를 섞어, "반이 아무 상관 없는 세계"에서 차이가 얼마나 흔한지 봤습니다. 맨-휘트니 U 검정은 같은 일을 점수 대신 등수로 합니다. 등수는 1부터 16까지 늘 같은 숫자라서, 섞었을 때 나올 수 있는 결과를 미리 다 세어 둘 수 있습니다.</p></div>
+<div class="real"><p class="tag">이름·역사 카드</p><h3>살충제 실험실에서 나온 등수 검정</h3><p>화학자 프랭크 윌콕슨은 살충제 실험 자료를 빨리 판정할 방법이 필요했습니다. 1945년 그는 네 쪽짜리 짧은 논문에서, 짝이 없는 두 묶음과 짝지은 쌍을 각각 등수로 비교하는 두 방법을 내놓았습니다. 오늘날의 순위합 검정과 부호순위 검정입니다. 2년 뒤 맨과 휘트니가 같은 생각을 따로 정리해, 짝이 없는 쪽에는 두 이름이 함께 붙었습니다.</p><p class="small">출처: Wilcoxon, F. (1945). Individual Comparisons by Ranking Methods. <i>Biometrics Bulletin</i>, 1(6), 80–83. / Mann, H. B. &amp; Whitney, D. R. (1947). <i>Annals of Mathematical Statistics</i>, 18(1), 50–60.</p></div>
+<div class="real"><p class="tag">다음 편</p><h3>② 셋 이상을 비교할 때</h3><p>묶음이 셋이 되면 갈림길이 하나 늘어납니다. 일원·반복측정·이원 분산분석, 그리고 짝꿍인 크루스칼-월리스와 프리드먼 검정을 고르는 법을 봅니다.</p><p><a href="https://claude.ai/artifact/UJEuknPwqPBnmtEXPnJyXC">22. 어떤 검정을 쓸까 ② 보러 가기 →</a></p></div>
+</div>
+</div></section>
+
+<section class="alt"><div class="wrap">
+<details class="formula"><summary>수식으로 번역하면</summary>
+<div class="fxwrap">
+<p>3단계의 통근 시간을 맨-휘트니 U로 바꾸는 계산입니다(나 동네 마지막 사람이 52분이든 150분이든 같습니다). 두 동네 16명을 한 줄로 세우면, 가 동네 8명의 등수는 1, 2, 3, 4, 5, 6, 8, 10등입니다.</p>
+<p class="fx"><button type="button" class="sym" data-exp="R₁: 가 동네 8명의 등수를 모두 더한 값. 1+2+3+4+5+6+8+10 = 39.">R₁</button> = 39,&nbsp;&nbsp;<button type="button" class="sym" data-exp="U: 가 동네가 이길 수 있는 가장 작은 경우에서 얼마나 벗어났나. 가 동네가 1~8등을 다 차지하면 등수 합이 36이라 U = 0이 됩니다.">U</button> = <button type="button" class="sym" data-exp="R₁: 가 동네 등수 합 39.">R₁</button> − <button type="button" class="sym" data-exp="n₁: 가 동네 사람 수 8명. n₁(n₁+1)÷2 = 8×9÷2 = 36은 가 동네가 1~8등을 모두 차지했을 때의 등수 합.">n₁</button>(n₁+1)÷2 = 39 − 36 = 3</p>
+<p class="fx">이름표를 섞은 세계에서 U가 3 이하(또는 반대쪽 끝)로 나올 확률 = 0.0011 → 1,000번 중 약 1번</p>
+<p class="fx">t검정은 3단계의 <b>t = 평균 차이 ÷ 자</b>입니다. 52분일 때 12.75 ÷ 2.82 ≈ 4.52, 150분일 때 25.0 ÷ 13.7 ≈ 1.82로 작아집니다.</p>
+<p class="symout" aria-live="polite">기호를 누르면 본문의 어느 숫자인지 알려 드려요.</p>
+</div>
+</details>
+</div></section>
+<footer><div class="wrap"><p>이 페이지의 숫자(강좌 점수, 통근 시간, 모의실험 세계)는 모두 설명용 가상 수치입니다. 모의실험 숫자는 페이지와 같은 조건으로 2만 번 돌려 1,000번 기준으로 환산했습니다.</p><p>문과를 위한 확률·통계 · 21 · 어떤 검정을 쓸까 ① 두 집단을 비교할 때</p></div></footer>
+
+
+
+<script>{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function gauss(r){let u=0;while(!u)u=r();const v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+function lgam(x){const c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,0.1208650973866179e-2,-0.5395239384953e-5];let y=x,t=x+5.5;t-=(x+0.5)*Math.log(t);let s=1.000000000190015;for(const k of c)s+=k/++y;return -t+Math.log(2.5066282746310005*s/x)}
+function betacf(a,b,x){const T=1e-30;let qab=a+b,qap=a+1,qam=a-1,c=1,d=1-qab*x/qap;if(Math.abs(d)<T)d=T;d=1/d;let h=d;for(let m=1;m<=300;m++){const m2=2*m;let aa=m*(b-m)*x/((qam+m2)*(a+m2));d=1+aa*d;if(Math.abs(d)<T)d=T;c=1+aa/c;if(Math.abs(c)<T)c=T;d=1/d;h*=d*c;aa=-(a+m)*(qab+m)*x/((a+m2)*(qap+m2));d=1+aa*d;if(Math.abs(d)<T)d=T;c=1+aa/c;if(Math.abs(c)<T)c=T;d=1/d;const del=d*c;h*=del;if(Math.abs(del-1)<3e-13)break}return h}
+function ibeta(x,a,b){if(x<=0)return 0;if(x>=1)return 1;const bt=Math.exp(lgam(a+b)-lgam(a)-lgam(b)+a*Math.log(x)+b*Math.log(1-x));return x<(a+1)/(a+b+2)?bt*betacf(a,b,x)/a:1-bt*betacf(b,a,1-x)/b}
+const tp2=(t,df)=>ibeta(df/(df+t*t),df/2,.5);
+function gammq(a,x){if(x<=0)return 1;if(x<a+1){let ap=a,s=1/a,d=s;for(let n=0;n<1000;n++){ap++;d*=x/ap;s+=d;if(Math.abs(d)<Math.abs(s)*1e-15)break}return Math.max(0,1-s*Math.exp(-x+a*Math.log(x)-lgam(a)))}let b=x+1-a,c=1e300,d=1/b,h=d;for(let i=1;i<1000;i++){const an=-i*(i-a);b+=2;d=an*d+b;if(Math.abs(d)<1e-300)d=1e-300;c=b+an/c;if(Math.abs(c)<1e-300)c=1e-300;d=1/d;const del=d*c;h*=del;if(Math.abs(del-1)<1e-15)break}return Math.exp(-x+a*Math.log(x)-lgam(a))*h}
+const chi2p=(x,k)=>gammq(k/2,x/2);
+const fp=(F,d1,d2)=>ibeta(d2/(d2+d1*F),d2/2,d1/2);
+const mean=a=>a.reduce((s,v)=>s+v,0)/a.length;
+const vari=a=>{const m=mean(a);return a.reduce((s,v)=>s+(v-m)**2,0)/(a.length-1)};
+function ttest(a,b){const n1=a.length,n2=b.length,sp=((n1-1)*vari(a)+(n2-1)*vari(b))/(n1+n2-2),t=(mean(b)-mean(a))/Math.sqrt(sp*(1/n1+1/n2));return{t,p:tp2(t,n1+n2-2)}}
+function ranks(v){const idx=v.map((x,i)=>[x,i]).sort((p,q)=>p[0]-q[0]),r=new Array(v.length);for(let i=0;i<idx.length;){let j=i;while(j+1<idx.length&&idx[j+1][0]===idx[i][0])j++;const rr=(i+j)/2+1;for(let k=i;k<=j;k++)r[idx[k][1]]=rr;i=j+1}return r}
+function mwU(a,b){const r=ranks(a.concat(b)),n1=a.length;let R=0;for(let i=0;i<n1;i++)R+=r[i];const U1=R-n1*(n1+1)/2;return{R,U:Math.min(U1,n1*b.length-U1)}}
+const _mw={};
+function mwP(U,n1,n2){const key=n1+','+n2;if(!_mw[key]){const T=[];for(let n=0;n<=n1;n++){T[n]=[];for(let m=0;m<=n2;m++){if(!n||!m){T[n][m]=[1];continue}const A=T[n-1][m],B=T[n][m-1],len=n*m+1,c=new Array(len);for(let u=0;u<len;u++)c[u]=(u-m>=0&&u-m<A.length?A[u-m]:0)+(u<B.length?B[u]:0);T[n][m]=c}}_mw[key]=T[n1][n2]}const d=_mw[key],tot=d.reduce((s,v)=>s+v,0);let cum=0;for(let u=0;u<=Math.floor(U+1e-9);u++)cum+=d[u];return Math.min(1,2*cum/tot)}
+const lf=n=>n<2?0:lgam(n+1);
+function fisher(a,b,c,d){const r1=a+b,r2=c+d,c1=a+c,n=r1+r2,lp=x=>lf(r1)+lf(r2)+lf(c1)+lf(n-c1)-lf(n)-lf(x)-lf(r1-x)-lf(c1-x)-lf(r2-c1+x),p0=lp(a);let s=0;for(let x=Math.max(0,c1-r2);x<=Math.min(r1,c1);x++){const q=lp(x);if(q<=p0+1e-7)s+=Math.exp(q)}return Math.min(1,s)}
+function chi22(a,b,c,d){const n=a+b+c+d,r=[a+b,c+d],k=[a+c,b+d],o=[[a,b],[c,d]],E=[];let x=0;for(let i=0;i<2;i++)for(let j=0;j<2;j++){const e=r[i]*k[j]/n;E.push(e);x+=(o[i][j]-e)**2/e}return{x,p:chi2p(x,1),E}}
+function pearson(x,y){const mx=mean(x),my=mean(y);let sxy=0,sx=0,sy=0;for(let i=0;i<x.length;i++){sxy+=(x[i]-mx)*(y[i]-my);sx+=(x[i]-mx)**2;sy+=(y[i]-my)**2}return sxy/Math.sqrt(sx*sy)}
+const spearman=(x,y)=>pearson(ranks(x),ranks(y));
+function per1000(p){const n=p*1000;return n<0.5?'1번 미만':'약 '+Math.round(n).toLocaleString('ko-KR')+'번'}
+const fmt=(v,d=2)=>Number(v).toFixed(d);
+function sw(el){return Math.max(280,el.clientWidth||320)}
+function watch(el,fn){const ro=new ResizeObserver(()=>fn());ro.observe(el);return ro}
+
+/* 확인 문제 */
+function quiz(el,d,onAnswer){
+  el.innerHTML=(d.q?`<p class="q">${d.q}</p>`:'')+`<div class="opts">${d.opts.map((o,i)=>`<button type="button" data-i="${i}">${o}</button>`).join('')}</div><div class="exp" hidden></div>`;
+  const bs=$$('button',el),ex=$('.exp',el);
+  bs.forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.i,ok=i===d.ans;
+    bs.forEach((x,j)=>{x.disabled=true;if(j===d.ans)x.classList.add('ok');});
+    if(!ok)b.classList.add('no');
+    bs[d.ans].insertAdjacentText('afterbegin','✓ ');if(!ok)b.insertAdjacentText('afterbegin','✗ ');
+    ex.hidden=false;ex.innerHTML=`<span class="verdict ${ok?'ok':'no'}">${ok?'맞았어요.':'아쉬워요. 정답은 ✓ 표시한 것.'}</span> ${d.exp}`;
+    onAnswer&&onAnswer(ok)}));
+}
+/* 케이스 카드 묶음 */
+function cases(el,list,opts,scoreEl){
+  let done=0,right=0;
+  el.innerHTML=list.map((c,i)=>`<div class="card"><p class="small" style="margin:0 0 4px">케이스 ${i+1}</p><div class="cq"></div></div>`).join('');
+  const upd=()=>{if(scoreEl)scoreEl.innerHTML=`고른 케이스 <b>${done}</b> / ${list.length} · 처음 고른 답으로 맞힌 케이스 <span class="score">${right}</span>`};
+  $$('.cq',el).forEach((q,i)=>quiz(q,{q:list[i].q,opts:list[i].opts||opts,ans:(list[i].opts||opts).indexOf(list[i].a),exp:list[i].exp},ok=>{done++;if(ok)right++;upd()}));
+  upd();
+}
+/* 흔한 오해 */
+function myths(el,list){
+  el.innerHTML=list.map(m=>`<div class="card myth"><p class="small" style="margin:0 0 4px">맞는 말일까요?</p><p class="claim">“${m.claim}”</p><div class="row"><button type="button" class="btn2" data-v="1">맞다</button><button type="button" class="btn2" data-v="0">아니다</button></div><div class="exp" hidden></div></div>`).join('');
+  $$('.myth',el).forEach((c,i)=>{$$('button',c).forEach(b=>b.addEventListener('click',()=>{$$('button',c).forEach(x=>x.setAttribute('aria-pressed',x===b));const ex=$('.exp',c);ex.hidden=false;const ok=b.dataset.v==='0';ex.innerHTML=`<span class="verdict ${ok?'ok':'no'}">${ok?'맞아요, 틀린 말이에요.':'아니에요, 틀린 말이에요.'}</span> ${list[i].exp}`;list[i].after&&list[i].after(c)}))});
+}
+/* 갈림길 */
+function tree(el,N,start){
+  let path=[];
+  const draw=id=>{const n=N[id];
+    let h=`<div class="path">${path.map(p=>`<span>${p}</span>`).join('')}</div>`;
+    if(n.leaf){h+=`<div class="leaf"><p class="small" style="margin:0">도착</p><div class="nm">${n.name}</div>${n.pair?`<p style="margin:8px 0 0"><span class="pairtag">짝꿍</span>${n.pair}</p>`:''}${n.note?`<p class="small" style="margin:8px 0 0;color:var(--ink)">${n.note}</p>`:''}${n.link?`<p style="margin:8px 0 0;font-size:15px">${n.link}</p>`:''}</div>`}
+    else h+=`<p class="q" style="font-size:19px">${n.q}</p>${n.hint?`<p class="small" style="margin:0 0 6px">${n.hint}</p>`:''}<div class="opts">${n.opts.map((o,i)=>`<button type="button" data-i="${i}">${o[0]}</button>`).join('')}</div>`;
+    h+=`<div class="row">${path.length?'<button type="button" class="btn2" data-back>한 칸 뒤로</button><button type="button" class="btn2" data-reset>처음부터</button>':''}</div>`;
+    el.innerHTML=h;
+    $$('.opts button',el).forEach(b=>b.addEventListener('click',()=>{const o=n.opts[+b.dataset.i];hist.push(id);path.push(o[0].replace(/<[^>]+>/g,''));draw(o[1])}));
+    const bk=$('[data-back]',el);bk&&bk.addEventListener('click',()=>{path.pop();draw(hist.pop())});
+    const rs=$('[data-reset]',el);rs&&rs.addEventListener('click',()=>{path=[];hist=[];draw(start)});
+  };
+  let hist=[];draw(start);
+}
+/* 수식 기호 */
+$$('.sym').forEach(b=>b.addEventListener('click',()=>{const o=b.closest('.fxwrap').querySelector('.symout');o.textContent=b.dataset.exp;$$('.sym',b.closest('.fxwrap')).forEach(x=>x.setAttribute('aria-pressed',x===b))}));
+/* 단계 내비 */
+{const nav=$('#navlinks');if(nav)nav.innerHTML=$$('section[data-nav]').map(s=>`<a href="#${s.id}">${s.dataset.nav}</a>`).join('')}
+/* 좁은 표 라벨 */
+$$('table.stack').forEach(t=>{const hs=$$('thead th',t).map(h=>h.textContent);$$('tbody tr',t).forEach(r=>$$('td',r).forEach((c,i)=>c.dataset.l=hs[i]||''))});
+
+
+quiz($('#pred'),{q:'수강생 10명이 강좌 첫날과 마지막 날 같은 글쓰기 시험을 봤습니다. "점수가 올랐다"고 말해도 되는지 보려면 어떤 검정을 써야 할까요?',opts:['독립표본 t검정 — 첫날 묶음과 마지막 날 묶음을 비교','대응표본 t검정 — 한 사람씩 전후 차이를 본다','한 표본 t검정 — 마지막 날 평균을 60점과 비교'],ans:1,exp:'같은 10명을 두 번 잰 자료라서, 사람마다 "얼마나 올랐나"를 먼저 구해 봅니다. 왜 그래야 하는지는 1단계 그림에서, 독립표본으로 하면 무슨 일이 생기는지는 6단계에서 봅니다.'});
+
+const pre=[48,55,62,41,70,58,52,66,45,59],dif=[8,6,5,9,4,7,3,6,8,7],post=pre.map((v,i)=>v+dif[i]),wait=[50,57,63,44,68,54,49,61,58,47];
+const V={a:{b:'정해진 기준과 비교',t:'한 표본 t검정',q:'수강생의 마지막 날 평균(61.9점)이 성인 평균 60점(가상)보다 높은가?',d:'비교 상대가 사람이 아니라 숫자 하나입니다. 그 숫자는 흔들리지 않으니, 흔들리는 쪽은 수강생 평균 하나뿐입니다.',l:'<a href="https://claude.ai/artifact/59JQXqi5BwbBx8zxwzwDcS">t분포 편</a>의 "흔들리는 자"를 씁니다.'},
+b:{b:'다른 사람들과 비교',t:'독립표본 t검정',q:'수강생(61.9점)이 대기자(55.1점)보다 잘 썼나?',d:'서로 다른 20명입니다. 짝이 없으니 두 묶음의 평균이 각자 흔들리고, 차이는 그 두 흔들림을 모두 떠안습니다.',l:'<a href="https://claude.ai/artifact/B4KaEpCh7Hx9KrsYzZpxKY">t검정 편</a>의 기본형입니다.'},
+c:{b:'같은 사람의 전후 비교',t:'대응표본 t검정',q:'수강생 한 사람 한 사람이 첫날보다 나아졌나?',d:'같은 사람을 이은 선을 보세요. 사람마다 출발점은 41점부터 70점까지 제각각이지만, 선은 모두 오른쪽으로 기웁니다. 사람 차이를 빼고 "올라간 폭"만 보면 신호가 또렷해집니다.',l:'<a href="https://claude.ai/artifact/B4KaEpCh7Hx9KrsYzZpxKY">t검정 편</a> 7단계 "같은 사람을 두 번 재면"과 같은 생각입니다.'}};
+let view='a';
+$('#q3b').innerHTML=Object.entries(V).map(([k,v])=>`<button type="button" class="chip" data-v="${k}" aria-pressed="${k==='a'}">${v.b}</button>`).join('');
+$$('#q3b .chip').forEach(b=>b.addEventListener('click',()=>{view=b.dataset.v;$$('#q3b .chip').forEach(x=>x.setAttribute('aria-pressed',x===b));drawQ3()}));
+function drawQ3(){const s=$('#q3svg'),W=sw(s),H=240,L=92,R=W-18,x=v=>L+(v-38)/(78-38)*(R-L);
+ let h='';const ax=y=>{let a=`<line x1="${L}" x2="${R}" y1="${y}" y2="${y}" stroke="var(--line)" stroke-width="2"/>`;for(let v=40;v<=75;v+=5)a+=`<text x="${x(v)}" y="${y+20}" font-size="14" text-anchor="middle" fill="var(--sub)">${v}</text>`;return a};
+ const circ=(v,y,f)=>`<circle cx="${x(v)}" cy="${y}" r="7" fill="${f}" stroke="var(--card)" stroke-width="1.5"/>`,sq=(v,y,f)=>`<rect x="${x(v)-7}" y="${y-7}" width="14" height="14" rx="2" fill="${f}" stroke="var(--card)" stroke-width="1.5"/>`;
+ const lab=(t,y)=>`<text x="4" y="${y+5}" font-size="15" font-weight="700">${t}</text>`,mk=(v,y,t)=>`<path d="M${x(v)} ${y-16}l-7 -10h14z" fill="var(--ink)"/><text class="halo" x="${x(v)}" y="${y-30}" font-size="14" text-anchor="middle" font-weight="700">${t}</text>`;
+ let leg='';
+ if(view==='a'){h+=ax(190)+lab('마지막 날',130)+`<line x1="${x(60)}" x2="${x(60)}" y1="70" y2="185" stroke="var(--t2)" stroke-width="3" stroke-dasharray="6 5"/><text class="halo" x="${x(60)}" y="62" font-size="14" text-anchor="middle" font-weight="700">기준 60점</text>`+post.map(v=>circ(v,130,'var(--t)')).join('')+mk(mean(post),130,'평균 61.9');leg='<span><i style="background:var(--t)"></i>수강생 마지막 날</span><span>점선 = 정해진 기준</span>'}
+ if(view==='b'){h+=ax(200)+lab('수강생',90)+lab('대기자',160)+post.map(v=>circ(v,90,'var(--t)')).join('')+wait.map(v=>sq(v,160,'var(--t2)')).join('')+mk(mean(post),90,'61.9')+mk(mean(wait),160,'55.1');leg='<span><i style="background:var(--t)"></i>수강생(동그라미)</span><span><i style="background:var(--t2);border-radius:2px"></i>대기자(네모)</span>'}
+ if(view==='c'){h+=ax(200)+lab('첫날',70)+lab('마지막 날',160)+pre.map((v,i)=>`<line x1="${x(v)}" y1="70" x2="${x(post[i])}" y2="160" stroke="var(--grey)" stroke-width="2"/>`).join('')+pre.map(v=>circ(v,70,'var(--grey)')).join('')+post.map(v=>circ(v,160,'var(--t)')).join('');leg='<span><i style="background:var(--grey)"></i>첫날</span><span><i style="background:var(--t)"></i>마지막 날</span><span>선 = 같은 사람</span>'}
+ s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.innerHTML=h;$('#q3leg').innerHTML=leg;
+ const v=V[view];$('#q3info').innerHTML=`<p class="small" style="margin:0">이 질문에 맞는 검정</p><p class="big" style="font-size:34px">${v.t}</p><p><b>${v.q}</b></p><p>${v.d}</p><p class="small" style="color:var(--ink)">${v.l}</p>`}
+watch($('#q3svg'),drawQ3);
+
+tree($('#tr'),{
+ s:{q:'비교 상대는 무엇인가요?',opts:[['정해진 숫자(기준값, 목표치, 전국 평균 등)','one'],['다른 묶음의 사람들(또는 같은 사람의 다른 때)','two']]},
+ two:{q:'두 묶음이 같은 사람인가요?',hint:'같은 사람을 두 번 쟀거나, 부부·쌍둥이처럼 하나씩 짝지어 모았나요?',opts:[['예, 같은 사람이거나 짝지은 쌍','pair'],['아니요, 서로 다른 사람들','ind']]},
+ one:{leaf:1,name:'한 표본 t검정',pair:'윌콕슨 부호순위 검정',note:'예: 신입생 30명의 독서량이 전국 평균 연 8권과 다른가?'},
+ pair:{leaf:1,name:'대응표본 t검정',pair:'윌콕슨 부호순위 검정',note:'사람마다 전후 차이를 먼저 구하면, 결국 "차이들의 평균이 0과 다른가"라는 한 표본 문제가 됩니다. 그래서 짝꿍이 한 표본과 같습니다.'},
+ ind:{leaf:1,name:'독립표본 t검정',pair:'맨-휘트니 U 검정',note:'예: 무작위로 나눈 두 반의 토론 점수 비교.'}},'s');
+
+const A=[22,25,28,30,31,33,35,38],B0=[34,37,40,42,44,46,49,52];let last=52;
+$$('[data-o]').forEach(b=>b.addEventListener('click',()=>{last=+b.dataset.o;$$('[data-o]').forEach(x=>x.setAttribute('aria-pressed',x===b));drawRk()}));
+function drawRk(){const B=B0.slice(0,7).concat(last),s=$('#rksvg'),W=sw(s),H=250,L=16,R=W-16,mx=last>100?160:60,x=v=>L+(v-15)/(mx-15)*(R-L);
+ let h=`<text x="${L}" y="18" font-size="14" fill="var(--sub)">통근 시간(분)</text><line x1="${L}" x2="${R}" y1="96" y2="96" stroke="var(--line)" stroke-width="2"/>`;
+ const step=mx>100?20:10;for(let v=20;v<=mx;v+=step)h+=`<text x="${x(v)}" y="116" font-size="14" text-anchor="middle" fill="var(--sub)">${v}</text>`;
+ h+=A.map(v=>`<circle cx="${x(v)}" cy="50" r="7" fill="var(--t2)" stroke="var(--card)" stroke-width="1.5"/>`).join('')+B.map(v=>`<rect x="${x(v)-7}" y="${66}" width="14" height="14" rx="2" fill="var(--t)" stroke="var(--card)" stroke-width="1.5"/>`).join('');
+ h+=`<text class="halo" x="${x(last)}" y="${last>100?60:96-40}" font-size="14" text-anchor="${last>100?'end':'middle'}" font-weight="700">${last>100?'150분 →':''}</text>`;
+ const all=A.map(v=>[v,0]).concat(B.map(v=>[v,1])).sort((p,q)=>p[0]-q[0]),gx=i=>L+12+i*(R-L-24)/15;
+ h+=`<text x="${L}" y="160" font-size="14" fill="var(--sub)">등수만 남기면 (1등 = 가장 짧음)</text>`;
+ h+=all.map((p,i)=>(p[1]?`<rect x="${gx(i)-8}" y="180" width="16" height="16" rx="2" fill="var(--t)"/>`:`<circle cx="${gx(i)}" cy="188" r="8" fill="var(--t2)"/>`)+`<text x="${gx(i)}" y="222" font-size="14" text-anchor="middle">${i+1}</text>`).join('');
+ s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.innerHTML=h;
+ const t=ttest(A,B),u=mwU(A,B),pu=mwP(u.U,8,8),dec=p=>p<.05?'5% 기준으로 우연 아님':'5% 기준으로는 판정 못 함';
+ $('#rkst').innerHTML=`<div class="stat"><span>평균 차이</span><b>${fmt(mean(B)-mean(A),1)}분</b><span>나 동네 평균 ${fmt(mean(B),1)}분</span></div><div class="stat"><span>독립표본 t검정 · 우연이라면</span><b style="color:var(--t)">${per1000(t.p)}</b><span>1,000번 중 · ${dec(t.p)}</span></div><div class="stat"><span>맨-휘트니 U · 우연이라면</span><b style="color:var(--t)">${per1000(pu)}</b><span>1,000번 중 · ${dec(pu)}</span></div>`}
+watch($('#rksvg'),drawRk);
+
+const SG=[['꼬리가 길다','소득, 대기 시간, 집값처럼 대부분은 작고 몇몇이 아주 큰 값','M4 40 L4 10 L14 10 L14 40 M16 40 L16 22 L26 22 L26 40 M28 40 L28 30 L38 30 L38 40 M40 40 L40 35 L50 35 L50 40 M52 40 L52 37 L62 37 L62 40 M64 40 L64 38 L96 38 L96 40'],['튀는 값이 있다','150분 통근자, 한 명만 극단적으로 매긴 별점처럼 몇 개가 동떨어진 값','C'],['처음부터 등수다','베스트셀러 순위, 심사위원이 매긴 1등~10등처럼 값이 아니라 순서인 자료','R'],['사람이 아주 적고 모양을 모른다','다섯 명, 여섯 명뿐이라 종 모양인지 확인할 길이 없을 때','F']];
+$('#signals').innerHTML=SG.map(g=>{let icon;if(g[2]==='C')icon='<line x1="4" y1="30" x2="96" y2="30" stroke="var(--line)" stroke-width="2"/>'+[10,16,20,26,30,35].map(v=>`<circle cx="${v}" cy="22" r="4" fill="var(--t)"/>`).join('')+'<circle cx="90" cy="22" r="5" fill="var(--t2)"/>';else if(g[2]==='R')icon=['1','2','3','4'].map((v,i)=>`<text x="${12+i*24}" y="32" font-size="20" font-weight="900" fill="var(--t)">${v}</text>`).join('');else if(g[2]==='F')icon='<line x1="4" y1="30" x2="96" y2="30" stroke="var(--line)" stroke-width="2"/>'+[20,45,52,80].map(v=>`<circle cx="${v}" cy="22" r="5" fill="var(--t)"/>`).join('');else icon=`<path d="${g[2]}" fill="var(--t)"/>`;return `<div class="card"><svg viewBox="0 0 100 44" style="max-width:150px" aria-hidden="true">${icon}</svg><h3 style="margin-top:10px">${g[0]}</h3><p style="margin:0">${g[1]}</p></div>`}).join('');
+
+let world='n',res=null;
+$$('[data-w]').forEach(b=>b.addEventListener('click',()=>{world=b.dataset.w;$$('[data-w]').forEach(x=>x.setAttribute('aria-pressed',x===b));res=null;drawSim()}));
+$('#simgo').addEventListener('click',()=>{const r=rng(world==='n'?101:202);let ct=0,cm=0;for(let k=0;k<1000;k++){let a=[],b=[];for(let i=0;i<10;i++){if(world==='n'){a.push(50+10*gauss(r));b.push(62+10*gauss(r))}else{a.push(20*Math.exp(gauss(r)));b.push(50*Math.exp(gauss(r)))}}if(ttest(a,b).p<.05)ct++;if(mwU(a,b).U<=23)cm++}res=[ct,cm];drawSim()});
+function drawSim(){const s=$('#simsvg'),W=sw(s),H=150,L=118,R=W-60,x=v=>L+v/1000*(R-L);
+ const rows=[['t검정',res?res[0]:null,'var(--t)'],['맨-휘트니',res?res[1]:null,'var(--t2)']];
+ let h=`<text x="0" y="16" font-size="14" fill="var(--sub)">${world==='n'?'종 모양 세계':'꼬리 긴 세계'} · 10명 대 10명 · 진짜 차이 있음</text>`;
+ rows.forEach((r,i)=>{const y=40+i*50;h+=`<text x="0" y="${y+22}" font-size="15" font-weight="700">${r[0]}</text><rect x="${L}" y="${y}" width="${R-L}" height="32" rx="6" fill="var(--line)" opacity=".5"/>`;if(r[1]!==null)h+=`<rect x="${L}" y="${y}" width="${x(r[1])-L}" height="32" rx="6" fill="${r[2]}"/><text class="halo" x="${x(r[1])+6}" y="${y+22}" font-size="16" font-weight="900">${r[1]}번</text>`;else h+=`<text x="${L+10}" y="${y+22}" font-size="14" fill="var(--sub)">버튼을 눌러 돌려 보세요</text>`});
+ s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.innerHTML=h}
+watch($('#simsvg'),drawSim);
+
+const OP=['한 표본 t검정','독립표본 t검정','대응표본 t검정','윌콕슨 부호순위 검정','맨-휘트니 U 검정'];
+cases($('#cs'),[
+ {q:'신입생 30명의 연간 독서량 평균이 전국 평균 8권과 다른지 알고 싶다. 독서량 분포는 대체로 종 모양이다.',a:'한 표본 t검정',exp:'비교 상대가 숫자 하나(8권)이고, 사람도 30명이며 신호가 없습니다.'},
+ {q:'제비뽑기로 나눈 두 반(각 25명)에 서로 다른 토론 교재를 주고, 학기 말 토론 점수를 비교한다. 점수는 종 모양이다.',a:'독립표본 t검정',exp:'서로 다른 사람들이고 짝이 없습니다. 신호도 없습니다.'},
+ {q:'시민 20명의 분리배출 점수를 캠페인 전과 후에 같은 방식으로 쟀다. 사람마다 전후 차이는 종 모양이다.',a:'대응표본 t검정',exp:'같은 20명을 두 번 쟀습니다. 차이가 종 모양이니 t검정으로 충분합니다.'},
+ {q:'두 동네 가구 15곳씩의 월 소득을 비교한다. 각 동네에 소득이 다른 집의 열 배가 넘는 집이 한두 곳 있다.',a:'맨-휘트니 U 검정',exp:'서로 다른 가구라 독립이고, 꼬리가 길고 튀는 값이 있으니 짝꿍으로 갈아탑니다.'},
+ {q:'판사 12명에게 피고 이름만 다른 같은 사건 기록 두 장을 주고 형량을 매기게 했다. 한 판사는 두 기록의 형량 차이가 다른 판사들의 다섯 배다.',a:'윌콕슨 부호순위 검정',exp:'같은 판사가 두 번 매겼으니 대응입니다. 차이에 튀는 값이 있으니 짝꿍인 부호순위 검정으로 갑니다.'},
+ {q:'두 출판사가 올해 낸 신간 각 9권의 연말 베스트셀러 순위(1위~200위)를 비교한다.',a:'맨-휘트니 U 검정',exp:'자료가 처음부터 등수입니다. 서로 다른 책들이니 독립, 그래서 맨-휘트니입니다.'},
+ {q:'성인 15명의 하루 SNS 사용 시간이 권장 2시간과 다른지 본다. 몇 명은 10시간이 넘는다.',a:'윌콕슨 부호순위 검정',exp:'비교 상대가 숫자 하나(2시간)라서 한 표본인데, 튀는 값이 있으니 한 표본의 짝꿍인 부호순위 검정으로 갑니다.'}],OP,$('#csc'));
+
+myths($('#my'),[
+ {claim:'같은 사람의 전후 자료라도 독립표본 t검정으로 계산하면 결과는 비슷하다.',exp:'1단계의 이은 선 그림처럼 사람마다 출발점이 제각각이면, 독립표본은 그 사람 차이를 모두 잡음으로 떠안습니다. 10명을 두 번 재고 진짜로 5점씩 오른 세계(사람 차이 표준편차 12점, 그날의 흔들림 4점)를 2만 번 돌려 1,000번으로 환산하면, 대응표본은 약 710번 잡고 독립표본은 약 16번만 잡습니다.'},
+ {claim:'비모수 검정은 조건이 덜 필요하니, 늘 비모수를 쓰는 편이 안전하다.',exp:'4단계 종 모양 세계를 다시 보세요. 신호가 없으면 t검정이 약 720번, 맨-휘트니가 약 670번으로 t검정이 진짜 차이를 더 잘 잡습니다. 값을 등수로 바꾸면 "얼마나 차이 나는지"라는 정보를 조금 버리기 때문입니다. 비모수에도 "서로 따로 뽑힌 자료"라는 조건은 그대로 있습니다.'},
+ {claim:'t검정과 맨-휘트니를 둘 다 돌려 보고, 유의하게 나온 쪽을 보고하면 된다.',exp:'두 묶음이 정말 똑같은 세계(종 모양, 10명씩)에서 2만 번 돌려 1,000번으로 환산해 보면, 한 가지만 미리 정해 쓰면 거짓 경보가 약 50번(t검정 약 51번, 맨-휘트니 약 45번)입니다. 둘 중 작은 쪽을 고르면 약 57번으로 늘어납니다. 고를 길이 많을수록 더 늘어납니다. <a href="https://claude.ai/artifact/AFbSj6ZUbQPXcJ89nhsfVu">가설검정 ② 편</a>의 "여러 번 검정"과 같은 문제입니다.'}]);
+
+}</script>
+</body></html>

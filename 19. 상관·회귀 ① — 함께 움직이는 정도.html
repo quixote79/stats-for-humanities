@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>19. 상관·회귀 ① — 함께 움직이는 정도</title>
+<meta name="claude:search" content="상관과 상관계수를 문과 성인 눈높이로 풀어 주는 인터랙티브 학습 페이지입니다. 대학생 100명의 하루 스마트폰 사용 시간과 학점을 점 구름으로 그리고, 평균선으로 네 칸을 세고, 표준편차 자로 재서 곱한 넓이로 상관계수 r을 만들고, 숨은 변수로 나눠 상관과 인과를 구별합니다. 산점도, 넓이 사각형, r 슬라이더, 흔한 오해 카드가 있습니다. 통계 입문 강의, 상관분석 인터랙티브 교재에 해당합니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121419);--ink:light-dark(#171a22,#eef0f5);--sub:light-dark(#5b6273,#a5acbc);--line:light-dark(#dfe2ea,#2c313e);--card:light-dark(#ffffff,#1a1d25);--acc:light-dark(#0a74c2,#5ab4ff);--pair:#e8604c;--hl:#ffd54a;--ok:light-dark(#2a8a57,#4cc27e);--tint:light-dark(color-mix(in srgb,#0a74c2 6%,#fff),color-mix(in srgb,#5ab4ff 8%,#121419));--band:light-dark(#0a74c2,#0b4f86);--on:light-dark(#fff,#171a22);--soft:light-dark(#c9cdd8,#4a5163)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all;overflow-x:clip}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+.w{max-width:1120px;margin:0 auto;padding:0 18px}
+section{padding:60px 0}section.alt{background:var(--tint)}
+h1,h2,h3{font-weight:900;line-height:1.2;margin:0 0 .5em}
+h2{font-size:clamp(27px,4.6vw,40px)}h3{font-size:21px;line-height:1.4}
+p{max-width:40em;margin:0 0 1em}small,.sm{font-size:14px;color:var(--sub)}
+.step{color:var(--acc);font-size:15px;font-weight:700;margin-bottom:6px}
+mark{background:linear-gradient(transparent 60%,var(--hl) 60%);color:inherit}
+.say{border-left:5px solid var(--acc);padding:6px 0 6px 16px;margin:18px 0;font-weight:500;max-width:40em}
+.card,.fig{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:20px}
+.btn{min-height:44px;border-radius:12px;padding:6px 16px;font:inherit;font-size:16px;font-weight:700;border:2px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+.btn.sec{background:transparent;color:var(--ink)}
+.btn[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
+.big{font-size:clamp(46px,8vw,56px);font-weight:900;color:var(--acc);line-height:1}
+.two{display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}}
+.choice{display:grid;gap:10px;margin:12px 0}
+.choice button{text-align:left;min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:16px;padding:10px 14px;cursor:pointer}
+.choice button.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card))}
+.choice button.no{border-color:var(--acc);border-width:3px;background:color-mix(in srgb,var(--acc) 12%,var(--card))}
+.ex p:last-child{margin-bottom:0}.vd{margin-right:4px;font-weight:700}.vd.y{color:var(--ok)}.vd.n{color:var(--acc)}
+.stats{display:flex;flex-wrap:wrap;gap:14px 26px;margin:14px 0}
+.stats div{display:grid}.stats span{font-size:14px;color:var(--sub)}.stats b{font-size:26px;font-weight:900}.stats b.big{font-size:clamp(46px,8vw,56px)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;font-size:14px}
+.chips span{border:2px solid var(--line);border-radius:999px;padding:3px 12px;display:inline-flex;align-items:center;gap:6px}
+.sw{width:12px;height:12px;display:inline-block;background:var(--acc);border-radius:50%}
+.sw.q{border-radius:2px;background:var(--pair)}.sw.t{background:var(--ink);clip-path:polygon(50% 0,100% 100%,0 100%);border-radius:0}
+.sw.d{background:color-mix(in srgb,var(--pair) 18%,var(--card));border:2px solid var(--pair);border-radius:2px}.sw.u{border-radius:2px}
+.figt{font-weight:700;font-size:15px;margin-bottom:6px}
+a{color:var(--acc);font-weight:700}
+:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+.tag{display:inline-block;font-size:14px;font-weight:700;color:var(--acc);margin-bottom:6px}
+.link{margin-top:22px}
+/* 점 그림 */
+svg.sc{display:block;width:100%;touch-action:manipulation}
+.sc .gd{stroke:var(--line);stroke-width:1}
+.sc .ax{stroke:var(--sub);stroke-width:1.5}
+.sc text{fill:var(--sub);font-size:14px;font-family:inherit}
+.sc text.lb{fill:var(--ink);font-weight:700;paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round}
+.sc .pt{stroke:var(--card);stroke-width:1.5}
+.sc .a{fill:var(--acc)}.sc .p{fill:var(--pair)}.sc .k{fill:var(--ink)}.sc .g{fill:var(--soft)}
+.sc .cr{stroke:var(--ink);stroke-width:2;stroke-dasharray:6 4}
+.sc .qa{fill:var(--acc);opacity:.1}.sc .qp{fill:var(--pair);opacity:.1}
+.sc .ra{fill:color-mix(in srgb,var(--acc) 30%,transparent);stroke:var(--acc);stroke-width:2}
+.sc .rp{fill:color-mix(in srgb,var(--pair) 14%,transparent);stroke:var(--pair);stroke-width:3}
+.sc .ring{fill:none;stroke:var(--ink);stroke-width:2.5}
+.sc .rl{stroke:var(--ink);stroke-width:2.5}
+input[type=range]{width:100%;height:44px;accent-color:var(--acc);cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--band);color:#fff;padding:56px 0}
+.hero .g{display:grid;gap:28px;grid-template-columns:minmax(0,1fr);align-items:center}
+@media(min-width:860px){.hero .g{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}}
+.hero h1{font-size:clamp(34px,5.4vw,54px)}
+.kick{font-size:15px;font-weight:700;opacity:.9;margin-bottom:10px}
+.hero p{font-size:18px}
+.hero .card{color:var(--ink)}
+.news{background:rgba(255,255,255,.14);border-radius:14px;padding:12px 16px;font-weight:700;font-size:19px;margin:0 0 16px;max-width:30em}
+.news small{display:block;color:#fff;opacity:.85;font-weight:500}
+</style>
+<header class="hero" id="top">
+  <div class="w g">
+    <div>
+      <div class="kick">문과를 위한 확률·통계 · 19 · 상관·회귀 ①</div>
+      <h1>상관·회귀 ①<br>함께 움직이는 정도</h1>
+      <p>한 신문이 대학생 100명에게 하루 스마트폰 사용 시간과 지난 학기 학점을 물었습니다. 다음 날 이런 제목이 실렸어요.</p>
+      <div class="news">「스마트폰 오래 쓰는 대학생, 학점 낮다」<small>설명용 가상 기사</small></div>
+      <p>정말 그런 관계가 있을까요? 있다면 얼마나 강할까요? 그리고 폰을 줄이면 학점이 오를까요? 이번 편은 두 가지가 <b>함께 움직이는 정도</b>를 숫자 하나로 재 봅니다. 약 28분 걸려요.</p>
+    </div>
+    <div class="card">
+      <div class="step">1단계 · 예측</div>
+      <p class="sm" style="margin:0 0 6px">설명용 가상 수치입니다. 점 하나가 학생 한 명이에요.</p>
+      <svg class="sc" id="sc1" role="img" aria-label="학생 100명의 스마트폰 사용 시간과 학점 점 그림"></svg>
+      <h3 style="margin-top:10px">100명 중, 스마트폰을 <u>평균보다 오래</u> 쓰는데 학점도 <u>평균보다 높은</u> 학생은 몇 명쯤일까요?</h3>
+      <div class="choice" id="pred" data-q>
+        <button type="button" data-fb="생각보다 훨씬 많습니다. 3단계에서 평균선을 그어 직접 세어 봐요.">약 3명. 거의 없다</button>
+        <button type="button" data-fb="그보다는 많아요. 3단계에서 직접 세어 봐요.">약 8명</button>
+        <button type="button" data-ok="1" data-fb="좋은 감이에요. 정확히 18명입니다. 관계가 있어도 '예외'가 다섯 명 중 한 명꼴이에요. 3단계에서 직접 세어 봐요.">약 18명</button>
+        <button type="button" data-fb="관계가 전혀 없다면 25명쯤이었을 거예요. 실제로는 그보다 적습니다. 3단계에서 세어 봐요.">약 25명</button>
+      </div>
+      <div class="ex" hidden><p class="sm" style="color:inherit"><span class="ft"></span></p></div>
+    </div>
+  </div>
+</header>
+
+<style>
+nav.top{background:var(--bg);border-bottom:2px solid var(--line);z-index:5}
+@media(min-width:900px){nav.top{position:sticky;top:0}}
+nav.top .w{display:flex;gap:6px;overflow-x:auto;padding-top:8px;padding-bottom:8px}
+nav.top a{flex:none;color:var(--ink);text-decoration:none;font-size:15px;font-weight:700;padding:10px 12px;border-radius:10px;min-height:44px;display:flex;align-items:center}
+nav.top a:hover{background:var(--tint)}
+</style>
+<nav class="top" aria-label="단계">
+  <div class="w"><a href="#top">1 예측</a><a href="#s2">2 점 구름</a><a href="#s3">3 네 칸 세기</a><a href="#s4">4 자로 재서 곱하기</a><a href="#s5">5 r 감 잡기</a><a href="#s6">6 r이 놓치는 것</a><a href="#s7">7 상관과 원인</a><a href="#s8">8 흔한 오해</a><a href="#s9">9 정리</a></div>
+</nav>
+
+<section id="s2">
+  <div class="w two">
+    <div>
+      <div class="step">2단계 · 점 구름 그리기</div>
+      <h2>학생 한 명은 점 하나입니다</h2>
+      <p>숫자 두 개를 함께 가진 사람이 100명 있을 때, 가장 먼저 할 일은 <b>그려 보기</b>예요. 가로축에 하루 스마트폰 사용 시간을, 세로축에 학점을 놓고 학생마다 점 하나를 찍습니다. 이런 그림을 <b>산점도</b>, 쉽게 말해 점 구름이라고 불러요.</p>
+      <p>「10명 찍기」를 몇 번 눌러 보세요. 처음 몇 명만으로는 아무 모양도 안 보이다가, 점이 쌓일수록 구름이 <b>오른쪽 아래로 살짝 기울어</b> 보입니다. 오래 쓰는 쪽에 학점 낮은 점이 조금 더 많다는 뜻이에요.</p>
+      <p>그런데 "살짝 기울었다"는 말로는 부족합니다. 얼마나 기울었는지, 다른 자료와 비교하려면 숫자가 필요하죠. 다음 단계부터 그 숫자를 만들어 봅니다.</p>
+      <p class="say">점 구름은 <mark>두 숫자의 관계를 한눈에 보여 주는 첫 그림</mark>입니다. 숫자보다 그림을 먼저 봐요.</p>
+    </div>
+    <div class="fig">
+      <div class="row">
+        <button class="btn" type="button" id="a10">10명 찍기</button>
+        <button class="btn" type="button" id="aall">모두 찍기</button>
+        <button class="btn sec" type="button" id="a0">처음부터</button>
+      </div>
+      <svg class="sc" id="sc2" role="img" aria-label="점을 하나씩 찍는 산점도"></svg>
+      <div class="stats"><div><span>찍은 학생</span><b id="n2">0명</b></div><div><span>방금 찍은 학생</span><b id="l2">–</b></div></div>
+      <div class="chips"><span><i class="sw"></i>학생 한 명</span><span>검은 테두리 = 방금 찍은 10명</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="s3" class="alt">
+  <div class="w two">
+    <div>
+      <div class="step">3단계 · 평균선으로 네 칸 세기</div>
+      <h2>구름을 평균에서 십자로 자르면</h2>
+      <p>가장 쉬운 숫자부터 만들어 봅시다. 사용 시간의 평균(약 4.0시간)에 세로선을, 학점의 평균(약 3.32)에 가로선을 그어 구름을 <b>네 칸</b>으로 나눕니다.</p>
+      <p>오른쪽 위와 왼쪽 아래는 두 숫자가 <b>같은 방향</b>인 칸이에요. 둘 다 평균보다 크거나, 둘 다 작죠. 왼쪽 위와 오른쪽 아래는 <b>반대 방향</b> 칸입니다. 「칸 세기」를 눌러 보세요.</p>
+      <p>예측의 답, 오래 쓰는데 학점도 높은 오른쪽 위 칸은 <b>18명</b>입니다. 같은 방향 칸이 모두 35명, 반대 방향 칸이 65명이에요. 관계가 없다면 두 쪽이 50명 안팎으로 비슷했을 겁니다. 반대 방향 쪽으로 기울었으니 <b>음의 관계</b>예요.</p>
+      <div class="stats"><div><span>같은 방향 칸</span><b id="q3a">–</b></div><div><span>반대 방향 칸</span><b id="q3b">–</b></div></div>
+      <p class="say">관계가 있다는 말은 "모두 그렇다"가 아니라 <mark>한쪽 칸에 더 많이 모인다</mark>는 뜻입니다.</p>
+      <p>다만 칸 세기는 평균에서 <b>얼마나 멀리</b> 떨어졌는지를 버립니다. 평균선 바로 옆의 학생도, 구석의 학생도 똑같이 한 명이에요. 다음 단계에서 이 거리까지 셈에 넣습니다.</p>
+      <div class="card link">
+        <span class="tag">다른 편과 잇기 · 카이제곱 ②</span>
+        <h3>네 칸 표, 기억나세요?</h3>
+        <p style="margin:0">카이제곱 ② 편에서는 성별과 합격 여부처럼 <b>범주 두 개</b>가 관련 있는지 네 칸 표로 따졌습니다. 이번에는 사용 시간과 학점처럼 <b>숫자 두 개</b>예요. 평균에서 잘라 네 칸으로 만들면 같은 표가 되지만, 숫자가 가진 거리 정보를 버리게 됩니다. 그래서 숫자끼리는 다른 도구를 씁니다. <a href="https://claude.ai/artifact/1iKbGdrqbnM1yZRxRssRXq">카이제곱 ② 편 보기</a></p>
+      </div>
+    </div>
+    <div class="fig">
+      <div class="row">
+        <button class="btn" type="button" id="c3" aria-pressed="false">평균선 긋기</button>
+        <button class="btn" type="button" id="k3" aria-pressed="false">칸 세기</button>
+      </div>
+      <svg class="sc" id="sc3" role="img" aria-label="평균선으로 나눈 네 칸"></svg>
+      <div class="chips"><span><i class="sw u"></i>같은 방향 칸</span><span><i class="sw d"></i>반대 방향 칸</span></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.bars{display:flex;align-items:center;height:180px;gap:1px;border-bottom:0;position:relative;margin-top:8px}
+.bars i{flex:1;display:block;position:relative;height:100%}
+.bars i b{position:absolute;left:0;right:0;display:block}
+.bars i b.a{background:var(--acc)}.bars i b.p{background:color-mix(in srgb,var(--pair) 20%,var(--card));border:1.5px solid var(--pair)}
+.bars i.sel b{outline:2px solid var(--ink)}
+.bars .z{position:absolute;left:0;right:0;top:50%;border-top:2px solid var(--sub)}
+.sum4{display:grid;gap:8px;margin-top:12px}
+.sum4>div{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3.6em;gap:8px;align-items:center;font-size:15px;font-weight:700}
+.sum4 .tr{height:22px;border-radius:6px;background:var(--line);overflow:hidden}
+.sum4 .tr i{display:block;height:100%}
+.sum4 b{text-align:right}
+</style>
+<section id="s4">
+  <div class="w two">
+    <div>
+      <div class="step">4단계 · 자로 재서 곱하기</div>
+      <h2>거리를 곱하면 넓이가 됩니다</h2>
+      <p>문제가 하나 있어요. 사용 시간은 '시간', 학점은 '점'이라 단위가 다릅니다. 그래서 둘 다 <a href="https://claude.ai/artifact/KAMo2YqvZ4wsXGZSNxBBfb">정규분포 ①</a>의 <b>표준편차 자</b>로 다시 잽니다. 사용 시간의 자는 1.46시간, 학점의 자는 0.43점이에요.</p>
+      <p>예를 들어 오른쪽 그림의 학생은 하루 6.8시간을 씁니다. 평균보다 2.79시간, 자로 <b>1.91칸</b> 오른쪽이에요. 학점은 2.87로 평균보다 0.45점, 자로 <b>1.05칸</b> 아래입니다. 이 두 거리를 가로세로로 하는 사각형을 그리면 넓이가 <b>2.00</b>이에요.</p>
+      <p>같은 방향 칸의 학생은 주제 색 사각형, 반대 방향 칸의 학생은 짝색 테두리 사각형입니다. 반대 방향 넓이에는 빼기 부호를 붙여요. 「모두 겹쳐 보기」를 누르면 100명의 사각형이 한꺼번에 보입니다. 구석의 학생일수록 사각형이 크죠. 3단계에서 버렸던 거리가 이렇게 셈에 들어갑니다.</p>
+      <p>같은 방향 넓이를 모두 더하면 <b>+13.1</b>, 반대 방향은 <b>−52.8</b>. 합은 −39.7이고, 이것을 학생 수보다 하나 적은 99로 나누면 <b>−0.40</b>입니다. 이것이 <b>상관계수 r</b>이에요. 99로 나누는 까닭은 표준편차를 구할 때와 같은 약속입니다. 계산은 수식 상자에 있어요.</p>
+      <div class="stats"><div><span>상관계수 r</span><b class="big">−0.40</b></div></div>
+      <p class="say">상관계수 r = <mark>두 숫자를 자로 재서 곱한 넓이의 평균</mark>. 같은 방향이 많으면 +, 반대 방향이 많으면 −입니다.</p>
+      <p>자로 쟀기 때문에 r에는 단위가 없어요. 학점을 100점 만점으로 바꿔도, 시간을 분으로 바꿔도 r은 −0.40 그대로입니다. 그리고 r은 언제나 <b>−1과 +1 사이</b>에 있어요. 다음 단계에서 그 범위를 돌아다녀 봅니다.</p>
+    </div>
+    <div class="fig">
+      <div class="row">
+        <button class="btn sec" type="button" id="p4" aria-label="이전 학생">◀</button>
+        <button class="btn sec" type="button" id="n4" aria-label="다음 학생">▶</button>
+        <button class="btn" type="button" id="all4" aria-pressed="false">모두 겹쳐 보기</button>
+        <button class="btn" type="button" id="srt4" aria-pressed="false">넓이 순으로 늘어놓기</button>
+      </div>
+      <div class="figt" id="t4"></div>
+      <svg class="sc" id="sc4" role="img" aria-label="자로 잰 거리로 그린 사각형"></svg>
+      <div id="bx4" hidden>
+        <div class="bars" id="br4"></div>
+        <p class="sm" style="margin:8px 0 0">학생 100명의 넓이를 작은 것부터 늘어놓았습니다. 위로 솟은 막대가 같은 방향, 아래로 내려간 막대가 반대 방향이에요. 아래쪽 큰 막대 몇 개가 r을 음수로 끌고 갑니다.</p>
+      </div>
+      <p class="sm" style="margin:6px 0 0">점을 눌러도 학생을 고를 수 있어요.</p>
+      <div class="sum4" id="s4b"></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.rv{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.rv label{font-weight:700}
+</style>
+<section id="s5" class="alt">
+  <div class="w two">
+    <div>
+      <div class="step">5단계 · r의 감 잡기</div>
+      <h2>−1부터 +1까지 돌려 봅시다</h2>
+      <p>슬라이더를 움직여 보세요. 학생 100명의 점 구름이 r에 맞춰 바뀝니다. 아래 숫자는 같은 방향 칸에 든 학생 수예요.</p>
+      <p><b>±1</b>이면 점이 모두 한 직선 위에 섭니다. 하나를 알면 다른 하나를 정확히 알 수 있죠. <b>0</b>이면 둥근 구름이라 같은 방향과 반대 방향이 반반이에요.</p>
+      <p>눈여겨볼 곳은 그 사이입니다. r이 <b>0.3</b>쯤이면 눈으로는 관계가 거의 안 보여요. 우리 자료의 <b>−0.40</b>도 생각보다 흐릿한 구름이죠. 반대로 0.9쯤 되어야 비로소 "선 같다"는 느낌이 듭니다. 숫자의 크기와 눈의 느낌이 생각보다 어긋나니, r을 읽을 때는 점 구름을 함께 보는 습관이 좋아요.</p>
+      <p class="say">r의 부호는 <mark>방향</mark>, 크기는 <mark>점이 직선에 얼마나 가까이 모였나</mark>를 말합니다.</p>
+    </div>
+    <div class="fig">
+      <div class="rv"><label for="r5">상관계수 r</label><b class="big" id="v5">−0.40</b></div>
+      <input type="range" id="r5" min="-1" max="1" step="0.05" value="-0.4" aria-describedby="v5">
+      <div class="row" id="c5" style="margin-top:6px"></div>
+      <svg class="sc" id="sc5" role="img" aria-label="상관계수에 따라 바뀌는 점 구름"></svg>
+      <div class="stats"><div><span>같은 방향 칸</span><b id="q5">–</b></div><div><span>반대 방향 칸</span><b id="q5b">–</b></div></div>
+      <p class="sm" style="margin:0">평균 0, 자 1로 맞춘 설명용 점 100개입니다. 슬라이더로 고른 r이 정확히 나오도록 만들었어요.</p>
+    </div>
+  </div>
+</section>
+
+<section id="s6">
+  <div class="w two">
+    <div>
+      <div class="step">6단계 · r이 놓치는 것</div>
+      <h2>r은 '직선'만 봅니다</h2>
+      <p>r은 점이 <b>한 직선</b> 둘레에 얼마나 모였는지를 재는 숫자예요. 그래서 직선이 아닌 관계나, 점 몇 개가 크게 흔드는 자료에서는 엉뚱한 답을 냅니다. 오른쪽 세 장면을 차례로 눌러 보세요.</p>
+      <div id="tx6"></div>
+      <p class="say">r을 계산하기 전에 <mark>점 구름부터 그린다</mark>. r 하나만 보고서는 무엇이 일어났는지 알 수 없어요.</p>
+      <div class="card">
+        <span class="tag">이름과 역사 · 앤스콤의 네 쌍</span>
+        <h3>같은 r, 전혀 다른 네 그림</h3>
+        <p>통계학자 앤스콤은 1973년, 점 11개짜리 자료 네 개를 만들어 발표했습니다. 네 자료는 평균도, 흩어짐도, 상관계수(약 0.82)도 거의 같았어요. 그런데 그려 보면 하나는 곧은 구름, 하나는 곡선, 하나는 튀는 점 하나가 만든 기울기, 하나는 거의 한 줄에 몰린 점들이었습니다. 숫자만 보지 말고 그려 보라는 교훈으로 지금도 쓰여요.</p>
+        <p class="src sm" style="margin:0">출처: F. J. Anscombe, "Graphs in Statistical Analysis," <i>The American Statistician</i> 27(1), 1973, 17–21쪽.</p>
+      </div>
+    </div>
+    <div class="fig">
+      <div class="row" id="m6">
+        <button class="btn sec" type="button" data-m="0" aria-pressed="true">곡선 관계</button>
+        <button class="btn sec" type="button" data-m="1" aria-pressed="false">튀는 점 하나</button>
+        <button class="btn sec" type="button" data-m="2" aria-pressed="false">범위 자르기</button>
+      </div>
+      <div class="figt" id="t6"></div>
+      <svg class="sc" id="sc6" role="img" aria-label="r이 놓치는 세 가지 장면"></svg>
+      <div class="row" id="x6" style="margin-top:10px"></div>
+      <div class="stats"><div><span>이 그림의 r</span><b class="big" id="v6">–</b></div></div>
+      <p class="sm" style="margin:0">설명용 가상 수치입니다.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+.story{display:grid;gap:10px;margin:14px 0}
+.story>div{border:2px solid var(--line);border-radius:14px;padding:10px 14px;background:var(--card)}
+.story b.h{display:block;font-size:17px}
+.story span{font-size:15px;color:var(--sub)}
+.mini{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:8px;margin-top:10px}
+.mini>div{border:2px solid var(--line);border-radius:12px;padding:6px}
+.mini .figt{font-size:14px;margin:0;text-align:center}
+.mini .rr{font-size:15px;font-weight:900;text-align:center}
+</style>
+<section id="s7" class="alt">
+  <div class="w two">
+    <div>
+      <div class="step">7단계 · 상관과 원인</div>
+      <h2>함께 움직인다고, 하나가 다른 하나를 움직이는 건 아닙니다</h2>
+      <p>신문 제목은 "폰을 오래 쓰니 학점이 낮다"처럼 읽힙니다. 하지만 r = −0.40이 말해 주는 것은 <b>함께 움직인다</b>는 사실뿐이에요. 같은 점 구름을 만드는 이야기는 적어도 세 가지입니다.</p>
+      <div class="story">
+        <div><b class="h">① 폰 → 학점</b><span>폰을 오래 쓰느라 공부 시간이 줄어 학점이 떨어졌다.</span></div>
+        <div><b class="h">② 학점 → 폰</b><span>학점이 떨어져 의욕을 잃은 학생이 폰을 더 오래 쓰게 됐다.</span></div>
+        <div><b class="h">③ 숨은 원인 → 둘 다</b><span>잠이 부족한 생활이 폰 사용을 늘리고, 따로 학점도 떨어뜨렸다.</span></div>
+      </div>
+      <p>이 페이지의 가상 세계는 사실 ③으로 만들었습니다. 학생마다 수면이 짧음·보통·충분 중 하나이고, 수면이 폰 시간과 학점을 따로따로 움직여요. 폰 시간 자체는 학점에 아무 영향도 없습니다.</p>
+      <p>「수면으로 나눠 보기」를 누르고, 이어서 「묶음별로 떼어 보기」를 눌러 보세요. 같은 수면 묶음 안에서는 r이 <b>0 근처</b>로 사라집니다. 전체에서 보인 −0.40은 수면이 짧은 묶음이 오른쪽 아래에, 충분한 묶음이 왼쪽 위에 놓여서 생긴 거예요.</p>
+      <p class="say">상관이 있다 ≠ 원인이다. <mark>숨은 원인으로 나눠 보면 관계가 사라지기도</mark> 합니다.</p>
+      <p>실제 세계에서 ①②③ 중 무엇이 맞는지는 점 구름만으로 가릴 수 없어요. 가장 확실한 방법은 제비뽑기로 한쪽은 폰을 줄이게 하고 다른 쪽은 그대로 두는 <b>실험</b>입니다. 그러면 수면 같은 숨은 원인이 두 쪽에 고르게 나뉘니까요.</p>
+    </div>
+    <div class="fig">
+      <div class="row">
+        <button class="btn" type="button" id="g7" aria-pressed="false">수면으로 나눠 보기</button>
+        <button class="btn" type="button" id="s7b" aria-pressed="false">묶음별로 떼어 보기</button>
+      </div>
+      <svg class="sc" id="sc7" role="img" aria-label="수면 묶음으로 나눈 점 구름"></svg>
+      <div class="mini" id="mn7" hidden></div>
+      <div class="chips" id="lg7"><span><i class="sw"></i>학생 한 명</span></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.mis{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.mis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.mis .card{display:flex;flex-direction:column}
+.yn{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.yn button{min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.yn button.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card))}
+.yn button.no{border-color:var(--acc);border-width:3px;background:color-mix(in srgb,var(--acc) 12%,var(--card))}
+.hb{position:relative;height:150px;display:flex;align-items:flex-end;gap:1px;border-bottom:2px solid var(--line);margin-top:10px}
+.hb>div{flex:1;display:flex;flex-direction:column-reverse;height:100%;overflow:hidden}
+.hb i{display:block;background:var(--soft);border-top:1px solid var(--card)}
+.hb.thin i{border-top:0}
+.hb i.t{background:var(--acc)}
+.hax{position:relative;height:22px;font-size:14px;color:var(--sub)}
+.hax span{position:absolute;transform:translateX(-50%);top:2px}
+</style>
+<section id="s8">
+  <div class="w">
+    <div class="step">8단계 · 흔한 오해</div>
+    <h2>맞는 말일까요?</h2>
+    <p>앞 단계에서 다루지 않은 오해 세 가지입니다. 먼저 답해 보고 해설을 열어 보세요.</p>
+    <div class="mis">
+      <div class="card">
+        <h3>"r이 −0.4이니, 폰을 오래 쓰는 학생의 40%는 학점이 낮다."</h3>
+        <div class="yn" data-q><button type="button">맞다</button><button type="button" data-ok="1">아니다</button></div>
+        <div class="ex" hidden>
+          <p><span class="vd"></span>r은 퍼센트가 아니에요. 3단계의 네 칸을 다시 봅시다. 평균보다 오래 쓰는 학생은 49명이고, 그중 학점이 평균 아래인 학생은 <b>31명, 63%</b>입니다. 40%와 아무 관계가 없죠.</p>
+          <p>r은 4단계에서 본 것처럼 자로 잰 넓이의 평균이에요. "몇 %가 그렇다"로 바꿔 읽을 수 없습니다. r을 제곱한 0.16에는 따로 뜻이 있는데, 그건 다음 편에서 봐요.</p>
+        </div>
+      </div>
+      <div class="card">
+        <h3>"관계가 강할수록 점 구름이 가파르게 기운다."</h3>
+        <div class="yn" data-q><button type="button">맞다</button><button type="button" data-ok="1">아니다</button></div>
+        <div class="ex" hidden>
+          <p><span class="vd"></span>r은 기울기가 아니라 <b>직선에 얼마나 가까이 모였나</b>를 잽니다. 아래 두 구름을 보세요.</p>
+          <svg class="sc" id="sc8" role="img" aria-label="가파르지만 흩어진 구름과 완만하지만 촘촘한 구름"></svg>
+          <p>왼쪽은 가파르지만 흩어져서 r = 0.50, 오른쪽은 완만하지만 촘촘해서 r = 0.95예요. 기울기는 단위에 따라서도 바뀝니다. 4단계에서 본 것처럼 학점을 100점 만점으로 바꾸면 구름은 훨씬 가팔라지지만 r은 그대로예요.</p>
+        </div>
+      </div>
+      <div class="card">
+        <h3>"학생 10명만 조사해도 r이 −0.4로 나왔다면 관계가 있다고 봐도 된다."</h3>
+        <div class="yn" data-q><button type="button">맞다</button><button type="button" data-ok="1">아니다</button></div>
+        <div class="ex" hidden>
+          <p><span class="vd"></span>적은 사람에서는 관계가 없어도 큰 r이 쉽게 나옵니다. 학점을 학생끼리 무작위로 섞어 <b>관계가 없는 세계</b>를 만들고, 그 세계에서 r을 1,000번 재 봅시다.</p>
+          <div class="row" id="n8"></div>
+          <div class="hb" id="hb8"></div><div class="hax" id="hx8"></div>
+          <div class="stats"><div><span>r이 ±0.4 이상 (칠한 꼬리)</span><b id="k8">–</b></div></div>
+          <p>10명이면 관계가 없어도 1,000번 중 <b>약 250번</b>, 네 번에 한 번꼴로 ±0.4가 나와요. 100명이면 1,000번 중 1번도 안 나옵니다. <a href="https://claude.ai/artifact/Eqv5v1EbXwMZqSmAMyDYyh">가설검정 ①</a>과 같은 틀이에요. 계산은 수식 상자에 있어요.</p>
+          <p class="sm" id="b8" style="margin:0"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.sum{margin:0;padding-left:1.2em}.sum li{margin-bottom:8px}
+.cases{display:grid;gap:18px;grid-template-columns:minmax(0,1fr);margin:18px 0}
+@media(min-width:860px){.cases{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.src{font-size:14px;color:var(--sub)}
+details.card summary{font-weight:900;font-size:20px;cursor:pointer;min-height:44px;display:flex;align-items:center}
+.fx{display:grid;gap:14px;margin-top:14px}
+.fx div{border:2px solid var(--line);border-radius:14px;padding:12px 14px}
+.fx .k{font-size:15px;color:var(--sub);margin-bottom:6px}
+.fx .m{font-size:19px;line-height:2;font-family:"Times New Roman",serif;overflow-wrap:anywhere}
+.fx button{font:inherit;font-style:italic;min-width:44px;min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;padding:0 8px}
+.fx button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on)}
+#fxo{border-left:5px solid var(--acc);padding:6px 0 6px 14px;margin-top:14px;font-size:16px}
+footer{border-top:2px solid var(--line);padding:28px 0 40px;font-size:14px;color:var(--sub)}
+</style>
+<section id="s9" class="alt">
+  <div class="w">
+    <div class="step">9단계 · 정리</div>
+    <h2>상관계수는 "함께 움직이는 정도"를 −1에서 +1로 잽니다</h2>
+    <div class="card">
+      <ol class="sum">
+        <li>숫자 두 개의 관계는 먼저 <b>점 구름</b>으로 그립니다.</li>
+        <li>평균선으로 네 칸을 나누면 같은 방향 35명, 반대 방향 65명. 관계는 "모두"가 아니라 "한쪽에 더 많이"예요.</li>
+        <li>두 숫자를 표준편차 자로 재서 곱한 넓이의 평균이 <b>상관계수 r</b>입니다. 우리 자료는 <b>−0.40</b>이었어요.</li>
+        <li>r의 부호는 방향, 크기는 직선에 모인 정도입니다. 단위가 없고, −1과 +1 사이예요.</li>
+        <li>r은 직선만 봅니다. 곡선, 튀는 점, 잘린 범위에 속으니 <mark>그림부터 봅니다</mark>.</li>
+        <li>상관은 원인이 아닙니다. 숨은 원인이 둘을 함께 움직일 수 있고, 가리려면 실험이 필요해요. 사람 수가 적으면 우연만으로도 큰 r이 나옵니다.</li>
+      </ol>
+    </div>
+    <div class="cases">
+      <div class="card">
+        <span class="tag">실제 사례 · 초콜릿과 노벨상</span>
+        <h3>r = 0.79, 그래서 초콜릿을 먹으면?</h3>
+        <p>2012년 심장내과 의사 메설리는 세계적인 의학 학술지에 짧은 글을 실었습니다. 23개 나라의 1인당 초콜릿 소비량과 인구 1천만 명당 노벨상 수상자 수의 상관계수를 계산했더니 <b>r = 0.791</b>이었어요. 스웨덴을 빼면 0.862까지 올라갔습니다.</p>
+        <p>반쯤 농담으로 쓴 이 글은 상관과 인과를 구별하는 교재 사례가 되었어요. 나라가 잘사는 정도처럼 초콜릿 소비와 연구 역량을 함께 움직일 숨은 원인이 얼마든지 있으니까요. 저자도 이 결과는 가설을 떠올리게 할 뿐이고 무작위 실험으로 확인해야 한다고 적었습니다.</p>
+        <p class="src">출처: F. H. Messerli, "Chocolate Consumption, Cognitive Function, and Nobel Laureates," <i>The New England Journal of Medicine</i> 367(16), 2012, 1562–1564쪽.</p>
+      </div>
+      <div class="card" id="next">
+        <span class="tag">다음 편 · 상관·회귀 ②</span>
+        <h3>선 하나로 예측하기</h3>
+        <p>r은 "얼마나 함께 움직이나"까지만 말해 줍니다. 다음 편에서는 점 구름에 <b>가장 잘 맞는 선</b>을 긋고, 그 선으로 하나에서 다른 하나를 예측해요. 선거구마다 지난 선거 득표율로 이번 득표율을 내다보는 사례로, 왜 이 방법의 이름이 '회귀'인지도 함께 봅니다.</p>
+        <p style="margin:0" id="nextl"><a href="https://claude.ai/artifact/BmeN4Cj9T26DPKBLwH1CM1">상관·회귀 ② 보기</a></p>
+      </div>
+    </div>
+
+    <details class="card">
+      <summary>수식으로 번역하면</summary>
+      <p class="sm">기호를 누르면 본문의 어느 숫자인지 알려 드려요. 숫자는 본문과 같은 설명용 가상 수치입니다.</p>
+      <div class="fx">
+        <div><div class="k">4단계 · 평균과 표준편차 자</div>
+          <div class="m">사용 시간: <button type="button" data-x="xb">x̄</button> ≈ 4.01시간, <button type="button" data-x="sx">s<sub>x</sub></button> ≈ 1.46시간<br>학점: <button type="button" data-x="yb">ȳ</button> ≈ 3.32, <button type="button" data-x="sy">s<sub>y</sub></button> ≈ 0.43</div></div>
+        <div><div class="k">4단계 · 한 학생을 자로 재서 곱하기 (6.8시간, 학점 2.87)</div>
+          <div class="m"><button type="button" data-x="zx">z<sub>x</sub></button> = (6.8 − 4.01) ÷ 1.46 ≈ 1.91<br><button type="button" data-x="zy">z<sub>y</sub></button> = (2.87 − 3.32) ÷ 0.43 ≈ −1.05<br>넓이 = 1.91 × (−1.05) ≈ −2.00</div></div>
+        <div><div class="k">4단계 · 넓이의 평균 = 상관계수</div>
+          <div class="m"><button type="button" data-x="r">r</button> = Σ <button type="button" data-x="zx">z<sub>x</sub></button><button type="button" data-x="zy">z<sub>y</sub></button> ÷ (<button type="button" data-x="n">n</button> − 1)<br>= (13.06 − 52.77) ÷ 99 = −39.71 ÷ 99 ≈ −0.40</div></div>
+        <div><div class="k">8단계 · 관계가 없는 세계에서 r이 ±0.4 이상일 확률</div>
+          <div class="m"><button type="button" data-x="t">t</button> = <button type="button" data-x="r">r</button> × √(<button type="button" data-x="n">n</button> − 2) ÷ √(1 − r²)<br>10명: 0.4 × √8 ÷ √0.84 ≈ 1.23, 자유도 8 → 양쪽 꼬리 ≈ 0.25 → 1,000번 중 약 250번<br>100명: 0.4 × √98 ÷ √0.84 ≈ 4.32, 자유도 98 → 양쪽 꼬리 ≈ 0.00004 → 1,000번 중 1번 미만</div></div>
+      </div>
+      <div id="fxo" aria-live="polite">기호를 눌러 보세요.</div>
+    </details>
+  </div>
+</section>
+
+<footer>
+  <div class="w">이 페이지의 신문 기사, 대학생 100명의 사용 시간·학점·수면, 6단계와 8단계의 예시 자료는 모두 설명용 가상 수치입니다. 가상 세계에서는 수면만이 사용 시간과 학점을 움직이도록 만들었어요. 학점은 4.5점 만점, 사용 시간은 하루 0.5~8.5시간 안에서 정했습니다. 실제 사례 카드와 이름·역사 카드의 숫자는 출처에 적힌 자료에서 왔습니다.<br>문과를 위한 확률·통계 · 19. 상관·회귀 ① 함께 움직이는 정도</div>
+</footer>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const fmt=n=>n.toLocaleString('ko-KR');
+const sg=v=>(v<0?'−':'')+Math.abs(v).toFixed(2);
+/* 자료: [사용 시간, 학점, 수면 묶음(0 짧음 1 보통 2 충분)] */
+const RAW=[[4.7,2.88,0],[4.9,3.39,0],[5.4,2.75,0],[4.6,2.92,0],[3.8,2.7,0],[5.7,2.95,0],[5.7,2.96,0],[4.5,3.19,0],[4.9,2.93,0],[5,3.35,0],[6.8,2.87,0],[5.4,3.35,0],[5.5,2.48,0],[5.4,2.64,0],[5.3,2.66,0],[6.7,3.26,0],[3.9,3.21,0],[5.6,3.09,0],[4.7,3.21,0],[5.1,3.03,0],[3.5,3.93,0],[3.3,2.63,0],[6.4,3.28,0],[5.3,3.01,0],[3.8,2.48,0],[6.4,2.35,0],[6.5,2.97,0],[4.2,2.32,0],[6.1,3.37,0],[4.8,3.28,0],[5.4,2.8,0],[5.7,2.74,0],[6.1,2.77,0],[4.6,3.68,1],[4.3,3.72,1],[6.2,2.9,1],[3.2,3.29,1],[4.1,3.84,1],[5.7,3.46,1],[4.5,3.21,1],[3.4,3.32,1],[3.5,2.99,1],[2,3.54,1],[0.7,3.56,1],[5.2,3.38,1],[4,3.69,1],[5.6,3.44,1],[5.7,3.86,1],[2.8,3.44,1],[5.4,3.08,1],[5.3,3.44,1],[3,3.6,1],[3.5,3.37,1],[4.4,3.37,1],[2.2,3.56,1],[4.8,3.23,1],[2.4,2.91,1],[3.4,3.19,1],[3.3,3.48,1],[4.9,3.18,1],[3.8,2.96,1],[3.6,3.13,1],[3.7,3.51,1],[5.8,3.55,1],[3,4,1],[2.1,2.5,1],[3.7,3.21,1],[5.2,3.3,2],[2.2,3.79,2],[3.6,3.32,2],[4.1,3.37,2],[3.3,3.1,2],[2.2,3.73,2],[3.1,3.71,2],[2.9,3.74,2],[3.2,3.59,2],[3.2,4.01,2],[1.5,3.39,2],[2.7,3.45,2],[2.9,3.94,2],[4.1,3.07,2],[2.4,4.26,2],[3.7,3.81,2],[1,4,2],[0.5,3.51,2],[3.1,3.51,2],[2.8,3.33,2],[3.2,3.21,2],[4.7,4.5,2],[2.2,3.15,2],[4.3,3.69,2],[3.2,3.36,2],[2.6,4,2],[2.7,3.39,2],[1.7,3.36,2],[3.8,3.54,2],[5,3.95,2],[1.2,3.74,2],[0.5,3.77,2],[3.3,4.14,2]];
+function mb(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const rnd=mb(19);
+/* 찍는 순서를 섞어 둔다 */
+const ORD=RAW.map((_,i)=>i);for(let i=ORD.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[ORD[i],ORD[j]]=[ORD[j],ORD[i]]}
+const S=ORD.map(i=>({x:RAW[i][0],y:RAW[i][1],g:RAW[i][2]}));
+const mean=a=>a.reduce((s,v)=>s+v,0)/a.length;
+const sdv=a=>{const m=mean(a);return Math.sqrt(a.reduce((s,v)=>s+(v-m)**2,0)/(a.length-1))};
+const cor=(x,y)=>{const mx=mean(x),my=mean(y);let s=0,a=0,b=0;for(let i=0;i<x.length;i++){s+=(x[i]-mx)*(y[i]-my);a+=(x[i]-mx)**2;b+=(y[i]-my)**2}return s/Math.sqrt(a*b)};
+const MX=mean(S.map(p=>p.x)),MY=mean(S.map(p=>p.y)),SX=sdv(S.map(p=>p.x)),SY=sdv(S.map(p=>p.y));
+S.forEach(p=>{p.zx=(p.x-MX)/SX;p.zy=(p.y-MY)/SY;p.pr=p.zx*p.zy});
+
+/* 공용 점 그림 */
+function scat(svg,o){
+  const W=svg.clientWidth||340,H=o.H||Math.round(Math.min(380,Math.max(250,W*.7))),L=o.L||46,R=14,T=30,B=40;
+  const X=v=>L+(v-o.xr[0])/(o.xr[1]-o.xr[0])*(W-L-R),Y=v=>T+(o.yr[1]-v)/(o.yr[1]-o.yr[0])*(H-T-B);
+  let s='';
+  if(o.bg)s+=o.bg(X,Y,W,H);
+  for(const v of o.xt)s+=`<line class="gd" x1="${X(v)}" x2="${X(v)}" y1="${T}" y2="${H-B}"/><text x="${X(v)}" y="${H-B+18}" text-anchor="middle">${o.xf?o.xf(v):v}</text>`;
+  for(const v of o.yt)s+=`<line class="gd" x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${L-6}" y="${Y(v)+5}" text-anchor="end">${o.yf?o.yf(v):v}</text>`;
+  s+=`<text x="${W-R}" y="${H-4}" text-anchor="end">${o.xl}</text><text x="${L-40}" y="16">${o.yl}</text>`;
+  if(o.mid)s+=o.mid(X,Y,W,H);
+  for(const p of o.pts){const x=X(p.x),y=Y(p.y),c=p.c||'a',r=p.r||4.5;
+    if(p.s==='s')s+=`<rect class="pt ${c}" x="${x-r}" y="${y-r}" width="${2*r}" height="${2*r}"/>`;
+    else if(p.s==='t')s+=`<path class="pt ${c}" d="M${x} ${y-r*1.2}L${x+r*1.1} ${y+r*.9}L${x-r*1.1} ${y+r*.9}Z"/>`;
+    else s+=`<circle class="pt ${c}" cx="${x}" cy="${y}" r="${r}"${p.o!=null?` opacity="${p.o}"`:''}/>`;
+    if(p.ring)s+=`<circle class="ring" cx="${x}" cy="${y}" r="${r+3}"/>`}
+  if(o.top)s+=o.top(X,Y,W,H);
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('height',H);svg.innerHTML=s;
+  svg._X=X;svg._Y=Y;return {X,Y,W,H}}
+const AX={xr:[0,9],yr:[2,4.6],xt:[0,1,2,3,4,5,6,7,8,9],yt:[2,2.5,3,3.5,4,4.5],xl:'하루 스마트폰 사용 시간 →',yl:'학점 ↑',xf:v=>v%2?'':v,yf:v=>v.toFixed(1)};
+
+/* 1단계 */
+function d1(){scat($('#sc1'),{...AX,H:Math.round(Math.min(300,Math.max(230,($('#sc1').clientWidth||320)*.62))),pts:S.map(p=>({x:p.x,y:p.y}))})}
+
+/* 2단계 */
+let k2=0;
+function d2(){scat($('#sc2'),{...AX,pts:S.slice(0,k2).map((p,i)=>({x:p.x,y:p.y,ring:i>=k2-10&&k2<100}))});
+  $('#n2').textContent=k2+'명';const p=S[k2-1];$('#l2').textContent=p?`${p.x}시간 · ${p.y.toFixed(2)}`:'–'}
+$('#a10').onclick=()=>{k2=Math.min(100,k2+10);d2()};$('#aall').onclick=()=>{k2=100;d2()};$('#a0').onclick=()=>{k2=0;d2()};
+
+/* 3단계 */
+let c3=false,q3=false;
+const Q={UR:0,UL:0,LR:0,LL:0};S.forEach(p=>Q[(p.y>MY?'U':'L')+(p.x>MX?'R':'L')]++);
+function d3(){const on=c3||q3;
+  scat($('#sc3'),{...AX,pts:S.map(p=>({x:p.x,y:p.y})),
+    bg:(X,Y,W,H)=>q3?`<rect class="qa" x="${X(MX)}" y="30" width="${W-14-X(MX)}" height="${Y(MY)-30}"/><rect class="qa" x="46" y="${Y(MY)}" width="${X(MX)-46}" height="${H-40-Y(MY)}"/><rect class="qp" x="46" y="30" width="${X(MX)-46}" height="${Y(MY)-30}"/><rect class="qp" x="${X(MX)}" y="${Y(MY)}" width="${W-14-X(MX)}" height="${H-40-Y(MY)}"/>`:'',
+    top:(X,Y,W,H)=>{let s='';if(on)s+=`<line class="cr" x1="${X(MX)}" x2="${X(MX)}" y1="30" y2="${H-40}"/><line class="cr" x1="46" x2="${W-14}" y1="${Y(MY)}" y2="${Y(MY)}"/><text class="lb" x="${X(MX)+5}" y="${H-46}">평균 4.0시간</text><text class="lb" x="${W-16}" y="${Y(MY)-6}" text-anchor="end">평균 3.32</text>`;
+      if(q3)s+=`<text class="lb" x="52" y="50">왼쪽 위 ${Q.UL}명</text><text class="lb" x="${W-18}" y="50" text-anchor="end">오른쪽 위 ${Q.UR}명</text><text class="lb" x="52" y="${H-48-18}">왼쪽 아래 ${Q.LL}명</text><text class="lb" x="${W-18}" y="${H-48-18}" text-anchor="end">오른쪽 아래 ${Q.LR}명</text>`;return s}});
+  $('#q3a').textContent=q3?(Q.UR+Q.LL)+'명':'–';$('#q3b').textContent=q3?(Q.UL+Q.LR)+'명':'–';
+  $('#c3').setAttribute('aria-pressed',on);$('#k3').setAttribute('aria-pressed',q3)}
+$('#c3').onclick=()=>{c3=!c3;if(!c3)q3=false;d3()};$('#k3').onclick=()=>{q3=!q3;if(q3)c3=true;d3()};
+
+/* 4단계 */
+let i4=S.findIndex(p=>p.x===6.8&&p.y===2.87),all4=false,srt4=false;
+const POS=S.reduce((s,p)=>s+(p.pr>0?p.pr:0),0),NEG=S.reduce((s,p)=>s+(p.pr<0?p.pr:0),0);
+function d4(){const p=S[i4];
+  const o={xr:[-3,3],yr:[-3,3],xt:[-3,-2,-1,0,1,2,3],yt:[-3,-2,-1,0,1,2,3],xl:'사용 시간, 자로 몇 칸 →',yl:'학점, 자로 몇 칸 ↑',xf:v=>v>0?'+'+v:v<0?'−'+(-v):'0',yf:v=>v>0?'+'+v:v<0?'−'+(-v):'0',
+    pts:S.map((q,i)=>({x:q.zx,y:q.zy,c:i===i4?'k':(q.pr>0?'a':'p'),s:q.pr>0?'c':'s',r:i===i4?6:4})),
+    mid:(X,Y)=>{let s='';const rc=q=>{const x0=Math.min(X(0),X(q.zx)),y0=Math.min(Y(0),Y(q.zy));return `x="${x0}" y="${y0}" width="${Math.abs(X(q.zx)-X(0))}" height="${Math.abs(Y(q.zy)-Y(0))}"`};
+      if(all4)for(const q of S)s+=`<rect ${rc(q)} fill="${q.pr>0?'var(--acc)':'var(--pair)'}" opacity=".08"/>`;
+      s+=`<rect class="${p.pr>0?'ra':'rp'}" ${rc(p)}/>`;
+      s+=`<line class="rl" x1="${X(0)}" x2="${X(0)}" y1="30" y2="${Y(-3)}" opacity=".5"/><line class="rl" x1="${X(-3)}" x2="${X(3)}" y1="${Y(0)}" y2="${Y(0)}" opacity=".5"/>`;
+      return s},
+    top:(X,Y)=>`<text class="lb" x="${(X(0)+X(p.zx))/2}" y="${(Y(0)+Y(p.zy))/2+5}" text-anchor="middle">${sg(p.pr)}</text>`};
+  scat($('#sc4'),o);
+  $('#t4').textContent=`학생 ${p.x}시간 · 학점 ${p.y.toFixed(2)} → 가로 ${sg(p.zx)}칸 × 세로 ${sg(p.zy)}칸 = 넓이 ${sg(p.pr)}`;
+  $('#all4').setAttribute('aria-pressed',all4);$('#srt4').setAttribute('aria-pressed',srt4);
+  $('#bx4').hidden=!srt4;$('#sc4').style.display=srt4?'none':'block';
+  if(srt4){const ord=S.map((q,i)=>i).sort((a,b)=>S[a].pr-S[b].pr),mx=Math.max(...S.map(q=>Math.abs(q.pr)));
+    $('#br4').innerHTML='<div class="z"></div>'+ord.map(i=>{const v=S[i].pr,h=Math.abs(v)/mx*50;return `<i class="${i===i4?'sel':''}"><b class="${v>0?'a':'p'}" style="${v>0?`bottom:50%;height:${h}%`:`top:50%;height:${h}%`}"></b></i>`}).join('')}
+  const sc=60;
+  $('#s4b').innerHTML=[['같은 방향 합',POS,'var(--acc)'],['반대 방향 합',NEG,'var(--pair)']].map(([n,v,c])=>`<div><span>${n}</span><div class="tr"><i style="width:${Math.abs(v)/sc*100}%;background:${c}"></i></div><b>${(v>0?'+':'−')+Math.abs(v).toFixed(1)}</b></div>`).join('')+`<div><span>합 ÷ 99</span><span class="sm">(${POS.toFixed(1)} − ${(-NEG).toFixed(1)}) ÷ 99</span><b style="color:var(--acc)">${sg((POS+NEG)/99)}</b></div>`}
+$('#p4').onclick=()=>{i4=(i4+99)%100;d4()};$('#n4').onclick=()=>{i4=(i4+1)%100;d4()};
+$('#all4').onclick=()=>{all4=!all4;d4()};$('#srt4').onclick=()=>{srt4=!srt4;d4()};
+$('#sc4').addEventListener('click',e=>{const sv=$('#sc4'),b=sv.getBoundingClientRect(),vb=sv.viewBox.baseVal,x=(e.clientX-b.left)*vb.width/b.width,y=(e.clientY-b.top)*vb.height/b.height;
+  let bi=-1,bd=1e9;S.forEach((q,i)=>{const d=(sv._X(q.zx)-x)**2+(sv._Y(q.zy)-y)**2;if(d<bd){bd=d;bi=i}});if(bd<900){i4=bi;d4()}});
+
+/* 정확한 r을 만드는 기본 점 */
+const rb=mb(7),nr=()=>{let u=0;while(!u)u=rb();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*rb())};
+function stdz(a){const m=mean(a),s=sdv(a);return a.map(v=>(v-m)/s)}
+const Z1=stdz(Array.from({length:100},nr));let Z2=Array.from({length:100},nr);
+{const c=Z1.reduce((s,v,i)=>s+v*Z2[i],0)/Z1.reduce((s,v)=>s+v*v,0);Z2=stdz(Z2.map((v,i)=>v-c*Z1[i]))}
+const cloud=r=>Z1.map((v,i)=>({x:v,y:r*v+Math.sqrt(Math.max(0,1-r*r))*Z2[i]}));
+
+/* 5단계 */
+const C5=[-1,-0.4,0,0.3,0.7,0.9,1];
+$('#c5').innerHTML=C5.map(v=>`<button class="btn sec" type="button" data-v="${v}">${v===-0.4?'우리 자료 −0.4':(v<0?'−':'')+Math.abs(v)}</button>`).join('');
+function d5(){const r=+$('#r5').value,P=cloud(r);let q=0;P.forEach(p=>{if(p.x*p.y>0)q++});
+  scat($('#sc5'),{xr:[-3.2,3.2],yr:[-3.2,3.2],xt:[-3,-2,-1,0,1,2,3],yt:[-3,-2,-1,0,1,2,3],xl:'첫째 숫자 (자) →',yl:'둘째 숫자 (자) ↑',xf:v=>v<0?'−'+(-v):v,yf:v=>v<0?'−'+(-v):v,pts:P.map(p=>({x:Math.max(-3.2,Math.min(3.2,p.x)),y:Math.max(-3.2,Math.min(3.2,p.y))})),
+    bg:(X,Y)=>`<line class="cr" x1="${X(0)}" x2="${X(0)}" y1="30" y2="${Y(-3.2)}" opacity=".4"/><line class="cr" x1="${X(-3.2)}" x2="${X(3.2)}" y1="${Y(0)}" y2="${Y(0)}" opacity=".4"/>`});
+  $('#v5').textContent=(r<0?'−':r>0?'+':'')+Math.abs(r).toFixed(2);$('#q5').textContent=q+'명';$('#q5b').textContent=(100-q)+'명';
+  for(const b of $$('#c5 [data-v]'))b.setAttribute('aria-pressed',Math.abs(+b.dataset.v-r)<1e-9)}
+$('#r5').oninput=d5;$('#c5').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;$('#r5').value=b.dataset.v;d5()};
+
+/* 6단계 */
+const T6=[-5,-3,-2,-1,-1,0,1,2,4,4,6,7,8,8,9,11,12,12,13,15,15,16,17,18,20,20,22,22,24,25,25,26,28,29,29,31,32,33,34,34],V6=[53,155,206,233,318,393,402,577,532,591,739,792,775,636,800,942,957,899,849,765,915,984,904,836,816,957,828,758,645,775,625,639,478,467,395,384,190,44,234,192];
+const CX=[7,10,8,11,11,3,11,7,9,9,12,11],CY=[31,19,27,27,35,27,43,27,29,12,22,23];
+let m6=0,o6=false,cut6=false;
+const TX6=[
+ `<p><b>곡선 관계.</b> 어느 공원의 40일 방문객 수와 그날 기온입니다. 너무 춥거나 너무 더우면 사람이 적고, 15도 안팎에 가장 많아요. 관계가 이렇게 뚜렷한데 r은 <b>0.02</b>, 거의 0입니다. 왼쪽 절반의 '같이 오름'과 오른쪽 절반의 '반대로 내림'이 서로 지워졌기 때문이에요.</p>`,
+ `<p><b>튀는 점 하나.</b> 동네 12곳의 CCTV 수와 한 해 신고 건수입니다. 12곳만 보면 r은 <b>0.04</b>, 관계가 없어요. 「큰 동네 하나 더하기」를 눌러 보세요. CCTV 40대, 신고 75건인 번화가 하나가 들어오자 r이 <b>0.85</b>로 뛰어오릅니다. 점 하나가 만든 숫자예요.</p>`,
+ `<p><b>범위 자르기.</b> 다시 우리 학생 100명입니다. 「3~5시간만 보기」를 누르면 하루 3~5시간 쓰는 학생 50명만 남아요. 같은 학생들인데 r이 −0.40에서 <b>−0.10</b>으로 줄어듭니다. 범위를 좁게 자르면 관계가 실제보다 약해 보여요. 성적 상위권만 모은 자료에서 흔히 생기는 일입니다.</p>`];
+function d6(){let o,r;
+  if(m6===0){o={xr:[-6,36],yr:[0,1050],xt:[0,10,20,30],yt:[0,250,500,750,1000],xl:'그날 기온 (도) →',yl:'공원 방문객 (명) ↑',yf:v=>fmt(v),pts:T6.map((t,i)=>({x:t,y:V6[i]}))};r=cor(T6,V6);$('#t6').textContent='공원 40일 · 기온과 방문객';$('#x6').innerHTML=''}
+  else if(m6===1){const xs=o6?[...CX,40]:CX,ys=o6?[...CY,75]:CY;o={xr:[0,44],yr:[0,80],xt:[0,10,20,30,40],yt:[0,20,40,60,80],xl:'CCTV 수 (대) →',yl:'신고 건수 ↑',pts:xs.map((x,i)=>({x,y:ys[i],c:i===12?'p':'a',s:i===12?'s':'c',r:i===12?7:5}))};r=cor(xs,ys);$('#t6').textContent='동네 12곳 · CCTV와 신고';$('#x6').innerHTML=`<button class="btn" type="button" id="o6" aria-pressed="${o6}">큰 동네 하나 더하기</button>`}
+  else{const P=cut6?S.filter(p=>p.x>=3&&p.x<=5):S;o={...AX,pts:S.map(p=>({x:p.x,y:p.y,c:cut6&&!(p.x>=3&&p.x<=5)?'g':'a',o:cut6&&!(p.x>=3&&p.x<=5)?.45:null})),
+    bg:(X,Y,W,H)=>cut6?`<rect class="qa" x="${X(3)}" y="30" width="${X(5)-X(3)}" height="${H-70}"/>`:''};r=cor(P.map(p=>p.x),P.map(p=>p.y));$('#t6').textContent=cut6?'하루 3~5시간 쓰는 50명만':'학생 100명 전체';$('#x6').innerHTML=`<button class="btn" type="button" id="u6" aria-pressed="${cut6}">3~5시간만 보기</button>`}
+  scat($('#sc6'),o);$('#v6').textContent=sg(r);$('#tx6').innerHTML=TX6[m6];
+  for(const b of $$('#m6 [data-m]'))b.setAttribute('aria-pressed',+b.dataset.m===m6)}
+$('#m6').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;m6=+b.dataset.m;d6()};
+$('#x6').onclick=e=>{if(e.target.id==='o6'){o6=!o6;d6()}if(e.target.id==='u6'){cut6=!cut6;d6()}};
+
+/* 7단계 */
+let g7=false,s7=false;const GN=['수면 짧음','수면 보통','수면 충분'],GC=['a','p','k'],GS=['c','s','t'];
+function d7(){
+  scat($('#sc7'),{...AX,pts:S.map(p=>g7?{x:p.x,y:p.y,c:GC[p.g],s:GS[p.g],r:4.5}:{x:p.x,y:p.y})});
+  $('#lg7').innerHTML=g7?GN.map((n,i)=>`<span><i class="sw ${['','q','t'][i]}"></i>${n}</span>`).join(''):'<span><i class="sw"></i>학생 한 명</span>';
+  const mn=$('#mn7');mn.hidden=!s7;
+  if(s7){mn.innerHTML=GN.map((n,g)=>`<div><div class="figt">${n}</div><svg class="sc" data-g="${g}"></svg><div class="rr">r ${sg(cor(S.filter(p=>p.g===g).map(p=>p.x),S.filter(p=>p.g===g).map(p=>p.y)))}</div></div>`).join('');
+    for(const sv of mn.querySelectorAll('svg')){const g=+sv.dataset.g;scat(sv,{xr:[0,9],yr:[2,4.6],xt:[0,3,6,9],yt:[2.5,3.5,4.5],xl:'',yl:'',L:28,H:150,yf:v=>v.toFixed(1),pts:S.filter(p=>p.g===g).map(p=>({x:p.x,y:p.y,c:GC[g],s:GS[g],r:3}))})}}
+  $('#g7').setAttribute('aria-pressed',g7);$('#s7b').setAttribute('aria-pressed',s7)}
+$('#g7').onclick=()=>{g7=!g7;if(!g7)s7=false;d7()};$('#s7b').onclick=()=>{s7=!s7;if(s7)g7=true;d7()};
+
+/* 8단계: 기울기와 세기 */
+function d8(){const sv=$('#sc8'),W=sv.clientWidth||300,H=200,half=(W-12)/2;
+  const A=cloud(.5).map(p=>({x:p.x,y:p.y*1.6})),Bc=cloud(.95).map(p=>({x:p.x,y:p.y*.3}));
+  const pan=(P,x0,t)=>{const X=v=>x0+8+(v+3)/6*(half-16),Y=v=>24+(4-v)/8*(H-44);let s=`<rect x="${x0}" y="20" width="${half}" height="${H-34}" rx="10" fill="none" stroke="var(--line)" stroke-width="2"/><text class="lb" x="${x0+half/2}" y="${H-2}" text-anchor="middle">${t}</text>`;
+    for(const p of P){if(Math.abs(p.y)>4||Math.abs(p.x)>3)continue;s+=`<circle class="pt a" cx="${X(p.x)}" cy="${Y(p.y)}" r="3"/>`}return s};
+  sv.setAttribute('viewBox',`0 0 ${W} ${H+4}`);sv.setAttribute('height',H+4);sv.innerHTML=pan(A,0,'가파름 · r 0.50')+pan(Bc,half+12,'완만함 · r 0.95')}
+
+/* 8단계: 작은 표본의 r */
+const pick=(n,N,R)=>{const a=[...Array(N).keys()];for(let i=0;i<n;i++){const j=i+Math.floor(R()*(N-i));[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,n)};
+function nullR(n,R){const id=pick(n,100,R),x=id.map(i=>S[i].x),y=id.map(i=>S[i].y);for(let i=y.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[y[i],y[j]]=[y[j],y[i]]}return cor(x,y)}
+const N8=[10,30,100],H8={};let n8=0;
+$('#n8').innerHTML=N8.map((n,i)=>`<button class="btn sec" type="button" data-n="${i}" aria-pressed="${i===0}">${n}명</button>`).join('');
+$('#hx8').innerHTML=[-1,-.5,0,.5,1].map(v=>`<span style="left:${(v+1)/2*100}%">${v<0?'−'+(-v):v}</span>`).join('');
+function d8b(){const n=N8[n8];if(!H8[n])H8[n]=Array.from({length:1000},()=>nullR(n,Math.random));
+  const vals=H8[n],NB=40,cols=Array.from({length:NB},()=>[]);vals.forEach(v=>cols[Math.max(0,Math.min(NB-1,Math.floor((v+1)/2*NB)))].push(v));
+  const mx=Math.max(...cols.map(c=>c.length)),h=Math.min(6,140/mx),el=$('#hb8');el.className='hb'+(h<4?' thin':'');
+  el.innerHTML=cols.map(c=>'<div>'+c.map(v=>`<i class="${Math.abs(v)>=.4?'t':''}" style="height:${h}px"></i>`).join('')+'</div>').join('');
+  const k=vals.filter(v=>Math.abs(v)>=.4).length;$('#k8').textContent=`${fmt(k)}번 / 1,000번`;
+  for(const b of $$('#n8 [data-n]'))b.setAttribute('aria-pressed',+b.dataset.n===n8)}
+$('#n8').onclick=e=>{const b=e.target.closest('[data-n]');if(!b)return;n8=+b.dataset.n;d8b()};
+
+/* 예측·오해 카드 */
+for(const q of $$('[data-q]'))q.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  for(const x of q.children)x.className='';const ok=!!b.dataset.ok;b.className=ok?'ok':'no';
+  const ex=q.nextElementSibling;ex.hidden=false;
+  if(q.id==='pred'){ex.querySelector('.ft').textContent=b.dataset.fb;if(!ok)for(const x of q.children)if(x.dataset.ok)x.className='ok';return}
+  const vd=ex.querySelector('.vd');vd.className='vd '+(ok?'y':'n');vd.textContent=ok?'맞아요.':'다시 볼까요?';
+  if(!ok)for(const x of q.children)if(x.dataset.ok)x.className='ok';
+  d8();d8b()});
+
+/* 수식 상자 */
+const FX={xb:'x̄는 학생 100명의 하루 사용 시간 평균, 약 4.01시간이에요. 3단계의 세로 평균선 자리입니다.',
+yb:'ȳ는 학점 평균, 약 3.32예요. 3단계의 가로 평균선 자리입니다.',
+sx:'sₓ는 사용 시간의 표준편차, 곧 4단계에서 쓴 가로 방향 자 1.46시간이에요.',
+sy:'s_y는 학점의 표준편차, 곧 세로 방향 자 0.43점이에요.',
+zx:'zₓ는 사용 시간을 자로 잰 칸 수예요. 4단계 사각형의 가로 길이입니다.',
+zy:'z_y는 학점을 자로 잰 칸 수예요. 4단계 사각형의 세로 길이입니다.',
+r:'r은 상관계수예요. 4단계에서 넓이를 모두 더해 99로 나눈 −0.40입니다.',
+n:'n은 학생 수예요. 이 페이지에서는 100명, 8단계의 작은 조사에서는 10명입니다.',
+t:'t는 r을 사람 수까지 고려해 다시 잰 값이에요. 8단계의 "관계가 없는 세계에서 얼마나 드문가"를 t분포의 꼬리로 계산합니다.'};
+for(const b of $$('.fx button'))b.onclick=()=>{for(const x of $$('.fx button'))x.setAttribute('aria-pressed',x.dataset.x===b.dataset.x);$('#fxo').textContent=FX[b.dataset.x]};
+
+/* 그리기 */
+const all=()=>{d1();d2();d3();d4();d5();d6();d7();if(!$('#sc8').closest('.ex').hidden)d8()};
+all();
+let rt,lw=document.body.clientWidth;const ro=new ResizeObserver(()=>{const w=document.body.clientWidth;if(w===lw)return;lw=w;clearTimeout(rt);rt=setTimeout(all,120)});ro.observe(document.body);
+
+/* 같은 조건으로 10만 번 */
+setTimeout(()=>{const R=100000,out=N8.map(n=>{let c=0;for(let r=0;r<R;r++)if(Math.abs(nullR(n,Math.random))>=.4)c++;return c/R*1000});
+  const f=v=>v<1?'1번 미만':'약 '+fmt(Math.round(v))+'번';
+  $('#b8').textContent=`페이지가 같은 방식으로 10만 번씩 섞어 1,000번 기준으로 환산하면: 10명 ${f(out[0])}, 30명 ${f(out[1])}, 100명 ${f(out[2])}.`},900);
+}
+</script>
+</body>
+</html>

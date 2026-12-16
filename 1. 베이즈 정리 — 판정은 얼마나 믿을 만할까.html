@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1. 베이즈 정리 — 판정은 얼마나 믿을 만할까</title>
+<meta name="claude:search" content="문과 성인을 위한 베이즈 정리 인터랙티브 학습 페이지. AI 글 판별기 사례로 확률을 먼저 예측하고, 과제 1,000건을 넓이 사각형으로 나눠 보며, 슬라이더로 바탕 비율과 거짓 양성 비율을 바꿔 본다. 증거가 쌓일 때 믿음이 갱신되는 과정, 검사관의 오류 같은 흔한 오해, 확인 문제와 접이식 수식 설명이 이어진다. 조건부 확률, 기저율 무시 해설서.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121419);--ink:light-dark(#171a22,#eef0f5);--sub:light-dark(#5b6273,#a5acbc);--line:light-dark(#dfe2ea,#2c313e);--card:light-dark(#ffffff,#1a1d25);--c:light-dark(#2f4fd8,#7d93ff);--c2:#f0a020;--hero:light-dark(#2f4fd8,#26389c);--band:light-dark(color-mix(in srgb,#2f4fd8 6%,#fff),color-mix(in srgb,#7d93ff 8%,#121419));--hl:light-dark(#ffd54a,rgba(255,213,74,.42));--ok:light-dark(#2a8a57,#4cc27e);--aiT:color-mix(in srgb,var(--c) 24%,var(--card));--huT:color-mix(in srgb,var(--c2) 26%,var(--card))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all;overflow-x:clip}
+h1,h2,h3{font-weight:900;line-height:1.2;margin:0 0 .5em}h2{font-size:clamp(27px,4.6vw,40px)}h3{font-size:21px;line-height:1.4}
+p{margin:0 0 1em;max-width:64ch}.small{font-size:14px;color:var(--sub)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 18px}section{padding:60px 0}section.band{background:var(--band)}html{scroll-padding-top:72px}
+.step{color:var(--c);font-size:15px;font-weight:700;margin-bottom:6px}
+.hl{background:linear-gradient(transparent 60%,var(--hl) 60%)}
+.card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:20px}
+.say{border-left:5px solid var(--c);padding:6px 0 6px 16px;margin:0 0 1em;font-weight:500;max-width:64ch}
+button{font:inherit;font-weight:700;min-height:44px;border-radius:12px;padding:8px 18px;cursor:pointer;border:2px solid var(--ink);background:var(--ink);color:var(--bg)}button.ghost{background:transparent;color:var(--ink)}button.on{background:var(--c);border-color:var(--c);color:#fff}button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid #ffd54a;outline-offset:2px}
+input[type=range]{width:100%;height:44px;accent-color:var(--c);margin:0}
+.big{font-size:clamp(46px,9vw,56px);font-weight:900;color:var(--c);line-height:1.1}
+.two{display:grid;gap:28px}@media(min-width:900px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--hero);color:#fff;padding:48px 0 56px}
+.hero h1{font-size:clamp(34px,5.4vw,54px);margin-bottom:.3em}
+.hero .q{font-size:clamp(21px,3vw,26px);font-weight:700;line-height:1.45;margin-bottom:1em}
+.hero p{color:#e6eaff}.hero .small{color:#d0d8ff}
+.hero .card{color:var(--ink)}
+.facts{list-style:none;padding:0;margin:0 0 1em;display:grid;gap:8px}
+.facts li{background:rgba(255,255,255,.12);border-radius:12px;padding:10px 14px}
+.facts b{font-weight:900}
+.lbl{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-weight:700}
+.lbl .v{font-size:40px;font-weight:900;color:var(--c);line-height:1}
+#predOut{margin-top:12px;font-weight:500}
+</style>
+<header class="hero">
+  <div class="wrap two">
+    <div>
+      <h1>베이즈 정리</h1>
+      <div class="q">판별기가 "AI가 썼음"이라는데,<br>정말 AI가 썼을까요?</div>
+      <p>어느 대학이 과제를 AI 글 판별기에 넣어 보기로 했습니다. 상황은 이렇습니다.</p>
+      <ul class="facts">
+        <li>과제 <b>100건 중 4건</b>꼴로 AI가 대신 썼습니다.</li>
+        <li>판별기는 AI가 쓴 글 <b>10건 중 9건</b>을 잡아냅니다.</li>
+        <li>사람이 쓴 글도 <b>100건 중 5건</b>은 AI가 썼다고 잘못 판정합니다.</li>
+      </ul>
+      <p>한 학생의 과제에 "AI가 썼음"이 떴습니다. 이 과제를 정말 AI가 썼을 확률은 얼마일까요?</p>
+      <p class="small">이 페이지의 수치는 모두 설명용 가상 수치입니다.</p>
+    </div>
+    <div class="card" id="predict">
+      <div class="step">1단계 · 예측</div>
+      <h3>먼저 감으로 골라 보세요</h3>
+      <div class="lbl"><label for="pred">정말 AI가 썼을 확률</label><span class="v" id="predV">50%</span></div>
+      <input type="range" id="pred" min="0" max="100" step="1" value="50">
+      <div class="row" style="margin-top:10px"><button id="predBtn">이 값으로 예측하기</button></div>
+      <div id="predOut" aria-live="polite"></div>
+    </div>
+  </div>
+</header>
+
+<style>
+nav{border-bottom:2px solid var(--line);background:var(--bg);z-index:5}
+nav .scroll{display:flex;gap:4px;overflow-x:auto;padding:6px 18px;max-width:1120px;margin:0 auto}
+nav a{flex:none;color:var(--ink);text-decoration:none;font-weight:700;font-size:15px;padding:11px 12px;border-radius:10px;min-height:44px}
+nav a:hover{background:var(--band)}
+@media(min-width:900px){nav{position:sticky;top:0}}
+</style>
+<nav aria-label="단계"><div class="scroll">
+  <a href="#predict">1 예측</a><a href="#split">2 나눠 보기</a><a href="#tune">3 바꿔 보기</a><a href="#more">4 증거 하나 더</a><a href="#myth">5 흔한 오해</a><a href="#sum">6 정리</a><a href="#math">수식</a>
+</div></nav>
+
+<style>
+.viz{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:stretch}
+.rect{display:flex;gap:3px;height:250px;border-radius:14px;overflow:hidden}
+.rect.s0{gap:0}
+.col{display:flex;flex-direction:column;gap:3px;height:100%}
+.cell{position:relative;display:flex;align-items:center;justify-content:center;text-align:center;font-size:14px;font-weight:700;line-height:1.3;overflow:hidden;transition:opacity .35s,height .35s}
+.cell.ai{background:var(--aiT);color:var(--ink)}.cell.hu{background:var(--huT);color:var(--ink)}
+.cell.ai.pos{background:var(--c);color:#fff}.cell.hu.pos{background:var(--c2);color:#1b1300}
+.s0 .cell{background:var(--line)!important;color:var(--ink)!important}
+.cell.full.ai{background:var(--c);color:#fff}.cell.full.hu{background:var(--c2);color:#1b1300}
+.cell.dim{opacity:.18}
+.cell b{display:block;font-size:20px;font-weight:900}
+.zoom{width:96px;display:flex;flex-direction:column}
+.zoom .t{font-size:14px;font-weight:700;color:var(--sub);text-align:center;line-height:1.3;margin-bottom:4px}
+.zoom .rect{flex:1;height:auto}
+.chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.chip{border:2px solid var(--line);border-radius:12px;padding:8px 10px;font-size:14px;line-height:1.35;display:flex;gap:8px;align-items:flex-start}
+.chip i{flex:none;width:14px;height:14px;border-radius:4px;margin-top:3px}
+.chip b{display:block;font-size:20px;font-weight:900}
+.result{margin-top:14px;font-weight:500}
+.result .big{display:block}
+</style>
+<section class="band" id="split">
+  <div class="wrap">
+    <div class="step">2단계 · 1,000건으로 나눠 보기</div>
+    <h2>확률 대신, 과제 1,000건을 세어 봅시다</h2>
+    <div class="two">
+      <div>
+        <p>확률을 머릿속으로 곱하고 나누면 금방 헷갈립니다. 그래서 과제 1,000건을 큰 사각형 하나로 놓고, 넓이로 나눠 보겠습니다. <span class="hl">넓이가 곧 건수</span>입니다.</p>
+        <p class="say" id="splitSay">자, "다음"을 눌러 사각형을 한 번씩 잘라 볼까요?</p>
+        <div class="row"><button id="nx">다음</button><button class="ghost" id="rs">처음부터</button></div>
+      </div>
+      <div class="card">
+        <div id="v2"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.ctl{margin-bottom:18px}
+.ctl .lbl .v{font-size:32px}
+.ctl .hint{font-size:14px;color:var(--sub);margin-top:2px}
+</style>
+<section id="tune">
+  <div class="wrap">
+    <div class="step">3단계 · 출발점과 오판 바꿔 보기</div>
+    <h2>판정을 믿을지는 판별기만으로 정해지지 않습니다</h2>
+    <div class="two">
+      <div>
+        <p>판별기의 성능은 그대로 두고, 두 가지를 바꿔 보겠습니다. 하나는 <b>원래 AI로 쓴 과제가 얼마나 흔한지</b>(바탕 비율), 다른 하나는 <b>사람 글을 AI로 잘못 판정하는 비율</b>(거짓 양성)입니다. AI 글을 잡아내는 비율은 10건 중 9건으로 고정합니다.</p>
+        <div class="ctl">
+          <div class="lbl"><label for="b">AI로 쓴 과제의 비율</label><span class="v" id="bV">4%</span></div>
+          <input type="range" id="b" min="1" max="50" step="1" value="4">
+          <div class="hint">1,000건 중 <span id="bN">40</span>건</div>
+        </div>
+        <div class="ctl">
+          <div class="lbl"><label for="f">사람 글을 AI로 잘못 판정</label><span class="v" id="fV">5%</span></div>
+          <input type="range" id="f" min="0" max="20" step="1" value="5">
+          <div class="hint">사람 글 100건 중 <span id="fN">5</span>건</div>
+        </div>
+        <div class="row" style="margin-bottom:16px"><button class="ghost" data-p="1,5">드문 경우 1%</button><button class="ghost" data-p="4,5">처음 상황</button><button class="ghost" data-p="30,5">흔한 경우 30%</button></div>
+        <p class="say" id="tuneSay"></p>
+      </div>
+      <div class="card"><div id="v3"></div></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.trail{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 16px;font-weight:700}
+.trail span{border:2px solid var(--line);border-radius:12px;padding:6px 12px}
+.trail span.now{border-color:var(--c);color:var(--c)}
+</style>
+<section class="band" id="more">
+  <div class="wrap">
+    <div class="step">4단계 · 증거 하나 더</div>
+    <h2>새 증거가 오면, 어제의 결론이 오늘의 출발점</h2>
+    <div class="two">
+      <div>
+        <p>처음 상황으로 돌아가겠습니다. 판정 하나로 우리는 "AI가 썼을 확률 43%"까지 왔습니다. 확신하기엔 부족하죠. 그래서 이 과제를 <b>다른 판별기</b>에 한 번 더 넣어 봅니다. 두 번째 판별기도 성능은 같고, 두 판별기는 방식이 달라 실수가 겹치지 않는다고 가정합니다.</p>
+        <p>핵심은 이것입니다. 이제 출발점은 처음의 4%가 아니라 <span class="hl">첫 판정 뒤의 43%</span>입니다. "AI 판정"을 받은 84건만 남기고, 보기 쉽게 비율 그대로 1,000건으로 늘려 놓았습니다.</p>
+        <div class="trail" id="trail"></div>
+        <div class="row"><button id="m1">두 번째 판별기에 넣기</button><button class="ghost" id="m2">만약 "사람이 씀"이 나왔다면?</button><button class="ghost" id="m0">되돌리기</button></div>
+        <p class="say" id="moreSay" style="margin-top:16px"></p>
+      </div>
+      <div class="card"><div id="v4"></div></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.qs{display:grid;gap:20px}@media(min-width:900px){.qs.three{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.q .opts{display:grid;gap:8px;margin:12px 0}
+.q .opts button{background:transparent;color:var(--ink);border-color:var(--line);text-align:left;font-weight:500}
+.q .opts button.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card))}
+.q .opts button.wrong{border-color:var(--c);background:color-mix(in srgb,var(--c) 12%,var(--card))}
+.q .ex{display:none;font-size:16px}.q.done .ex{display:block}
+.q .ex .v{font-weight:900}.q .ex .v.ok{color:var(--ok)}.q .ex .v.no{color:var(--c)}
+.q .tag{font-size:14px;font-weight:700;color:var(--sub)}
+.mini{display:grid;gap:6px;margin:10px 0}
+.mini .r{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:8px;align-items:center;font-size:14px}
+.mini .bars{display:grid;gap:3px}
+.mini .bar{height:16px;border-radius:5px;font-size:12px}
+.mini .bar span{display:block;height:100%;border-radius:5px}
+.mini .lg{font-size:14px;display:flex;gap:14px;flex-wrap:wrap}
+.mini .lg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+</style>
+<section id="myth">
+  <div class="wrap">
+    <div class="step">5단계 · 흔한 오해</div>
+    <h2>그럴듯하지만 틀린 말 세 가지</h2>
+    <p>베이즈 정리를 알고 나서도 자주 빠지는 함정들입니다. 각 문장을 읽고, 맞는 말인지 먼저 골라 보세요.</p>
+    <div class="qs three" id="myths"></div>
+  </div>
+</section>
+
+<style>
+.keys{display:grid;gap:14px;margin-bottom:36px;counter-reset:k}
+@media(min-width:900px){.keys{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.keys .card h3{margin-bottom:.3em}
+</style>
+<section class="band" id="sum">
+  <div class="wrap">
+    <div class="step">6단계 · 정리</div>
+    <h2>베이즈 정리를 한 문장으로</h2>
+    <p class="say">새 증거를 보면, <span class="hl">원래 얼마나 그럴듯했는지</span>와 <span class="hl">그 증거가 각 경우에 얼마나 잘 나오는지</span>를 함께 따져 생각을 고친다.</p>
+    <div class="keys">
+      <div class="card"><h3>출발점을 빼먹지 마세요</h3><p>드문 일이라면, 꽤 정확한 판정도 틀린 경보가 진짜보다 많을 수 있습니다. 1,000건 중 AI 판정 84건에서 진짜는 36건이었죠.</p></div>
+      <div class="card"><h3>조건의 방향을 확인하세요</h3><p>"AI 글이면 판정이 울린다"와 "판정이 울렸으면 AI 글이다"는 다른 말입니다. 앞은 90%, 뒤는 43%였습니다.</p></div>
+      <div class="card"><h3>증거가 오면 다시 고치세요</h3><p>어제의 결론이 오늘의 출발점입니다. 판별기 하나로 43%, 둘이면 93%가 됐습니다.</p></div>
+    </div>
+    <h3>확인 문제</h3>
+    <div class="qs three" id="quiz"></div>
+  </div>
+</section>
+
+<style>
+details.card{padding:0}
+details summary{cursor:pointer;font-weight:900;font-size:21px;padding:18px 22px;min-height:44px;list-style:none}
+details summary::-webkit-details-marker{display:none}
+details summary::after{content:" ＋";color:var(--c)}details[open] summary::after{content:" －"}
+.fx{padding:0 22px 22px}
+.eq{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:18px;font-weight:700;margin:8px 0 14px}
+.eq button{background:transparent;color:var(--c);border-color:var(--c);padding:6px 12px}
+.eq button.on{background:var(--c);color:#fff}
+.eq .n{font-weight:900}
+#fxOut{min-height:3.4em}
+</style>
+<section id="math">
+  <div class="wrap">
+    <details class="card">
+      <summary>수식으로 번역하면</summary>
+      <div class="fx">
+        <p>2단계의 사각형을 그대로 기호로 옮긴 것입니다. 기호를 누르면 사각형의 어느 숫자인지 알려 드립니다.</p>
+        <div class="eq">
+          <button data-k="post">P(AI 글 | AI 판정)</button><span>=</span>
+          <button data-k="like">P(AI 판정 | AI 글)</button><span>×</span>
+          <button data-k="prior">P(AI 글)</button><span>÷</span>
+          <button data-k="ev">P(AI 판정)</button>
+        </div>
+        <div class="eq"><span class="n">0.43</span><span>=</span><span class="n">0.9</span><span>×</span><span class="n">0.04</span><span>÷</span><span class="n">0.084</span></div>
+        <p id="fxOut" aria-live="polite">세로 막대 "|"는 "~인 경우에"라고 읽습니다. P(A | B)는 "B인 경우 중에서 A일 확률"입니다.</p>
+        <p class="small">4단계는 같은 계산을 한 번 더 한 것입니다. 첫 결과 0.43을 새 P(AI 글) 자리에 넣으면 약 0.93이 나옵니다.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<style>
+footer{border-top:2px solid var(--line);padding:28px 0 40px;color:var(--sub);font-size:14px}
+</style>
+<footer><div class="wrap">
+  <p>이 페이지의 수치는 모두 설명용 가상 수치이며, 실제 AI 판별기의 성능과는 관계가 없습니다.</p>
+  <p><b>문과를 위한 확률·통계</b> · 베이즈 정리</p>
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const SENS=90;
+const fmt=n=>n.toLocaleString('ko-KR');
+const pct=x=>x>=0.995&&x<1?'99%':Math.round(x*100)+'%';
+function counts(ai,f){const hu=1000-ai;return{ai,hu,aiP:Math.floor((ai*SENS+50)/100),huP:Math.floor((hu*f+50)/100)}}
+
+/* 넓이 사각형 */
+function colHTML(n,p,k,stage,focus,wPct,names){
+  if(stage===0)return '';
+  const big=(w,h)=>w>=16&&h>=16;
+  if(stage===1){return `<div class="cell ${k} full" style="height:100%">${big(wPct,100)?`${names[0]}<b>${fmt(n)}</b>`:''}</div>`}
+  const t=n?p/n*100:0;
+  const dp=stage===3&&focus==='neg',dn=stage===3&&focus!=='neg';
+  return `<div class="cell ${k} pos${dp?' dim':''}" style="height:${t}%">${big(wPct,t)?`${names[1]}<b>${fmt(p)}</b>`:''}</div>`+
+         `<div class="cell ${k} neg${dn?' dim':''}" style="height:${100-t}%">${big(wPct,100-t)?`${names[2]}<b>${fmt(n-p)}</b>`:''}</div>`;
+}
+const AIN=['AI 글','AI 판정','놓침'],HUN=['사람 글','AI 판정','사람 판정'];
+function viz(d,stage,focus){
+  const w=d.ai/1000*100;
+  let main;
+  if(stage===0)main=`<div class="rect s0"><div class="col" style="width:100%"><div class="cell" style="height:100%">과제<b>1,000건</b></div></div></div>`;
+  else main=`<div class="rect"><div class="col" style="width:${w}%">${colHTML(d.ai,d.aiP,'ai',stage,focus,w,AIN)}</div><div class="col" style="width:${100-w}%">${colHTML(d.hu,d.huP,'hu',stage,focus,100-w,HUN)}</div></div>`;
+  let zoom='';
+  if(stage>0&&w<16)zoom=`<div class="zoom"><div class="t">AI 글 부분<br>확대</div><div class="rect"><div class="col" style="width:100%">${colHTML(d.ai,d.aiP,'ai',stage,focus,100,AIN)}</div></div></div>`;
+  let chips='';
+  if(stage===1)chips=chip('var(--c)','AI가 쓴 글',d.ai)+chip('var(--c2)','사람이 쓴 글',d.hu);
+  if(stage>=2)chips=chip('var(--c)','AI 글 · AI 판정',d.aiP,stage===3&&focus==='neg')+chip('var(--c2)','사람 글 · AI 판정',d.huP,stage===3&&focus==='neg')+chip('var(--aiT)','AI 글 · 사람 판정',d.ai-d.aiP,stage===3&&focus!=='neg')+chip('var(--huT)','사람 글 · 사람 판정',d.hu-d.huP,stage===3&&focus!=='neg');
+  return `<div class="viz" style="grid-template-columns:${zoom?'minmax(0,1fr) auto':'minmax(0,1fr)'}">${main}${zoom}</div><div class="chips">${chips}</div>`;
+}
+function chip(col,t,n,dim){return `<div class="chip" style="${dim?'opacity:.4':''}"><i style="background:${col}"></i><span>${t}<b>${fmt(n)}건</b></span></div>`}
+function resultHTML(d,label){
+  const tot=d.aiP+d.huP,r=tot?d.aiP/tot:0;
+  return {r,html:`<div class="result">${label||'"AI 판정"'} ${fmt(tot)}건 중 진짜 AI 글은 ${fmt(d.aiP)}건<span class="big">${pct(r)}</span></div>`};
+}
+
+/* 1단계 예측 */
+let guess=null;
+$('pred').addEventListener('input',e=>{$('predV').textContent=e.target.value+'%'});
+$('predBtn').addEventListener('click',()=>{
+  guess=+$('pred').value;
+  $('predOut').innerHTML=`예측 <b>${guess}%</b>를 기록했어요. 정답은 <a href="#split" style="color:var(--c);font-weight:700">2단계</a>에서 직접 세어 보며 확인합시다.`;
+  if(stage2===3)draw2();
+});
+
+/* 2단계 */
+const D=counts(40,5);
+let stage2=0;
+const say2=[
+  '자, "다음"을 눌러 사각형을 한 번씩 잘라 볼까요?',
+  '먼저 누가 썼는지로 자릅니다. 100건 중 4건꼴이니 AI 글은 1,000건 중 40건, 사람 글은 960건입니다. AI 쪽이 아주 가늘죠? 오른쪽에 확대해 두었습니다.',
+  '이번엔 판정으로 자릅니다. AI 글 40건 중 9할인 36건이 "AI 판정", 사람 글 960건 중 5%인 48건도 "AI 판정"을 받습니다. 진한 색이 "AI 판정"입니다.',
+  ''
+];
+function draw2(){
+  let h=viz(D,stage2,'pos');
+  if(stage2===3){
+    const R=resultHTML(D);h+=R.html;
+    let s='이제 "AI 판정"을 받은 칸만 남겨 보세요. 진한 파랑 36건과 진한 주황 48건, 합쳐서 84건입니다. 그중 진짜 AI 글은 36건뿐이라 <span class="hl">약 43%</span>입니다. 잘못 울린 경보가 진짜보다 많은 셈이죠.';
+    if(guess!==null)s+=` 처음 예측은 <b>${guess}%</b>였습니다. `+(Math.abs(guess-43)<=10?'거의 맞히셨네요!':guess>43?'많은 사람이 판별기 성능만 보고 90% 가까이 고릅니다. AI 글이 원래 드물다는 출발점을 빼먹었기 때문입니다.':'생각보다 높게 나왔나요? 판별기가 AI 글을 9할이나 잡아내기 때문입니다.');
+    $('splitSay').innerHTML=s;
+  }else $('splitSay').innerHTML=say2[stage2];
+  $('v2').innerHTML=h;
+  $('nx').disabled=stage2===3;
+}
+$('nx').addEventListener('click',()=>{if(stage2<3){stage2++;draw2()}});
+$('rs').addEventListener('click',()=>{stage2=0;draw2()});
+draw2();
+
+/* 3단계 */
+function draw3(){
+  const b=+$('b').value,f=+$('f').value,d=counts(b*10,f);
+  $('bV').textContent=b+'%';$('bN').textContent=fmt(b*10);$('fV').textContent=f+'%';$('fN').textContent=f;
+  const R=resultHTML(d);
+  $('v3').innerHTML=viz(d,3,'pos')+R.html;
+  let s;
+  if(f===0)s='잘못 판정이 0이면 "AI 판정"은 모두 진짜입니다. 하지만 현실의 판별기에 그런 경우는 거의 없습니다.';
+  else if(R.r<0.3)s=`AI 글이 드물수록 진짜 36건 같은 칸은 작아지고, 넓은 사람 글 쪽에서 나오는 잘못된 경보가 판정을 압도합니다. 지금은 판정 ${fmt(d.aiP+d.huP)}건 중 ${fmt(d.huP)}건이 잘못된 경보입니다.`;
+  else if(R.r<0.7)s='판정을 반쯤 믿을 만한 구간입니다. 바탕 비율을 조금만 움직여도 결과가 크게 달라지는 것을 확인해 보세요.';
+  else s='AI 글이 흔한 곳이라면 같은 판별기라도 판정을 훨씬 믿을 만합니다. 판별기는 그대로인데 결론이 바뀐 이유는 출발점이 달라졌기 때문입니다.';
+  $('tuneSay').innerHTML=s;
+}
+['b','f'].forEach(id=>$(id).addEventListener('input',draw3));
+document.querySelectorAll('[data-p]').forEach(btn=>btn.addEventListener('click',()=>{const[b,f]=btn.dataset.p.split(',');$('b').value=b;$('f').value=f;draw3()}));
+draw3();
+
+/* 4단계 */
+const D4=counts(429,5);
+let m=0;
+function draw4(){
+  const st=m===0?1:3,focus=m===2?'neg':'pos';
+  let h=viz(D4,st,focus),s,now;
+  if(m===0){s='새 출발점입니다. 1,000건 중 AI 글 429건, 사람 글 571건. 이제 바탕 비율이 4%가 아니라 43%입니다.';now='43%'}
+  else if(m===1){const R=resultHTML(D4);h+=R.html;now=pct(R.r);s=`두 번째 판별기도 "AI가 썼음"이라고 하면, AI 글 429건 중 386건과 사람 글 571건 중 29건이 남습니다. 415건 중 386건, <span class="hl">약 ${now}</span>입니다. 같은 판별기, 같은 판정인데 이번엔 훨씬 믿을 만하죠. 출발점이 달라졌기 때문입니다.`}
+  else{const a=D4.ai-D4.aiP,u=D4.hu-D4.huP;h+=`<div class="result">"사람 판정" ${fmt(a+u)}건 중 AI 글은 ${fmt(a)}건<span class="big">${pct(a/(a+u))}</span></div>`;now=pct(a/(a+u));s=`반대로 두 번째 판별기가 "사람이 씀"이라고 했다면, 연한 칸만 남습니다. ${fmt(a+u)}건 중 AI 글은 ${fmt(a)}건, 약 ${now}로 뚝 떨어집니다. 증거는 믿음을 올리기도, 내리기도 합니다.`}
+  $('v4').innerHTML=h;
+  $('trail').innerHTML=`<span>처음 4%</span>→<span${m===0?' class="now"':''}>첫 판정 뒤 43%</span>`+(m?`→<span class="now">두 번째 뒤 ${now}</span>`:'');
+  $('moreSay').innerHTML=s;
+  $('m1').className=m===1?'on':'';$('m2').className=m===2?'on':'ghost';
+}
+$('m1').addEventListener('click',()=>{m=1;draw4()});
+$('m2').addEventListener('click',()=>{m=2;draw4()});
+$('m0').addEventListener('click',()=>{m=0;draw4()});
+draw4();
+
+/* 문제 카드 공통 */
+function qHTML(q,i,pre){
+  return `<div class="card q" id="${pre}${i}">${q.tag?`<div class="tag">${q.tag}</div>`:''}<h3>${q.t}</h3><div class="opts">${q.o.map((o,j)=>`<button data-j="${j}">${o}</button>`).join('')}</div><div class="ex"><span class="v"></span> ${q.e}</div></div>`;
+}
+function bindQ(box,list,pre){
+  box.innerHTML=list.map((q,i)=>qHTML(q,i,pre)).join('');
+  list.forEach((q,i)=>{
+    const el=$(pre+i);
+    el.querySelectorAll('.opts button').forEach(btn=>btn.addEventListener('click',()=>{
+      const j=+btn.dataset.j;
+      el.querySelectorAll('.opts button').forEach(x=>x.classList.remove('right','wrong'));
+      el.querySelectorAll('.opts button')[q.a].classList.add('right');
+      if(j!==q.a)btn.classList.add('wrong');
+      const v=el.querySelector('.ex .v');v.textContent=j===q.a?'맞아요.':'아쉬워요.';v.className='v '+(j===q.a?'ok':'no');
+      el.classList.add('done');
+    }));
+  });
+}
+
+const bars=[['출발',4,30],['판별기 1',43,89],['판별기 2',93,99.3],['판별기 3',99.6,99.96]];
+const mini=`<div class="mini"><div class="lg"><span><i style="background:var(--c)"></i>4%에서 출발</span><span><i style="background:var(--c2)"></i>30%에서 출발</span></div>${bars.map(r=>`<div class="r"><span>${r[0]}</span><div class="bars"><div class="bar"><span style="width:${r[1]}%;background:var(--c)"></span></div><div class="bar"><span style="width:${r[2]}%;background:var(--c2)"></span></div></div></div>`).join('')}</div>`;
+
+const myths=[
+  {tag:'오해 ① 법정에서',t:'"현장 증거가 피고와 일치했다. 무고한 사람이 우연히 일치할 확률은 1만 분의 1이다. 그러니 피고가 무고할 확률도 1만 분의 1이다."',o:['맞는 말','틀린 말'],a:1,
+   e:'조건의 방향이 뒤집혔습니다. "무고하다면 일치할 확률"과 "일치했다면 무고할 확률"은 다른 말입니다. 범인일 수 있는 사람이 50만 명이라면, 무고한데도 우연히 일치하는 사람이 약 50명 나옵니다. 진범 1명을 더해도, 다른 증거 없이 일치만으로는 피고가 무고할 확률이 51명 중 50명, 약 98%입니다. 이 착각을 "검사관의 오류"라고 부릅니다.'},
+  {tag:'오해 ②',t:'"처음 믿음(바탕 비율)은 사람마다 다르니 결국 주관일 뿐이다. 그러니 이런 계산은 의미가 없다."',o:['맞는 말','틀린 말'],a:1,
+   e:'출발점이 달라도 증거가 쌓이면 결론은 가까워집니다. 4%에서 출발한 사람과 30%에서 출발한 사람이 같은 성능의 판별기 세 개에서 모두 "AI 판정"을 보면 이렇게 됩니다.'+mini+'세 번째에는 99.6%와 99.96%로 거의 같아집니다. 대신 증거가 하나뿐일 때는 출발점이 결과를 크게 좌우하니, 출발점을 근거 있게 잡는 것이 중요합니다.'},
+  {tag:'오해 ③',t:'"이 학생은 절대 AI를 쓸 리 없다고 확신한다면, 처음 믿음을 0%로 잡아도 괜찮다."',o:['맞는 말','틀린 말'],a:1,
+   e:'0%에서 출발하면 사각형에 AI 글 칸이 아예 없습니다. 그러면 판별기가 몇 번을 울려도, 어떤 증거가 나와도 결과는 계속 0%입니다. 100%로 시작해도 마찬가지로 꿈쩍하지 않습니다. 그래서 아무리 확신해도 아주 작은 가능성은 남겨 두라고 합니다. 통계학자들은 이를 "크롬웰의 규칙"이라고 부릅니다.'}
+];
+bindQ($('myths'),myths,'my');
+
+const quiz=[
+  {t:'1. 가짜뉴스 판별 앱이 어떤 기사에 "가짜"라고 표시했습니다. 전체 기사 중 가짜는 아주 드뭅니다. 이 기사가 정말 가짜일 확률에 대해 가장 알맞은 말은?',o:['앱의 정확도만큼 높다','가짜가 드물수록, 생각보다 낮을 수 있다','가짜가 얼마나 드문지와는 상관없다'],a:1,
+   e:'드문 일일수록 잘못된 경보가 진짜보다 많아지기 쉽습니다. 3단계에서 바탕 비율을 1%로 내렸을 때를 떠올려 보세요.'},
+  {t:'2. 과제 1,000건 중 AI 글이 100건, 판별기가 그중 90건을 잡습니다. 사람 글 900건 중 45건은 잘못 "AI 판정"을 받습니다. "AI 판정"을 받은 과제 중 진짜 AI 글의 비율은?',o:['90%','약 67%','약 50%','10%'],a:1,
+   e:'"AI 판정"은 90 + 45 = 135건이고, 그중 진짜는 90건입니다. 135건 중 90건이니 약 67%입니다.'},
+  {t:'3. "판별기는 AI 글 10건 중 9건을 잡는다"와 같은 뜻인 것은?',o:['AI 글이라면, "AI 판정"이 나올 확률이 90%','"AI 판정"이 나왔다면, AI 글일 확률이 90%','판별기의 판정 중 90%가 맞다'],a:0,
+   e:'조건은 "AI 글이라면"입니다. 방향을 뒤집은 두 번째 문장이 바로 오해 ①의 함정이고, 처음 상황에서 그 값은 90%가 아니라 43%였습니다.'}
+];
+bindQ($('quiz'),quiz,'qz');
+
+/* 수식 상자 */
+const fx={
+  post:'P(AI 글 | AI 판정): "AI 판정"을 받은 과제 중에서 진짜 AI 글의 비율. 2단계 마지막 그림에서 진한 칸 84건 중 파란 칸 36건, 36 ÷ 84 ≈ 0.43입니다. 우리가 알고 싶던 답입니다.',
+  like:'P(AI 판정 | AI 글): AI 글 중에서 "AI 판정"을 받는 비율. 사각형의 파란 기둥 40건 중 진한 파랑 36건, 0.9입니다. 판별기의 성능이죠.',
+  prior:'P(AI 글): 판정을 보기 전의 출발점, 바탕 비율. 사각형 전체 1,000건 중 파란 기둥 40건, 0.04입니다. 3단계 첫 번째 슬라이더가 바로 이 값입니다.',
+  ev:'P(AI 판정): 전체 중 "AI 판정"을 받는 비율. 진한 파랑 36건과 진한 주황 48건을 더한 84건, 1,000건 중 84건이니 0.084입니다. 3단계 두 번째 슬라이더(잘못 판정)는 이 중 48건 쪽을 키우거나 줄입니다.'
+};
+document.querySelectorAll('.eq button').forEach(btn=>btn.addEventListener('click',()=>{
+  document.querySelectorAll('.eq button').forEach(x=>x.classList.toggle('on',x===btn));
+  $('fxOut').textContent=fx[btn.dataset.k];
+}));
+}
+</script>
+</body>
+</html>

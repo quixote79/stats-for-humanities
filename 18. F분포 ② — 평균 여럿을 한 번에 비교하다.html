@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>18. F분포 ② — 평균 여럿을 한 번에 비교하다</title>
+<meta name="claude:search" content="세 집단 이상의 평균을 한 번에 비교하는 분산분석(일원 분산분석, ANOVA)과 F검정을 문과 성인 눈높이로 풀어 주는 인터랙티브 학습 페이지입니다. 사무실·재택·혼합 근무 직원 10명씩의 만족도 평균 58·64·70점을 두고, 이름표를 섞어 우연인 세계를 쌓고, 집단 사이 흩어짐과 집단 안 흩어짐을 정사각형 넓이로 비교해 F값을 만들고, 오른쪽 꼬리로 p값을 읽습니다. 평균 간격·흩어짐 슬라이더, 인원 칩, 사후 비교 막대, 흔한 오해 카드가 있습니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121419);--ink:light-dark(#171a22,#eef0f5);--sub:light-dark(#5b6273,#a5acbc);--line:light-dark(#dfe2ea,#2c313e);--card:light-dark(#ffffff,#1a1d25);--acc:light-dark(#0f7f86,#3fc1c9);--pair:#e8604c;--hl:#ffd54a;--ok:light-dark(#2a8a57,#4cc27e);--tint:light-dark(color-mix(in srgb,#0f7f86 6%,#fff),color-mix(in srgb,#3fc1c9 8%,#121419));--band:light-dark(#0f7f86,#0a5a60);--on:light-dark(#fff,#171a22);--soft:light-dark(#c9cdd8,#4a5163)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all;overflow-x:clip}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+.w{max-width:1120px;margin:0 auto;padding:0 18px}
+section{padding:60px 0}section.alt{background:var(--tint)}
+h1,h2,h3{font-weight:900;line-height:1.2;margin:0 0 .5em}
+h2{font-size:clamp(27px,4.6vw,40px)}h3{font-size:21px;line-height:1.4}
+p{max-width:40em;margin:0 0 1em}small,.sm{font-size:14px;color:var(--sub)}
+.step{color:var(--acc);font-size:15px;font-weight:700;margin-bottom:6px}
+mark{background:linear-gradient(transparent 60%,var(--hl) 60%);color:inherit}
+.say{border-left:5px solid var(--acc);padding:6px 0 6px 16px;margin:18px 0;font-weight:500;max-width:40em}
+.card,.fig{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:20px}
+.btn{min-height:44px;border-radius:12px;padding:6px 16px;font:inherit;font-size:16px;font-weight:700;border:2px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+.btn.sec{background:transparent;color:var(--ink)}
+.btn[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
+.big{font-size:clamp(46px,8vw,56px);font-weight:900;color:var(--acc);line-height:1}
+.two{display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}}
+.choice{display:grid;gap:10px;margin:12px 0}
+.choice button{text-align:left;min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:16px;padding:10px 14px;cursor:pointer}
+.choice button.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card))}
+.choice button.no{border-color:var(--acc);border-width:3px;background:color-mix(in srgb,var(--acc) 12%,var(--card))}
+.ex p:last-child{margin-bottom:0}.vd{margin-right:4px}.vd.y{color:var(--ok)}.vd.n{color:var(--acc)}
+.stats{display:flex;flex-wrap:wrap;gap:14px 26px;margin:14px 0}
+.stats div{display:grid}.stats span{font-size:14px;color:var(--sub)}.stats b{font-size:26px;font-weight:900}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;font-size:14px}
+.chips span{border:2px solid var(--line);border-radius:999px;padding:3px 12px;display:inline-flex;align-items:center;gap:6px}
+.sw{width:12px;height:12px;display:inline-block;background:var(--soft);border-radius:3px}
+.sw.c{background:var(--acc);border-radius:50%}.sw.s{background:var(--pair);border-radius:2px}.sw.t{background:var(--acc)}.sw.k{background:var(--ink)}
+.sw.tri{background:none;width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-bottom:12px solid var(--ink);border-radius:0}
+.figt{font-weight:700;font-size:15px;margin-bottom:6px}
+a{color:var(--acc);font-weight:700}
+:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+.board{position:relative;height:226px;margin:4px 0 0}
+.board .lab{position:absolute;left:0;font-size:14px;font-weight:700;color:var(--sub)}
+.board .d{position:absolute;width:16px;height:16px;margin:-8px 0 0 -8px;transition:left .6s,top .6s;border:2px solid var(--card)}
+.board .d.c{background:var(--acc);border-radius:50%}.board .d.s{background:var(--pair);border-radius:3px}
+.board .d.t{width:0;height:0;border:0;margin:-9px 0 0 -9px;border-left:9px solid transparent;border-right:9px solid transparent;border-bottom:16px solid var(--ink)}
+.board .mn{position:absolute;width:3px;height:44px;margin:-22px 0 0 -1.5px;background:var(--ink);transition:left .6s}
+.board .gl{position:absolute;top:18px;bottom:0;border-left:2px dashed var(--sub);margin-left:-1px;transition:left .6s}
+.axis{position:relative;height:26px;font-size:14px;color:var(--sub);border-top:2px solid var(--line)}
+.axis span{position:absolute;transform:translateX(-50%);top:3px;white-space:nowrap}
+.bk{position:relative;height:220px;border-bottom:2px solid var(--line);margin-top:24px}
+.bk .cols{position:absolute;inset:0;display:flex;align-items:flex-end;gap:1px}
+.bk .cols>div{flex:1;height:100%;display:flex;flex-direction:column-reverse}
+.bk .cols i{display:block;background:var(--soft);border-top:1px solid var(--card)}
+.bk .cols.thin i{border-top:0}
+.bk .cols i.tl{background:var(--acc)}.bk .cols i.nw{background:var(--ink)}
+.bk .empty{position:absolute;inset:0;display:grid;place-items:center;font-size:15px;color:var(--sub);text-align:center;padding:10px}
+svg.ov{position:absolute;inset:-24px 0 0 0;width:100%;height:calc(100% + 24px);pointer-events:none;overflow:visible}
+.ov .obs{stroke:var(--ink);stroke-width:2.5;stroke-dasharray:6 4}.ov text{fill:var(--ink);font-size:14px;font-weight:700;paint-order:stroke;stroke:var(--card);stroke-width:4px}
+.ov .cv{fill:none;stroke:var(--ink);stroke-width:2.5;stroke-dasharray:3 3}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--band);color:#fff;padding:56px 0}
+.hero .g{display:grid;gap:28px;grid-template-columns:minmax(0,1fr);align-items:center}
+@media(min-width:860px){.hero .g{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}}
+.hero h1{font-size:clamp(34px,5.4vw,54px)}
+.kick{font-size:15px;font-weight:700;opacity:.9;margin-bottom:10px}
+.hero p{font-size:18px}
+.hero .card{color:var(--ink)}
+.prev{border:2px solid rgba(255,255,255,.5);border-radius:14px;padding:10px 14px;font-size:15px;margin-bottom:18px}
+.prev a{color:#fff}
+</style>
+<header class="hero" id="top">
+  <div class="w g">
+    <div>
+      <div class="kick">문과를 위한 확률·통계 · 18 · F분포 두 편 중 둘째</div>
+      <p class="prev"><b>지난 편 요약</b> · 흩어짐은 빼지 않고 나눠서 비교하고, 분산 ÷ 분산이 따르는 분포가 F분포였어요. <a href="https://claude.ai/artifact/BEbkX6s89ta9hxtFJMWsN9">F분포 ① 보기</a></p>
+      <h1>F분포 ②<br>평균 여럿을 한 번에 비교하다</h1>
+      <p>한 회사가 직원 30명을 제비뽑기로 10명씩 나눠, <b>사무실 출근</b>, <b>재택</b>, <b>혼합</b> 근무를 석 달 시범 운영했습니다. 업무 만족도(100점 만점) 평균은 58점, 64점, 70점. 혼합이 가장 높고 사무실이 가장 낮았어요.</p>
+      <p>회사는 근무 방식을 혼합으로 바꿔야 할까요? 세 평균의 차이는 근무 방식 덕분일까요, 누가 어느 조에 뽑혔느냐는 운일까요? 약 30분 걸려요.</p>
+    </div>
+    <div class="card">
+      <div class="step">1단계 · 예측</div>
+      <p class="sm" style="margin:0 0 4px">설명용 가상 수치입니다. 모양 하나가 직원 한 명, 검은 세로 막대는 조 평균이에요.</p>
+      <div class="board" id="db1" aria-label="세 근무 방식 직원 10명씩의 만족도 점 그림"></div><div class="axis"></div>
+      <h3 style="margin-top:14px">근무 방식이 만족도에 <u>아무 영향도 없다</u>고 해 봅시다. 30명을 제비뽑기로 다시 세 조로 나누면, 세 평균이 지금만큼 이상 벌어지는 일은 1,000번 중 몇 번쯤일까요?</h3>
+      <div class="choice" id="pred" data-q>
+        <button type="button" data-fb="그보다는 흔합니다. 2단계에서 직접 섞어 확인해 봐요.">약 4번. 거의 없다</button>
+        <button type="button" data-ok="1" data-fb="좋은 감이에요. 이번에는 꽤 드뭅니다. 5% 기준(1,000번 중 50번)을 아슬아슬하게 넘는 정도예요. 2단계에서 직접 확인해 봐요.">약 40번</button>
+        <button type="button" data-fb="생각보다 드뭅니다. 지난 편의 형량처럼 흔하지는 않아요. 2단계에서 확인해 봐요.">약 200번</button>
+        <button type="button" data-fb="생각보다 훨씬 드뭅니다. 2단계에서 직접 섞어 확인해 봐요.">약 500번. 늘 생긴다</button>
+      </div>
+      <div class="ex" hidden><p class="sm" style="color:inherit"><span class="ft"></span></p></div>
+      <div class="chips"><span><i class="sw c"></i>사무실 (동그라미)</span><span><i class="sw s"></i>재택 (네모)</span><span><i class="sw tri"></i>혼합 (세모)</span></div>
+    </div>
+  </div>
+</header>
+
+<style>
+nav.top{background:var(--bg);border-bottom:2px solid var(--line);z-index:5}
+@media(min-width:900px){nav.top{position:sticky;top:0}}
+nav.top .w{display:flex;gap:6px;overflow-x:auto;padding-top:8px;padding-bottom:8px}
+nav.top a{flex:none;color:var(--ink);text-decoration:none;font-size:15px;font-weight:700;padding:10px 12px;border-radius:10px;min-height:44px;display:flex;align-items:center}
+nav.top a:hover{background:var(--tint)}
+</style>
+<nav class="top" aria-label="단계">
+  <div class="w"><a href="#top">1 예측</a><a href="#s2">2 섞어 보기</a><a href="#s3">3 t검정 세 번?</a><a href="#s4">4 두 가지 흩어짐</a><a href="#s5">5 사이 ÷ 안 = F</a><a href="#s6">6 오른쪽 꼬리</a><a href="#s7">7 판정을 바꾸는 것</a><a href="#s8">8 어디가 다를까</a><a href="#s9">9 흔한 오해</a><a href="#s10">10 정리</a></div>
+</nav>
+
+<section id="s2">
+  <div class="w two">
+    <div>
+      <div class="step">2단계 · 이름표를 섞어 보기</div>
+      <h2>효과가 없다면, 누가 어느 조였든 점수는 같았을 겁니다</h2>
+      <p>먼저 <b>우연인 세계</b>를 세웁니다. 근무 방식이 만족도에 아무 영향도 없는 세계, 곧 <b>귀무가설</b>이에요. 그런 세계라면 직원 30명의 점수는 어느 조였든 그대로였을 테니, 점수는 두고 <b>조 이름표만 섞어</b> 10명씩 다시 나누면 됩니다.</p>
+      <p>세 평균이 얼마나 벌어졌는지는 숫자 하나로 잽니다. 세 평균이 서로 얼마나 흩어졌는지, 곧 <b>평균들의 표준편차</b>예요. 58·64·70점은 가운데 64점에서 6점씩 떨어져 있어서 이 값이 정확히 <b>6점</b>입니다.</p>
+      <div class="stats">
+        <div><span>섞은 횟수</span><b id="s2n">0번</b></div>
+        <div><span>이번 평균들의 흩어짐</span><b id="s2d">–</b></div>
+        <div><span>6점 이상 벌어진 횟수</span><b class="big" id="s2k">0번</b></div>
+      </div>
+      <p>1,000번을 채워 보세요. 6점 이상 벌어진 경우가 <b>40번 안팎</b>에서 멈춥니다. 지난 편의 형량(1,000번 중 약 244번)과 달리, 이번에는 우연으로 보기엔 꽤 드문 쪽이에요.</p>
+      <p class="say">벽돌 산이 <mark>"효과가 없다면 세 평균이 이만큼 흔들린다"</mark>는 지도입니다. 이 지도를 1,000번 섞지 않고 공식으로 그리는 방법이 이번 편의 목표예요.</p>
+    </div>
+    <div class="fig">
+      <div class="row">
+        <button class="btn" type="button" id="sh1">한 번 섞기</button>
+        <button class="btn" type="button" id="sh100">100번 섞기</button>
+        <button class="btn" type="button" id="sh1k">1,000번 채우기</button>
+        <button class="btn sec" type="button" id="sh0">처음 조로</button>
+      </div>
+      <div class="board" id="db2" aria-label="섞은 뒤 세 조의 점 그림"></div><div class="axis"></div>
+      <div class="chips" style="margin-bottom:6px"><span><i class="sw c"></i>원래 사무실</span><span><i class="sw s"></i>원래 재택</span><span><i class="sw tri"></i>원래 혼합</span><span>점선 = 전체 평균 64점</span></div>
+      <div class="figt" style="margin-top:14px">섞을 때마다 잰 평균들의 흩어짐 (벽돌 하나 = 한 번 섞기)</div>
+      <div class="bk" id="bk2"><svg class="ov" aria-hidden="true"></svg></div><div class="axis gax"></div>
+      <div class="chips"><span><i class="sw"></i>한 번 섞기</span><span><i class="sw k"></i>방금 섞은 결과</span><span>점선 = 실제 6점</span></div>
+      <p class="sm" id="s2b" style="margin:10px 0 0">페이지가 같은 방식으로 10만 번 섞어 1,000번 기준으로 환산하면: 계산 중…</p>
+    </div>
+  </div>
+</section>
+
+<style>
+.link{margin-top:22px}
+.tag{display:inline-block;font-size:14px;font-weight:700;color:var(--acc);margin-bottom:6px}
+.rul{display:grid;gap:12px;margin-top:14px}
+.rul>div{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:8px;align-items:center;font-size:15px;font-weight:700}
+.rul .tr{position:relative;height:28px;background:color-mix(in srgb,var(--soft) 30%,transparent);border-radius:6px}
+.rul .bar{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:var(--acc);transition:width .5s}
+.rul .bar.p{background:var(--pair)}
+.rul .bar b{position:absolute;left:100%;top:1px;margin-left:8px;font-size:16px;white-space:nowrap}
+.rul .bar b,.pw .bar b{font-style:normal}
+.rul .ref{position:absolute;top:-4px;bottom:-4px;border-left:2px dashed var(--ink)}
+</style>
+<section id="s3" class="alt">
+  <div class="w two">
+    <div>
+      <div class="step">3단계 · t검정을 세 번 하면?</div>
+      <h2>짝마다 따로 검정하면, 거짓 경보가 두 배 넘게 늘어납니다</h2>
+      <p>가장 먼저 떠오르는 방법은 두 조씩 짝지어 t검정을 하는 거예요. 사무실 대 재택, 재택 대 혼합, 사무실 대 혼합. 세 번이죠.</p>
+      <p>문제는 검정 하나하나가 5% 확률로 거짓 경보를 울린다는 점입니다. 세 번 하면 <b>어느 하나라도</b> 울릴 확률은 5%보다 커져요. 오른쪽에서 효과가 전혀 없는 세계(모두 평균 64점, 흩어짐 10점)를 1,000번 만들어 세 짝을 모두 검정해 보세요.</p>
+      <p>"하나라도 유의" 막대가 1,000번 중 <b>약 120번</b>까지 올라갑니다. 5% 기준으로 판정한다고 해 놓고 실제로는 12%짜리 기준을 쓴 셈이에요. 근무 방식이 다섯 가지라면 짝이 10개로 늘어 사정은 훨씬 나빠집니다. <a href="https://claude.ai/artifact/AFbSj6ZUbQPXcJ89nhsfVu">가설검정 ② 편</a>에서 본 여러 번 검정의 함정이 여기서도 나타나요.</p>
+      <p class="say">그래서 질문을 하나로 묶습니다. <mark>"세 평균 중 어디든 다른 데가 있나?"</mark>를 검정 한 번으로 묻는 것, 그것이 분산분석이에요.</p>
+      <div class="card link">
+        <span class="tag">다른 편과 잇기 · t검정</span>
+        <h3>두 반에서 세 조로</h3>
+        <p>t검정 편에서는 토론식 반과 강의식 반의 6점 차이를 "차이 ÷ 차이의 흔들림"으로 쟀어요. 두 집단이면 차이가 하나뿐이라 빼기로 충분했습니다.</p>
+        <p style="margin:0">집단이 셋이 되면 차이가 세 개로 늘어요. 이번 편은 이 차이들을 한꺼번에 재는 방법, 곧 "평균들이 얼마나 흩어졌나"로 바꿔 묻습니다. 사실 두 집단일 때 이번 편의 F는 t값을 제곱한 것과 같아요. <a href="https://claude.ai/artifact/B4KaEpCh7Hx9KrsYzZpxKY">t검정 편 보기</a></p>
+      </div>
+    </div>
+    <div class="fig">
+      <div class="row">
+        <button class="btn" type="button" id="t3a">효과 없는 세계 1,000번</button>
+        <button class="btn sec" type="button" id="t3r">다시</button>
+      </div>
+      <div class="figt">5% 기준으로 '다르다'가 나온 횟수 (1,000번 중)</div>
+      <div class="rul">
+        <div><span>사무실 대 재택</span><div class="tr"><i class="ref" style="left:20%"></i><i class="bar" id="b3a"><b>–</b></i></div></div>
+        <div><span>재택 대 혼합</span><div class="tr"><i class="ref" style="left:20%"></i><i class="bar" id="b3b"><b>–</b></i></div></div>
+        <div><span>사무실 대 혼합</span><div class="tr"><i class="ref" style="left:20%"></i><i class="bar" id="b3c"><b>–</b></i></div></div>
+        <div><span>하나라도 유의</span><div class="tr"><i class="ref" style="left:20%"></i><i class="bar p" id="b3d"><b>–</b></i></div></div>
+      </div>
+      <div class="chips"><span>점선 = 약속한 5% (1,000번 중 50번)</span><span>막대 끝 = 1,000번 중 250번</span></div>
+      <p class="sm" style="margin:10px 0 0">세 조 모두 10명씩, 만족도 평균 64점·표준편차 10점인 세계. 점수는 0~100점으로 자릅니다.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+#sv4{width:100%;height:310px;display:block}
+#sv4 text{fill:var(--sub);font-size:14px}#sv4 .lb{fill:var(--ink);font-weight:700;paint-order:stroke;stroke:var(--card);stroke-width:4px}
+#sv4 .c{fill:var(--acc)}#sv4 .s{fill:var(--pair)}#sv4 .t{fill:var(--ink)}
+#sv4 .bd{fill:color-mix(in srgb,var(--acc) 14%,transparent);stroke:var(--acc);stroke-width:2;stroke-dasharray:5 4}
+#sv4 .m{stroke:var(--ink);stroke-width:3}#sv4 .gm{stroke:var(--sub);stroke-width:2;stroke-dasharray:6 4}
+#sv4 .ar{stroke:var(--pair);stroke-width:4}#sv4 .bm{stroke:var(--card);stroke-width:2}
+#sv4 g{transition:opacity .4s}
+</style>
+<section id="s4">
+  <div class="w two">
+    <div>
+      <div class="step">4단계 · 흩어짐은 두 가지다</div>
+      <h2>조 사이의 흩어짐, 조 안의 흩어짐</h2>
+      <p>30명의 점수가 왜 제각각인지 두 갈래로 나눠 봅시다.</p>
+      <p>「조 안」을 눌러 보세요. 같은 근무 방식 안에서도 사람마다 점수가 다릅니다. 각 조의 색 띠가 평균에서 표준편차만큼 펼친 범위인데, 세 조 모두 <b>10점</b>이에요. 근무 방식과 상관없는 개인차, 곧 <b>잡음</b>입니다.</p>
+      <p>「조 사이」를 눌러 보세요. 세 조의 평균만 맨 아래 줄에 모으면, 전체 평균 64점에서 6점씩 떨어져 있어요. 평균들의 흩어짐 <b>6점</b>이 근무 방식의 효과일 수 있는 <b>신호</b>입니다.</p>
+      <p>그런데 효과가 전혀 없어도 평균들은 0으로 모이지 않아요. 2단계에서 섞을 때마다 평균들이 흔들렸죠. 개인차가 크면 평균들도 그만큼 흔들립니다. 그러니 신호 6점이 큰지 작은지는 <b>잡음 10점과 견줘서</b> 판단해야 해요.</p>
+      <p class="say">분산분석은 이름과 달리 흩어짐 자체가 아니라 <mark>평균의 차이</mark>를 묻습니다. 다만 그 답을 두 가지 흩어짐의 비교로 얻을 뿐이에요.</p>
+    </div>
+    <div class="fig">
+      <div class="row">
+        <button class="btn" type="button" id="m4a" aria-pressed="true">모두 보기</button>
+        <button class="btn" type="button" id="m4b" aria-pressed="false">조 안</button>
+        <button class="btn" type="button" id="m4c" aria-pressed="false">조 사이</button>
+      </div>
+      <svg id="sv4" aria-label="세 조의 점수, 조 안의 흩어짐 띠와 조 평균"></svg>
+      <div class="stats"><div><span>조 안의 흩어짐 (각 조 표준편차)</span><b>10점</b></div><div><span>조 사이의 흩어짐 (평균들의 표준편차)</span><b>6점</b></div></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.sq{display:flex;align-items:flex-end;gap:22px;flex-wrap:wrap;margin:10px 0}
+.sq>div{display:grid;justify-items:center;gap:6px;font-size:15px;font-weight:700;text-align:center}
+.sq i{display:block;transition:width .5s,height .5s;border-radius:4px}
+.sq .a i{background:var(--pair)}.sq .b i{background:var(--acc)}
+.sq b{font-size:22px;font-weight:900}
+</style>
+<section id="s5" class="alt">
+  <div class="w two">
+    <div>
+      <div class="step">5단계 · 사이 ÷ 안 = F</div>
+      <h2>한 사람의 흩어짐을 두 길로 추정해 나눈다</h2>
+      <p>잡음과 신호를 같은 저울에 올리려면 단위를 맞춰야 해요. 열쇠는 <a href="https://claude.ai/artifact/JTVvnhnscvTT4RHA8qtB69">정규분포 ② 편</a>의 사실 하나입니다. 10명의 평균은 한 사람보다 덜 흔들려서, 평균의 자는 한 사람 자의 <b>√10분의 1</b>이에요.</p>
+      <p>이걸 거꾸로 쓰면, 평균들의 흩어짐 6점에서 <b>한 사람의 흩어짐</b>을 추정할 수 있습니다. 6 × √10 ≈ 19점. 분산으로는 제곱해서 <b>360</b>이에요. 이것이 "조 사이에서 본 추정"입니다.</p>
+      <p>한편 조 안의 흩어짐 10점은 한 사람의 흩어짐을 곧바로 잰 값이죠. 분산으로 <b>100</b>, "조 안에서 본 추정"이에요.</p>
+      <div class="stats"><div><span>사이 추정 ÷ 안 추정</span><b class="big">F = 3.6</b></div></div>
+      <p>효과가 없다면 두 길은 같은 것(한 사람의 흩어짐)을 재니 비슷하게 나와서 <b>F는 1 근처</b>예요. 효과가 있으면 평균들이 일부러 벌어져 사이 추정만 부풀어 오릅니다. 「섞은 세계로 보기」를 몇 번 눌러 비교해 보세요. 계산은 수식 상자에 있어요.</p>
+      <p class="say">F는 지난 편과 똑같이 <mark>분산 ÷ 분산</mark>입니다. 그래서 효과가 없을 때 F가 흔들리는 모양도 같은 F분포 가족이에요.</p>
+    </div>
+    <div class="fig">
+      <div class="row">
+        <button class="btn" type="button" id="q5a" aria-pressed="true">실제 세 조</button>
+        <button class="btn" type="button" id="q5b" aria-pressed="false">섞은 세계로 보기</button>
+      </div>
+      <div class="figt">정사각형 넓이 = 한 사람 흩어짐의 추정 (분산)</div>
+      <div class="sq">
+        <div class="a"><i id="qa"></i><span>조 사이에서 본 추정</span><b id="qav">360</b></div>
+        <div class="b"><i id="qb"></i><span>조 안에서 본 추정</span><b id="qbv">100</b></div>
+      </div>
+      <div class="stats"><div><span>평균들의 흩어짐</span><b id="q5m">6.0점</b></div><div><span>F = 사이 ÷ 안</span><b class="big" id="q5f">3.60</b></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="s6">
+  <div class="w two">
+    <div>
+      <div class="step">6단계 · 오른쪽 꼬리로 판정하기</div>
+      <h2>F 3.6 이상은 1,000번 중 약 41번</h2>
+      <p>2단계에서 섞은 1,000번을 이번엔 F값으로 다시 쌓아 봅시다. 「F곡선 겹치기」를 누르면 공식으로 그린 F분포가 벽돌 위에 거의 겹쳐요. 위쪽 묶음(조 사이)은 조가 3개라 자유도 2, 아래쪽 묶음(조 안)은 30명에서 조 수 3을 뺀 자유도 27입니다.</p>
+      <p>이번엔 꼬리를 <b>오른쪽 하나만</b> 셉니다. 지난 편에서는 어느 쪽 흩어짐이 커져도 문제였으니 양쪽을 셌죠. 하지만 평균들이 벌어지면 사이 추정이 <b>커지기만</b> 해요. F가 1보다 한참 작다는 건 평균들이 우연보다도 가깝게 붙었다는 뜻이라, "평균이 다르다"의 증거가 아닙니다.</p>
+      <div class="stats">
+        <div><span>섞은 1,000번 중 꼬리 벽돌</span><b id="s6a">–</b></div>
+        <div><span>F곡선 꼬리 (1,000번 기준)</span><b class="big">약 41번</b></div>
+      </div>
+      <p>p값은 약 0.041로 5% 기준보다 작아요. 판정은 <b>"세 평균이 모두 같다고 보기 어렵다, 귀무가설을 기각한다"</b>입니다. 5% 기준선은 F 약 3.35라서, 아슬아슬하게 넘었어요.</p>
+      <p class="say">분산분석의 결론은 <mark>"적어도 한 곳은 다르다"</mark>까지입니다. 어디가 다른지는 8단계에서 따로 봐요.</p>
+    </div>
+    <div class="fig">
+      <div class="row">
+        <button class="btn sec" type="button" id="c6" aria-pressed="false">F곡선 겹치기</button>
+        <button class="btn" type="button" id="p6" aria-pressed="false">오른쪽 꼬리 칠하기</button>
+      </div>
+      <div class="figt">이름표를 1,000번 섞어 쌓은 F값</div>
+      <div class="bk" id="bk6"><svg class="ov" aria-hidden="true"></svg></div><div class="axis fax"></div>
+      <div class="chips"><span><i class="sw"></i>한 번 섞기</span><span><i class="sw t"></i>F 3.6 이상 (꼬리)</span><span>점선 곡선 = F분포 (자유도 2, 27)</span></div>
+      <p class="sm" style="margin:10px 0 0">8을 넘는 값은 맨 오른쪽 칸에 함께 쌓았어요.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+.ctl{display:grid;gap:14px;margin-bottom:12px}
+.ctl label,.ctl .lbl{display:flex;justify-content:space-between;align-items:baseline;font-weight:700;font-size:15px}
+.ctl b{font-size:26px;font-weight:900;color:var(--acc)}
+input[type=range]{width:100%;height:44px;accent-color:var(--acc);margin:0}
+.chiprow{display:flex;flex-wrap:wrap;gap:8px}
+.chiprow .btn{min-width:56px;padding:6px 12px}
+#dp7,#cv7{width:100%;display:block}#dp7{height:150px}#cv7{height:170px}
+#dp7 .c{fill:var(--acc)}#dp7 .s{fill:var(--pair)}#dp7 .t{fill:var(--ink)}#dp7 .m{stroke:var(--ink);stroke-width:3}
+#dp7 text,#cv7 text{fill:var(--sub);font-size:14px}
+#cv7 .ar{fill:var(--soft)}#cv7 .tl{fill:var(--acc)}#cv7 .ln{fill:none;stroke:var(--ink);stroke-width:2}#cv7 .ob{stroke:var(--ink);stroke-width:2.5;stroke-dasharray:6 4}#cv7 .ax{stroke:var(--line);stroke-width:2}
+#cv7 .lb{fill:var(--ink);font-weight:700;paint-order:stroke;stroke:var(--card);stroke-width:4px}
+.verdict{font-weight:900;font-size:19px;margin:8px 0 0}
+</style>
+<section id="s7" class="alt">
+  <div class="w two">
+    <div>
+      <div class="step">7단계 · 무엇이 판정을 바꿀까</div>
+      <h2>평균을 벌리거나, 개인차를 줄이거나, 사람을 늘리거나</h2>
+      <p>F = 사이 추정 ÷ 안 추정이니, 손잡이는 세 개예요. 오른쪽에서 하나씩 움직여 보세요. 세 조의 평균은 가운데 64점에서 같은 간격으로 벌립니다.</p>
+      <p><b>평균 간격</b>을 키우면 평균들의 흩어짐이 커져 위쪽이 부풀어요. 간격 6점을 3점으로 줄이면 F가 0.9로 떨어집니다.</p>
+      <p><b>조 안의 흩어짐</b>을 줄이면 아래쪽이 작아져요. 사람끼리 점수가 비슷할수록 같은 간격이 더 또렷해 보입니다.</p>
+      <p><b>한 조의 인원</b>을 늘리면 평균들이 덜 흔들리니, 같은 간격이 더 큰 신호가 돼요. 간격 6점 그대로 30명씩이면 F가 10.8로 1,000번 중 0.1번도 안 되고, 5명씩이면 F 1.8로 1,000번 중 약 207번입니다.</p>
+      <p class="say">같은 58·64·70점도 <mark>몇 명에게서, 얼마나 흩어진 점수로</mark> 나왔느냐에 따라 판정이 달라집니다.</p>
+    </div>
+    <div class="fig">
+      <div class="ctl">
+        <div><label for="g7">평균 간격 (사무실·재택·혼합) <b id="g7v">6점</b></label><input type="range" id="g7" min="0" max="15" step="1" value="6"></div>
+        <div><label for="sg7">조 안의 흩어짐 (표준편차) <b id="sg7v">10점</b></label><input type="range" id="sg7" min="4" max="20" step="1" value="10"></div>
+        <div><div class="lbl">한 조 인원 <b id="n7v">10명</b></div><div class="chiprow" id="n7"></div></div>
+      </div>
+      <svg id="dp7" aria-label="세 조 점수 점 그림"></svg>
+      <div class="figt" style="margin-top:8px">효과가 없다면 나올 F (F곡선)</div>
+      <svg id="cv7" aria-hidden="true"></svg>
+      <div class="stats" style="margin-bottom:0">
+        <div><span>평균 세 개</span><b id="o7m">–</b></div>
+        <div><span>F = 사이 ÷ 안</span><b id="o7f">–</b></div>
+        <div><span>이만큼 이상 나올 확률</span><b class="big" id="o7p">–</b></div>
+      </div>
+      <p class="verdict" id="o7d"></p>
+    </div>
+  </div>
+</section>
+
+<style>
+.pw{display:grid;gap:12px;margin-top:10px}
+.pw>div{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:8px;align-items:center;font-size:15px;font-weight:700}
+.pw .tr{position:relative;height:30px;background:color-mix(in srgb,var(--soft) 30%,transparent);border-radius:6px}
+.pw .bar{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:var(--soft)}
+.pw .bar.y{background:var(--acc)}
+.pw .bar b{position:absolute;left:100%;top:2px;margin-left:8px;white-space:nowrap}
+.pw .ref{position:absolute;top:-5px;bottom:-5px;border-left:2px dashed var(--ink)}
+</style>
+<section id="s8">
+  <div class="w two">
+    <div>
+      <div class="step">8단계 · 어디가 다를까</div>
+      <h2>F는 "어딘가 다르다"까지만 말해 줍니다</h2>
+      <p>6단계의 판정은 "세 평균이 모두 같지는 않다"였어요. 사무실만 낮은 걸까요, 혼합만 높은 걸까요, 셋 다 다른 걸까요? F값 하나로는 알 수 없습니다.</p>
+      <p>그래서 F검정으로 "어딘가 다르다"를 먼저 확인한 뒤에, 짝을 하나씩 들여다봅니다. 이것을 <b>사후 비교</b>라고 해요. 이때 3단계의 함정을 피하려고 기준을 엄격하게 바꿉니다. 짝이 3개이니 5%를 셋으로 나눠, 짝마다 <b>약 1.7%</b>보다 작아야 "다르다"고 하는 거예요. 가장 단순한 이 방법을 <b>본페로니 보정</b>이라고 부릅니다.</p>
+      <p>오른쪽 막대를 보세요. 6점씩 떨어진 이웃끼리(사무실 대 재택, 재택 대 혼합)는 1,000번 중 약 191번으로 우연일 수 있어요. 12점 떨어진 <b>사무실 대 혼합</b>만 1,000번 중 약 12번으로 기준선 안쪽에 들어옵니다. 각 짝의 자는 조 안의 흩어짐 10점으로 만들었어요.</p>
+      <p class="say">이 자료로 확실히 말할 수 있는 것은 <mark>"혼합이 사무실 출근보다 만족도가 높다"</mark>뿐입니다. 재택이 둘 사이 어디쯤인지는 아직 모릅니다.</p>
+    </div>
+    <div class="fig">
+      <div class="figt">짝마다 이만큼 이상 벌어질 확률 (1,000번 중, 막대 끝 = 250번)</div>
+      <div class="pw">
+        <div><span>사무실 대 재택<br><small>6점 차이</small></span><div class="tr"><i class="ref" style="left:6.7%"></i><i class="bar" style="width:76.4%"><b>약 191번</b></i></div></div>
+        <div><span>재택 대 혼합<br><small>6점 차이</small></span><div class="tr"><i class="ref" style="left:6.7%"></i><i class="bar" style="width:76.4%"><b>약 191번</b></i></div></div>
+        <div><span>사무실 대 혼합<br><small>12점 차이</small></span><div class="tr"><i class="ref" style="left:6.7%"></i><i class="bar y" style="width:4.9%"><b>약 12번</b></i></div></div>
+      </div>
+      <div class="chips"><span>점선 = 엄격해진 기준 약 1.7% (1,000번 중 약 17번)</span><span><i class="sw t"></i>기준 안쪽</span></div>
+      <p class="sm" style="margin:10px 0 0">짝마다 차이 ÷ 차이의 자(10점 × √(1/10 + 1/10) ≈ 4.47점)로 t값을 구하고, 자유도 27인 t곡선의 양쪽 꼬리로 읽었어요.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+.grid3{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.grid3{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.grid3 h3{font-size:19px}
+</style>
+<section id="s9" class="alt">
+  <div class="w">
+    <div class="step">9단계 · 흔한 오해</div>
+    <h2>맞는 말일까요?</h2>
+    <p>분산분석은 이름부터 오해를 부릅니다. 카드마다 먼저 답해 보고 해설을 확인하세요.</p>
+    <div class="grid3">
+      <div class="card">
+        <h3>"분산분석은 이름 그대로, 세 근무 방식 중 어디가 만족도가 더 들쭉날쭉한지 비교하는 방법이다."</h3>
+        <div class="choice" data-q><button type="button">맞는 말이다</button><button type="button" data-ok="1">아니다</button></div>
+        <div class="ex" hidden>
+          <p><b class="vd"></b>분산분석이 묻는 것은 <b>평균</b>이 다른가예요. 4단계에서 세 조의 흩어짐은 모두 10점으로 같았지만, 평균이 58·64·70으로 벌어져 F가 3.6이 나왔죠.</p>
+          <p>반대로 평균은 그대로 두고 한 조만 들쭉날쭉하게 만들면, 사이 추정은 그대로라 F는 커지지 않아요. 분산(흩어짐)은 <mark>평균 차이를 재는 도구</mark>일 뿐입니다. 흩어짐 자체를 비교하는 것은 지난 편의 F검정이에요.</p>
+        </div>
+      </div>
+      <div class="card">
+        <h3>"다른 지점에서 10명씩 같은 실험을 했더니 p값이 0.2였다. 그 지점에서는 근무 방식이 만족도와 상관없다."</h3>
+        <div class="choice" data-q><button type="button">맞는 말이다</button><button type="button" data-ok="1">아니다</button></div>
+        <div class="ex" hidden>
+          <p><b class="vd"></b>기각하지 못했다는 것은 "이 자료로는 가를 수 없다"는 뜻이에요. 7단계에서 같은 간격도 5명씩이면 1,000번 중 약 207번으로 판정이 뒤집혔죠.</p>
+          <p>페이지와 같은 방식으로, 근무 방식이 <b>진짜로</b> 평균을 58·64·70점으로 벌려 놓은 세계를 만들어 10명씩 분산분석을 해 보면, 5% 기준으로 잡아내는 경우가 1,000번 중 약 620번입니다. <mark>약 380번은 진짜 차이를 놓쳐요.</mark></p>
+        </div>
+      </div>
+      <div class="card">
+        <h3>"1,000명씩 비교했더니 F가 10, p값이 0.0001보다 작다. 근무 방식은 만족도를 크게 좌우한다."</h3>
+        <div class="choice" data-q><button type="button">맞는 말이다</button><button type="button" data-ok="1">아니다</button></div>
+        <div class="ex" hidden>
+          <p><b class="vd"></b>7단계에서 인원을 1,000명, 간격을 1점, 흩어짐을 10점으로 맞춰 보세요. 평균이 63·64·65점뿐인데도 F가 10, 1,000번 중 0.1번도 안 되는 아주 확실한 결과가 나옵니다.</p>
+          <p>하지만 전체 흩어짐 중 근무 방식으로 설명되는 몫을 재 보면 <b>1%도 안 됩니다(약 0.7%)</b>. 나머지 99%는 사람 사이의 개인차예요. "우연인가"(p값)와 "얼마나 큰가"(설명되는 몫)는 <mark>따로 읽어야 하는 질문</mark>입니다.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.sum{display:grid;gap:12px;margin:0;padding-left:1.3em}
+.cases{display:grid;gap:20px;grid-template-columns:minmax(0,1fr);margin-top:24px}
+@media(min-width:900px){.cases{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.src{font-size:14px;color:var(--sub);margin:0}
+details.card{margin-top:28px}
+details summary{cursor:pointer;font-weight:900;font-size:21px;min-height:44px;display:flex;align-items:center}
+.fx{display:grid;gap:14px;margin-top:14px}
+.fx div{border:2px solid var(--line);border-radius:14px;padding:12px 14px}
+.fx .k{font-size:15px;color:var(--sub);margin-bottom:6px}
+.fx .m{font-size:19px;line-height:2;font-family:"Times New Roman",serif;overflow-x:auto}
+.fx button{font:inherit;font-style:italic;min-width:44px;min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;padding:0 8px}
+.fx button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on)}
+#fxo{border-left:5px solid var(--acc);padding:6px 0 6px 14px;margin-top:14px;font-size:16px}
+.join{border-color:var(--acc)}
+.join table{border-collapse:collapse;width:100%;font-size:15px;margin-top:6px}
+.join th,.join td{border-top:2px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
+.join th{color:var(--sub);font-weight:700}
+footer{border-top:2px solid var(--line);padding:28px 0 40px;font-size:14px;color:var(--sub)}
+</style>
+<section id="s10">
+  <div class="w">
+    <div class="step">10단계 · 정리</div>
+    <h2>분산분석은 "평균들의 흩어짐을, 사람들의 흩어짐으로 잰다"</h2>
+    <div class="card">
+      <ol class="sum">
+        <li>세 평균을 짝지어 t검정을 세 번 하면 거짓 경보가 5%에서 약 12%로 늘어납니다. 그래서 "어디든 다른 데가 있나"를 검정 한 번으로 묻습니다.</li>
+        <li>점수의 흩어짐은 <b>조 사이</b>(평균들이 벌어진 정도)와 <b>조 안</b>(개인차) 두 가지로 나뉩니다.</li>
+        <li>평균들의 흩어짐에 √인원을 곱하면 한 사람의 흩어짐을 거꾸로 추정할 수 있어요. <b>F = 사이 추정 ÷ 안 추정.</b> 효과가 없으면 1 근처, 평균이 벌어질수록 커집니다.</li>
+        <li>평균이 벌어지면 F는 커지기만 하니 <b>오른쪽 꼬리만</b> 셉니다. 58·64·70점은 F 3.6, 1,000번 중 약 41번이라 5% 기준으로 기각해요.</li>
+        <li>F는 "적어도 한 곳은 다르다"까지만 말합니다. 어디가 다른지는 기준을 엄격하게 한 사후 비교로 따로 봐요.</li>
+        <li>유의하지 않음은 "같다"가 아니고, 유의함은 "크다"가 아닙니다. 두 집단이면 F는 t값의 제곱이라, 분산분석은 <mark>t검정을 여러 집단으로 넓힌 것</mark>이에요.</li>
+      </ol>
+    </div>
+    <div class="cases">
+      <div class="card join">
+        <span class="tag">두 편을 이으면</span>
+        <h3>같은 F, 두 가지 질문</h3>
+        <table>
+          <thead><tr><th></th><th>① 흩어짐 비교</th><th>② 분산분석</th></tr></thead>
+          <tbody>
+            <tr><th>묻는 것</th><td>흩어짐이 다른가</td><td>평균이 다른가</td></tr>
+            <tr><th>위 ÷ 아래</th><td>한 묶음의 분산 ÷ 다른 묶음의 분산</td><td>사이 추정 ÷ 안 추정</td></tr>
+            <tr><th>꼬리</th><td>양쪽 (어느 쪽이 커져도)</td><td>오른쪽만 (평균이 벌어지면 커지기만)</td></tr>
+            <tr><th>사례</th><td>형량 9개월 대 6개월, F 2.25, 약 244번</td><td>만족도 58·64·70, F 3.6, 약 41번</td></tr>
+          </tbody>
+        </table>
+        <p style="margin:12px 0 0">두 편 모두 "효과가 없다면 두 분산은 같은 것을 잰다"에서 출발해, 그 비율이 1에서 얼마나 멀리 갔는지를 F분포로 판정했어요.</p>
+      </div>
+      <div class="card">
+        <span class="tag">실제 사례 · 로담스테드 농업 시험장</span>
+        <h3>감자밭에서 태어난 분산분석</h3>
+        <p>로널드 피셔는 영국 로담스테드 농업 시험장에서 일하며, 비료와 품종에 따라 수확량이 달라지는지 판정하는 방법을 찾았습니다. 1923년 맥켄지와 함께 여러 감자 품종에 서로 다른 비료를 준 실험을 분석한 논문에서, 수확량의 흩어짐을 원인별로 나눠 비교하는 계산을 선보였어요. 오늘날 분산분석표의 시작으로 꼽힙니다.</p>
+        <p>시험장의 1925~26년 연보는 그해 밭 실험들을 처음으로 이 방식(분산분석)으로 다뤄 오차를 계산해 표에 실었다고 기록하고 있어요. 한 번의 실험에서 여러 처리의 평균을 한꺼번에 비교하는 이번 편의 방법이 그렇게 농업 실험의 표준이 되었습니다.</p>
+        <p class="src">출처: R. A. Fisher, W. A. Mackenzie, "Studies in Crop Variation. II. The Manurial Response of Different Potato Varieties," <i>The Journal of Agricultural Science</i> 13(3), 1923, pp. 311–320. Rothamsted Experimental Station, <i>Report for 1925–26</i>, "Methods of Field Experimentation."</p>
+      </div>
+    </div>
+
+    <details class="card">
+      <summary>수식으로 번역하면</summary>
+      <p class="sm">기호를 누르면 본문의 어느 숫자인지 알려 드려요. 숫자는 본문과 같은 설명용 가상 수치입니다.</p>
+      <div class="fx">
+        <div><div class="k">2단계 · 평균들의 흩어짐 (세 조 평균 58, 64, 70, 전체 평균 64)</div>
+          <div class="m">√( ((58−64)² + (64−64)² + (70−64)²) ÷ (3 − 1) ) = √(72 ÷ 2) = 6점</div></div>
+        <div><div class="k">5단계 · 조 사이에서 본 추정</div>
+          <div class="m"><button type="button" data-x="msb">MS<sub>사이</sub></button> = <button type="button" data-x="n">n</button> × 6² = 10 × 36 = 360 (= 19² 정도, 6 × √10 ≈ 19)<br>같은 값: Σ <button type="button" data-x="n">n</button>(<button type="button" data-x="xj">x̄<sub>j</sub></button> − <button type="button" data-x="xg">x̄</button>)² ÷ (<button type="button" data-x="k">k</button> − 1) = 10 × 72 ÷ 2 = 360</div></div>
+        <div><div class="k">5단계 · 조 안에서 본 추정 (세 조 모두 표준편차 10점)</div>
+          <div class="m"><button type="button" data-x="msw">MS<sub>안</sub></button> = (900 + 900 + 900) ÷ (30 − 3) = 2,700 ÷ 27 = 100 (= 10²)</div></div>
+        <div><div class="k">5·6단계 · F와 오른쪽 꼬리 (자유도 2와 27)</div>
+          <div class="m"><button type="button" data-x="F">F</button> = 360 ÷ 100 = 3.6<br><button type="button" data-x="p">p</button> = P(<button type="button" data-x="Fd">F<sub>2, 27</sub></button> ≥ 3.6) ≈ 0.041 → 1,000번 중 약 41번<br>5% 기준선: F<sub>2, 27</sub> ≈ 3.35</div></div>
+        <div><div class="k">8단계 · 사후 비교 (본페로니, 기준 0.05 ÷ 3 ≈ 0.017)</div>
+          <div class="m">차이의 자 = 10 × √(1/10 + 1/10) ≈ 4.47<br>사무실 대 혼합: <button type="button" data-x="t">t</button> = 12 ÷ 4.47 ≈ 2.68, <button type="button" data-x="p">p</button> ≈ 0.012 &lt; 0.017<br>이웃끼리: t = 6 ÷ 4.47 ≈ 1.34, p ≈ 0.19</div></div>
+        <div><div class="k">10단계 · 두 집단이면 F = t²</div>
+          <div class="m"><button type="button" data-x="F">F</button><sub>1, 자유도</sub> = <button type="button" data-x="t">t</button>²  (예: t검정 편의 t 0.98 → F ≈ 0.96)</div></div>
+      </div>
+      <div id="fxo" aria-live="polite">기호를 눌러 보세요.</div>
+    </details>
+  </div>
+</section>
+
+<footer>
+  <div class="w">이 페이지의 직원 30명 만족도 점수와 회사 사례, 모의실험 세계는 모두 설명용 가상 수치입니다. 3단계와 9단계의 모의실험 세계는 표준편차 10점이고, 점수는 0~100점으로 자릅니다. 실제 사례 카드만 출처가 있는 실제 기록입니다.<br>문과를 위한 확률·통계 · 18. F분포 ② 평균 여럿을 한 번에 비교하다</div>
+</footer>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const G=[[47,48,51,53,55,57,59,61,70,79],[48,49,55,64,66,68,70,71,72,77],[53,58,64,64,71,74,75,76,81,84]];
+const PPL=G.flatMap((a,g)=>a.map(v=>({v,g})));
+const NAME=['사무실','재택','혼합'],SHP=['c','s','t'];
+const SUM=PPL.reduce((s,p)=>s+p.v,0),GM=SUM/30,SST=PPL.reduce((s,p)=>s+(p.v-GM)**2,0);
+/* 수학 */
+function lg(x){const c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,.1208650973866179e-2,-.5395239384953e-5];let y=x,t=x+5.5;t-=(x+.5)*Math.log(t);let s=1.000000000190015;for(const v of c)s+=v/++y;return -t+Math.log(2.5066282746310005*s/x)}
+function bcf(a,b,x){const F=1e-30;let qab=a+b,qap=a+1,qam=a-1,c=1,d=1-qab*x/qap;if(Math.abs(d)<F)d=F;d=1/d;let h=d;for(let m=1;m<=300;m++){const m2=2*m;let aa=m*(b-m)*x/((qam+m2)*(a+m2));d=1+aa*d;if(Math.abs(d)<F)d=F;c=1+aa/c;if(Math.abs(c)<F)c=F;d=1/d;h*=d*c;aa=-(a+m)*(qab+m)*x/((a+m2)*(qap+m2));d=1+aa*d;if(Math.abs(d)<F)d=F;c=1+aa/c;if(Math.abs(c)<F)c=F;d=1/d;const de=d*c;h*=de;if(Math.abs(de-1)<3e-12)break}return h}
+function ib(x,a,b){if(x<=0)return 0;if(x>=1)return 1;const bt=Math.exp(lg(a+b)-lg(a)-lg(b)+a*Math.log(x)+b*Math.log(1-x));return x<(a+1)/(a+b+2)?bt*bcf(a,b,x)/a:1-bt*bcf(b,a,1-x)/b}
+const fsf=(x,a,b)=>x<=0?1:ib(b/(b+a*x),b/2,a/2);
+const fpdf=(x,a,b)=>x<=0?0:Math.exp(lg((a+b)/2)-lg(a/2)-lg(b/2)+a/2*Math.log(a/b)+(a/2-1)*Math.log(x)-(a+b)/2*Math.log(1+a*x/b));
+const tp2=(t,v)=>ib(v/(v+t*t),v/2,.5);
+function qn(p){const a=[-39.69683028665376,220.9460984245205,-275.9285104469687,138.357751867269,-30.66479806614716,2.506628277459239],b=[-54.47609879822406,161.5858368580409,-155.6989798598866,66.80131188771972,-13.28068155288572],c=[-.007784894002430293,-.3223964580411365,-2.400758277161838,-2.549732539343734,4.374664141464968,2.938163982698783],d=[.007784695709041462,.3224671290700398,2.445134137142996,3.754408661907416];const q=Math.min(p,1-p);let x;if(q<.02425){const r=Math.sqrt(-2*Math.log(q));x=(((((c[0]*r+c[1])*r+c[2])*r+c[3])*r+c[4])*r+c[5])/((((d[0]*r+d[1])*r+d[2])*r+d[3])*r+1)}else{const r=q-.5,s=r*r;x=(((((a[0]*s+a[1])*s+a[2])*s+a[3])*s+a[4])*s+a[5])*r/(((((b[0]*s+b[1])*s+b[2])*s+b[3])*s+b[4])*s+1)}return p<.5?x:-x}
+let spare=null;function rn(){if(spare!==null){const s=spare;spare=null;return s}let u=0;while(!u)u=Math.random();const v=Math.random(),r=Math.sqrt(-2*Math.log(u));spare=r*Math.sin(2*Math.PI*v);return r*Math.cos(2*Math.PI*v)}
+const clip=x=>Math.max(0,Math.min(100,x));
+const K=n=>n.toLocaleString('ko-KR');
+const per=p=>{const v=p*1000;return v<.1?'0.1번 미만':v<1?'약 '+v.toFixed(1)+'번':'약 '+K(Math.round(v))+'번'};
+const LO=20,HI=100,px=v=>(clip(v)-LO)/(HI-LO)*100;
+/* 축 */
+const axisHTML=(lo,hi,ticks,f)=>ticks.map(v=>`<span style="left:${(v-lo)/(hi-lo)*100}%">${f(v)}</span>`).join('');
+for(const ax of $$('.board+.axis'))ax.innerHTML=axisHTML(LO,HI,[20,40,60,80,100],v=>v+'점');
+for(const ax of $$('.gax'))ax.innerHTML=axisHTML(0,10,[0,2,4,6,8,10],v=>v+'점');
+for(const ax of $$('.fax'))ax.innerHTML=axisHTML(0,8,[0,1,2,3,4,5,6,7,8],v=>v===8?'8+':String(v));
+
+/* 점 그림 */
+const RY=[42,114,186];
+function mkBoard(el){el.innerHTML=RY.map((y,r)=>`<span class="lab" style="top:${y-42}px"></span>`).join('')+'<i class="gl"></i>'+PPL.map((p,k)=>`<i class="d ${SHP[p.g]}" data-k="${k}"></i>`).join('')+'<i class="mn"></i><i class="mn"></i><i class="mn"></i>';return el}
+function placeBoard(el,grp,labels){
+  const dots=[...el.querySelectorAll('.d')],lab=el.querySelectorAll('.lab'),mn=el.querySelectorAll('.mn'),ms=[];
+  for(const r of[0,1,2]){const ks=PPL.map((p,k)=>k).filter(k=>grp[k]===r).sort((a,b)=>PPL[a].v-PPL[b].v);const last=[];let s=0;
+    for(const k of ks){const v=PPL[k].v;let lv=0;while(last[lv]!==undefined&&v-last[lv]<3)lv++;last[lv]=v;s+=v;
+      dots[k].style.left=px(v)+'%';dots[k].style.top=(RY[r]+(lv%2?1:-1)*Math.ceil(lv/2)*12)+'px'}
+    const m=s/10;ms.push(m);mn[r].style.left=px(m)+'%';mn[r].style.top=RY[r]+'px';lab[r].textContent=labels[r]+` · 평균 ${m.toFixed(1)}점`}
+  el.querySelector('.gl').style.left=px(GM)+'%';return ms}
+const sdm=ms=>{const m=(ms[0]+ms[1]+ms[2])/3;return Math.sqrt(((ms[0]-m)**2+(ms[1]-m)**2+(ms[2]-m)**2)/2)};
+const ORIG=PPL.map(p=>p.g);
+placeBoard(mkBoard($('#db1')),ORIG,NAME);
+const db2=mkBoard($('#db2'));placeBoard(db2,ORIG,NAME);
+
+/* 벽돌 */
+function bricks(el,vals,o){
+  const {lo,hi,nb}=o,bw=(hi-lo)/nb,cols=Array.from({length:nb},()=>[]);
+  vals.forEach((v,i)=>{cols[Math.max(0,Math.min(nb-1,Math.floor((v-lo)/bw)))].push(i)});
+  const mx=Math.max(1,...cols.map(c=>c.length)),H=Math.min(8,200/Math.max(mx,25));
+  let w=el.querySelector('.cols');if(!w){w=document.createElement('div');el.prepend(w)}
+  w.className='cols'+(H<4?' thin':'');
+  w.innerHTML=cols.map(c=>'<div>'+c.map(i=>`<i class="${o.cls?o.cls(vals[i],i):''}" style="height:${H}px"></i>`).join('')+'</div>').join('');
+  let e=el.querySelector('.empty');if(!vals.length){if(!e){e=document.createElement('div');e.className='empty';el.append(e)}e.textContent=o.empty||''}else if(e)e.remove();
+  const svg=el.querySelector('svg.ov'),W=el.clientWidth,Hh=el.clientHeight+24;if(!W)return;svg.setAttribute('viewBox',`0 0 ${W} ${Hh}`);
+  const X=v=>(v-lo)/(hi-lo)*W;let s='';
+  if(o.curve&&vals.length){let d='';for(let i=0;i<=240;i++){const v=lo+(hi-lo)*i/240+1e-6,y=Hh-vals.length*o.curve(v)*bw*H;d+=(i?'L':'M')+X(v).toFixed(1)+' '+Math.max(0,y).toFixed(1)}s+=`<path class="cv" d="${d}"/>`}
+  for(const L of o.lines||[]){const x=X(L.v);s+=`<line class="obs" x1="${x}" x2="${x}" y1="22" y2="${Hh}"/>`;if(L.t)s+=`<text x="${Math.min(x+6,W-80)}" y="16">${L.t}</text>`}
+  svg.innerHTML=s}
+
+/* 2·6단계: 섞기 */
+const SD=[],FV=[];let lastIdx=-1;
+function shuffleGrp(){const ix=[...Array(30).keys()];for(let i=29;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ix[i],ix[j]]=[ix[j],ix[i]]}const g=new Array(30);ix.forEach((k,i)=>g[k]=Math.floor(i/10));return g}
+function meansOf(g){const s=[0,0,0];for(let k=0;k<30;k++)s[g[k]]+=PPL[k].v;return s.map(x=>x/10)}
+const fOf=ms=>{const ssb=10*ms.reduce((a,m)=>a+(m-GM)**2,0);return (ssb/2)/((SST-ssb)/27)};
+const OBSF=fOf(meansOf(ORIG));
+const isTail=s=>s>=6-1e-9;
+function shuffle(n,show){let g,ms;for(let i=0;i<n;i++){g=shuffleGrp();ms=meansOf(g);SD.push(sdm(ms));FV.push(fOf(ms))}lastIdx=SD.length-1;if(show&&g)placeBoard(db2,g,['가 조','나 조','다 조']);drawPerm()}
+const st6={curve:false,tail:false};
+function drawPerm(){
+  const n=SD.length,k=SD.filter(isTail).length;
+  $('#s2n').textContent=K(n)+'번';$('#s2k').textContent=K(k)+'번';$('#s2d').textContent=n?SD[n-1].toFixed(1)+'점':'–';
+  bricks($('#bk2'),SD,{lo:0,hi:10,nb:40,cls:(v,i)=>i===lastIdx?'nw':'',lines:[{v:6,t:'실제 6점'}],empty:'「한 번 섞기」를 눌러 보세요.'});
+  bricks($('#bk6'),FV,{lo:0,hi:8,nb:40,cls:v=>st6.tail&&v>=OBSF-1e-9?'tl':'',curve:st6.curve?(x=>fpdf(x,2,27)):null,lines:[{v:OBSF,t:'실제 3.6'}],empty:'2단계에서 섞으면 여기에도 쌓입니다.'});
+  $('#s6a').textContent=st6.tail&&n?`${K(FV.filter(v=>v>=OBSF-1e-9).length)}번 / ${K(n)}번`:'–'}
+$('#sh1').onclick=()=>shuffle(1,true);$('#sh100').onclick=()=>shuffle(100,true);
+$('#sh1k').onclick=()=>{const need=1000-SD.length;shuffle(need>0?need:1000,true)};
+$('#sh0').onclick=()=>{placeBoard(db2,ORIG,NAME);lastIdx=-1;drawPerm()};
+const fill=()=>{if(SD.length<1000)shuffle(1000-SD.length,false)};
+$('#c6').onclick=()=>{fill();st6.curve=!st6.curve;$('#c6').setAttribute('aria-pressed',st6.curve);drawPerm()};
+$('#p6').onclick=()=>{fill();st6.tail=!st6.tail;$('#p6').setAttribute('aria-pressed',st6.tail);drawPerm()};
+
+/* 3단계 */
+const TC=2.10092204024;
+function sim3(){const c=[0,0,0,0];for(let r=0;r<1000;r++){const m=[],v=[];for(let g=0;g<3;g++){const x=Array.from({length:10},()=>clip(64+10*rn())),mm=x.reduce((a,b)=>a+b,0)/10;m.push(mm);v.push(x.reduce((a,b)=>a+(b-mm)**2,0)/9)}
+  let any=0;[[0,1],[1,2],[0,2]].forEach(([i,j],q)=>{if(Math.abs(m[i]-m[j])/Math.sqrt((v[i]+v[j])/10)>=TC){c[q]++;any=1}});c[3]+=any}
+  ['#b3a','#b3b','#b3c','#b3d'].forEach((id,q)=>{const el=$(id);el.style.width=Math.min(100,c[q]/250*100)+'%';el.querySelector('b').textContent=K(c[q])+'번'})}
+$('#t3a').onclick=sim3;$('#t3r').onclick=sim3;
+
+/* 4단계 */
+let m4=0;
+function draw4(){
+  const sv=$('#sv4'),W=sv.clientWidth||600,H=310,xs=v=>14+(clip(v)-LO)/(HI-LO)*(W-28),Y=[40,104,168],YM=240;
+  const fade=m4===2?.25:1;let o=`<g opacity="${m4===1?1:0}">`;
+  G.forEach((a,g)=>{const m=a.reduce((s,x)=>s+x,0)/10;o+=`<rect class="bd" x="${xs(m-10)}" y="${Y[g]-18}" width="${xs(m+10)-xs(m-10)}" height="36" rx="8"/>`});
+  o+='</g><g opacity="'+fade+'">';
+  G.forEach((a,g)=>{const last=[];[...a].sort((p,q)=>p-q).forEach(v=>{let lv=0;while(last[lv]!==undefined&&v-last[lv]<3)lv++;last[lv]=v;const x=xs(v),y=Y[g]+(lv%2?1:-1)*Math.ceil(lv/2)*11;
+    o+=g===0?`<circle class="c" cx="${x}" cy="${y}" r="7"/>`:g===1?`<rect class="s" x="${x-7}" y="${y-7}" width="14" height="14" rx="2"/>`:`<path class="t" d="M${x} ${y-8}L${x+8} ${y+6}L${x-8} ${y+6}Z"/>`});
+    const m=a.reduce((s,x)=>s+x,0)/10;o+=`<line class="m" x1="${xs(m)}" x2="${xs(m)}" y1="${Y[g]-22}" y2="${Y[g]+22}"/><text class="lb" x="2" y="${Y[g]-24}">${NAME[g]} · 평균 ${m}점${m4===1?' · 표준편차 10점':''}</text>`});
+  o+='</g>';
+  o+=`<line class="gm" x1="${xs(64)}" x2="${xs(64)}" y1="${m4===2?200:20}" y2="${H-24}"/>`;
+  if(m4===2){o+=`<text class="lb" x="2" y="${YM-26}">세 평균 · 평균들의 흩어짐 6점</text>`;
+    [58,64,70].forEach((m,g)=>{const x=xs(m);if(m!==64)o+=`<line class="ar" x1="${xs(64)}" x2="${x}" y1="${YM}" y2="${YM}"/>`;
+      o+=g===0?`<circle class="c bm" cx="${x}" cy="${YM}" r="7"/>`:g===1?`<rect class="s bm" x="${x-7}" y="${YM-7}" width="14" height="14" rx="2"/>`:`<path class="t bm" d="M${x} ${YM-8}L${x+8} ${YM+6}L${x-8} ${YM+6}Z"/>`});
+    o+=`<text x="${xs(64)}" y="${YM+30}" text-anchor="middle">64점에서 양쪽으로 6점씩</text>`}
+  for(const v of[20,40,60,80,100])o+=`<text x="${xs(v)}" y="${H-4}" text-anchor="middle">${v}</text>`;
+  sv.setAttribute('viewBox',`0 0 ${W} ${H}`);sv.innerHTML=o;
+  ['#m4a','#m4b','#m4c'].forEach((id,i)=>$(id).setAttribute('aria-pressed',m4===i))}
+$('#m4a').onclick=()=>{m4=0;draw4()};$('#m4b').onclick=()=>{m4=1;draw4()};$('#m4c').onclick=()=>{m4=2;draw4()};
+
+/* 5단계 */
+let q5=0;
+function draw5(){
+  let ms=[58,64,70];if(q5)ms=meansOf(shuffleGrp());
+  const ssb=10*ms.reduce((a,m)=>a+(m-GM)**2,0),msb=ssb/2,msw=(SST-ssb)/27,F=msb/msw,S=5;
+  $('#qa').style.width=$('#qa').style.height=Math.sqrt(msb)*S+'px';$('#qb').style.width=$('#qb').style.height=Math.sqrt(msw)*S+'px';
+  $('#qav').textContent=Math.round(msb);$('#qbv').textContent=Math.round(msw);$('#q5m').textContent=sdm(ms).toFixed(1)+'점';$('#q5f').textContent=F.toFixed(2);
+  $('#q5a').setAttribute('aria-pressed',!q5);$('#q5b').setAttribute('aria-pressed',!!q5)}
+$('#q5a').onclick=()=>{q5=0;draw5()};$('#q5b').onclick=()=>{q5=1;draw5()};
+
+/* 7단계 */
+const NS=[5,10,30,100,1000];let n7=10;
+$('#n7').innerHTML=NS.map(n=>`<button type="button" class="btn sec" data-n="${n}" aria-pressed="${n===10}">${K(n)}</button>`).join('');
+const hsh=i=>{const x=Math.sin(i*12.9898+78.233)*43758.5453;return x-Math.floor(x)};
+function draw7(){
+  const g=+$('#g7').value,s=+$("#sg7").value,n=n7,ms=[64-g,64,64+g];
+  $('#g7v').textContent=g+'점';$("#sg7v").textContent=s+'점';$('#n7v').textContent=K(n)+'명';
+  const msb=n*2*g*g/2,F=msb/(s*s),d1=2,d2=3*n-3,p=g===0?1:fsf(F,d1,d2);
+  $('#o7m').textContent=ms.join(' · ');$('#o7f').textContent=F.toFixed(2);$('#o7p').textContent=per(p);
+  $('#o7d').textContent=p<.05?'5% 기준: 세 평균이 모두 같다고 보기 어렵다 (기각)':'5% 기준: 우연일 수 있다 (기각하지 못함)';$('#o7d').style.color=p<.05?'var(--acc)':'var(--ink)';
+  const sv=$('#dp7'),W=sv.clientWidth||600,H=150,xs=v=>12+(clip(v)-LO)/(HI-LO)*(W-24),Y=[28,75,122];
+  const r=n>100?1.4:n>30?2.4:n>10?3.6:5.5,op=n>100?.45:.9,NZ=Math.min(n,300),zs=Array.from({length:NZ},(_,i)=>qn((i+.5)/NZ));let o='';
+  ms.forEach((m,gi)=>{zs.forEach((z,i)=>{const x=xs(m+s*z),y=Y[gi]+(hsh(i*3+gi)-.5)*(n>10?30:16);
+    o+=gi===0?`<circle class="c" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" opacity="${op}"/>`:gi===1?`<rect class="s" x="${(x-r).toFixed(1)}" y="${(y-r).toFixed(1)}" width="${2*r}" height="${2*r}" opacity="${op}"/>`:`<path class="t" opacity="${op}" d="M${x.toFixed(1)} ${(y-r).toFixed(1)}L${(x+r).toFixed(1)} ${(y+r*.8).toFixed(1)}L${(x-r).toFixed(1)} ${(y+r*.8).toFixed(1)}Z"/>`});
+    o+=`<line class="m" x1="${xs(m)}" x2="${xs(m)}" y1="${Y[gi]-20}" y2="${Y[gi]+20}"/>`});
+  sv.setAttribute('viewBox',`0 0 ${W} ${H}`);sv.innerHTML=o;
+  const cv=$('#cv7'),CH=170,base=140,hi=Math.max(6,Math.min(30,F*1.25)),xc=x=>12+x/hi*(W-24);
+  let pk=0;for(let i=1;i<=300;i++)pk=Math.max(pk,fpdf(i/300*hi,d1,d2));pk=Math.min(pk,fpdf(.05,d1,d2));
+  const yy=x=>Math.max(14,base-fpdf(x,d1,d2)/pk*112);
+  const area=(a,b)=>{let t=`M${xc(a)} ${base}`;for(let i=0;i<=160;i++){const x=a+(b-a)*i/160+1e-6;t+=`L${xc(x).toFixed(1)} ${yy(x).toFixed(1)}`}return t+`L${xc(b)} ${base}Z`};
+  let c=`<path class="ar" d="${area(0,hi)}"/>`;if(F<hi)c+=`<path class="tl" d="${area(F,hi)}"/>`;
+  let ln='';for(let i=0;i<=300;i++){const x=i/300*hi+1e-6;ln+=(i?'L':'M')+xc(x).toFixed(1)+' '+yy(x).toFixed(1)}
+  c+=`<path class="ln" d="${ln}"/><line class="ax" x1="12" x2="${W-12}" y1="${base}" y2="${base}"/>`;
+  const fx=Math.min(F,hi);c+=`<line class="ob" x1="${xc(fx)}" x2="${xc(fx)}" y1="20" y2="${base}"/><text class="lb" x="${Math.min(xc(fx)+5,W-110)}" y="22">실제 F ${F.toFixed(1)}${F>hi?' →':''}</text>`;
+  const step=hi>12?5:1;for(let v=0;v<=hi;v+=step)c+=`<text x="${xc(v)}" y="${CH-6}" text-anchor="middle">${v}</text>`;
+  cv.setAttribute('viewBox',`0 0 ${W} ${CH}`);cv.innerHTML=c;
+  for(const b of $$('#n7 [data-n]'))b.setAttribute('aria-pressed',+b.dataset.n===n7)}
+$('#g7').oninput=draw7;$("#sg7").oninput=draw7;
+$('#n7').onclick=e=>{const b=e.target.closest('[data-n]');if(!b)return;n7=+b.dataset.n;draw7()};
+
+/* 확인 문제·오해 카드 */
+for(const q of $$('[data-q]'))q.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  for(const x of q.children)x.className='';const ok=!!b.dataset.ok;b.className=ok?'ok':'no';
+  const ex=q.nextElementSibling;ex.hidden=false;
+  if(q.id==='pred'){ex.querySelector('.ft').textContent=b.dataset.fb;if(!ok)for(const x of q.children)if(x.dataset.ok)x.className='ok';return}
+  const vd=ex.querySelector('.vd');vd.className='vd '+(ok?'y':'n');vd.textContent=ok?'맞아요.':'다시 볼까요?';
+  if(!ok)for(const x of q.children)if(x.dataset.ok)x.className='ok'});
+
+/* 수식 상자 */
+const FX={msb:'MS사이는 조 사이에서 본 한 사람 흩어짐의 추정(분산)이에요. 5단계 왼쪽 정사각형의 넓이 360입니다.',
+msw:'MS안은 조 안에서 본 추정이에요. 5단계 오른쪽 정사각형의 넓이 100, 표준편차 10점을 제곱한 값입니다.',
+n:'n은 한 조의 인원이에요. 본문에서는 10명입니다.',
+xj:'x̄ⱼ는 j번째 조의 평균이에요. 사무실 58점, 재택 64점, 혼합 70점입니다.',
+xg:'x̄는 30명 전체의 평균 64점이에요. 4단계 그림의 회색 세로 점선입니다.',
+k:'k는 조의 개수예요. 사무실·재택·혼합, 3개입니다.',
+F:'F는 사이 추정 ÷ 안 추정이에요. 5단계의 3.6, 6단계 벽돌 그림의 굵은 점선 자리입니다.',
+Fd:'F₂,₂₇는 조 3개, 30명일 때의 F분포예요. 6단계에서 벽돌 위에 겹친 점선 곡선입니다.',
+p:'p는 효과가 없다면 이만큼 이상 나올 확률, 곧 꼬리의 넓이예요. 6단계에서 약 0.041(1,000번 중 약 41번)이었습니다.',
+t:'t는 두 조의 차이를 차이의 자로 잰 값이에요. 8단계 사무실 대 혼합은 2.68칸입니다.'};
+for(const b of $$('.fx button'))b.onclick=()=>{for(const x of $$('.fx button'))x.setAttribute('aria-pressed',x.dataset.x===b.dataset.x);$('#fxo').textContent=FX[b.dataset.x]};
+
+/* 그리기 */
+drawPerm();draw4();draw5();draw7();
+const ro=new ResizeObserver(()=>{drawPerm();draw4();draw7()});ro.observe($('#bk2'));ro.observe($('#sv4'));
+
+setTimeout(()=>{let k=0;const R=100000;for(let r=0;r<R;r++){if(isTail(sdm(meansOf(shuffleGrp()))))k++}
+  $('#s2b').textContent=`페이지가 같은 방식으로 10만 번 섞어 1,000번 기준으로 환산하면: 6점 이상 벌어진 경우 ${per(k/R)}.`},500);
+}
+</script>
+</body>
+</html>

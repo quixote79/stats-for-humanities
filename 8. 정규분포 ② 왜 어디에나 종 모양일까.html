@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8. 정규분포 ② 왜 어디에나 종 모양일까</title>
+<meta name="claude:search" content="문과 성인을 위한 정규분포 인터랙티브 학습 페이지 2편. 공 떨어뜨리기 판(갈톤 보드)으로 종 모양이 생기는 원리를 보고, 서로 다른 재료를 많이 더하면 종이 되는 중심극한정리, 평균의 흩어짐, 여론조사 오차범위 ±3.1%p가 나오는 이유를 직접 모의실험한다. 마젠타 주제의 강의식 설명 페이지로, 종 모양이 아닌 자료(소득, 대기 시간)를 가려내는 단계도 있다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121419);--ink:light-dark(#171a22,#eef0f5);--sub:light-dark(#5b6273,#a5acbc);--line:light-dark(#dfe2ea,#2c313e);--card:light-dark(#ffffff,#1a1d25);--c:light-dark(#b8327f,#f27bbd);--c2:#1f8fb3;--band:light-dark(rgba(184,50,127,.06),rgba(242,123,189,.08));--hero:light-dark(#b8327f,#7d1f55);--hl:#ffd54a;--ok:light-dark(#2a8a57,#4cc27e);--on:light-dark(#ffffff,#171a22)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all;overflow-x:clip}
+h1,h2,h3{font-weight:900;line-height:1.2;margin:0 0 .5em}
+h1{font-size:clamp(34px,5.4vw,54px)}h2{font-size:clamp(27px,4.6vw,40px)}h3{font-size:20px;line-height:1.4}
+p{margin:0 0 1em;max-width:64ch}
+.wrap{max-width:1120px;margin:0 auto;padding:0 18px}
+.sec{padding:60px 0}.sec:nth-of-type(even){background:var(--band)}
+.step{color:var(--c);font-size:15px;font-weight:700;margin:0 0 6px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:20px}
+.hl{background:linear-gradient(transparent 60%,var(--hl) 60%);color:inherit}
+.say{border-left:5px solid var(--c);padding:6px 0 6px 16px;margin:0 0 1em;font-weight:500;max-width:64ch}
+.small{font-size:14px;color:var(--sub)}
+button{font:inherit;font-size:16px;min-height:44px;border-radius:12px;padding:8px 16px;cursor:pointer;border:2px solid var(--line);background:transparent;color:var(--ink);font-weight:700}
+button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button[aria-pressed=true]{background:var(--c);border-color:var(--c);color:var(--on)}
+:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.big{font-size:clamp(46px,8vw,56px);font-weight:900;color:var(--c);line-height:1.1}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
+.chip{display:inline-flex;align-items:center;gap:8px;border:2px solid var(--line);border-radius:999px;padding:4px 12px;font-size:15px;font-weight:700}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--c);flex:none}.dot.g{background:var(--line)}.dot.o{background:var(--c2)}
+.two{display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
+label.sl{display:flex;justify-content:space-between;align-items:baseline;font-weight:700;margin-top:12px}
+label.sl b{font-size:26px;color:var(--c);font-weight:900}
+input[type=range]{width:100%;height:44px;accent-color:var(--c);margin:0}
+svg{display:block;width:100%;overflow:visible}
+svg text{font-family:"Noto Sans KR",sans-serif;font-size:14px;fill:var(--sub)}
+.ax{stroke:var(--line);stroke-width:2}.cv{fill:none;stroke:var(--c);stroke-width:3}.gh{fill:none;stroke:var(--ink);stroke-width:2;stroke-dasharray:6 5;opacity:.7}.br{fill:var(--c)}.br2{fill:var(--c2)}.ar2{fill:var(--c2);opacity:.22}.tk{stroke:var(--ink);stroke-width:2}.tk2{stroke:var(--c2);stroke-width:4}.pg{fill:var(--sub)}.pth{fill:none;stroke:var(--c2);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+svg text.ink{fill:var(--ink);font-weight:700}svg text.cc{fill:var(--c);font-weight:900}svg text.oo{fill:var(--c2);font-weight:900}
+.quiz button{display:block;width:100%;text-align:left;margin:8px 0}
+.quiz button.right{background:var(--ok);border-color:var(--ok);color:var(--on)}
+.quiz button.wrong{background:var(--c);border-color:var(--c);color:var(--on)}
+.fb{display:none;margin-top:10px}.fb.show{display:block}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<style>
+nav{border-bottom:2px solid var(--line);background:var(--bg);z-index:10}
+nav .scroll{display:flex;gap:4px;overflow-x:auto;padding:6px 18px;max-width:1120px;margin:0 auto}
+nav a{flex:none;color:var(--ink);text-decoration:none;font-size:15px;font-weight:700;padding:10px;border-radius:10px;min-height:44px;display:flex;align-items:center}
+nav a:hover{background:var(--band)}
+@media(min-width:900px){nav{position:sticky;top:0}}
+.hero{background:var(--hero);color:#fff;padding:56px 0}
+.hero h1,.hero p{color:#fff}.hero .lead{font-size:19px;font-weight:500}
+.hero .card{color:var(--ink)}
+.hero .tag{display:inline-block;font-size:15px;font-weight:700;border:2px solid rgba(255,255,255,.6);border-radius:999px;padding:2px 12px;margin-bottom:14px}
+.hero .prev{background:rgba(255,255,255,.14);border-radius:14px;padding:12px 16px;font-size:15px;max-width:64ch}
+.pick button{display:block;width:100%;text-align:left;margin:8px 0}
+</style>
+<nav aria-label="단계"><div class="scroll">
+<a href="#s1">1 예측</a><a href="#s2">2 공 떨어뜨리기</a><a href="#s3">3 왜 가운데가 많을까</a><a href="#s4">4 더하면 종</a><a href="#s5">5 평균의 분포</a><a href="#s6">6 오차범위</a><a href="#s7">7 정규분포일까</a><a href="#s8">8 흔한 오해</a><a href="#s9">9 정리</a><a href="#math">수식</a>
+</div></nav>
+
+<header class="hero" id="s1">
+<div class="wrap two">
+<div>
+<span class="tag">문과를 위한 확률·통계 · 정규분포 ②</span>
+<h1>왜 어디에나 종 모양일까</h1>
+<p class="prev"><b>지난 편 요약</b> · 종 모양은 평균과 표준편차 두 숫자로 정해지고, 표준편차를 '자'로 쓰면 평균에서 자 2칸 안에 1,000명 중 954명(약 95%)이 들어옵니다. 이번 편은 그 종이 <b>왜</b> 생기는지를 봅니다. <a href="https://claude.ai/artifact/KAMo2YqvZ4wsXGZSNxBBfb" style="color:#fff;font-weight:700">1편 보기</a></p>
+<p class="lead" style="margin-top:18px">어떤 후보의 실제 지지율이 딱 50%라고 해 봅시다. 여론조사 회사가 1,000명에게 전화를 겁니다. 그런데 매번 다른 1,000명이 받으니, 결과가 정확히 50%로 나오지는 않겠죠.</p>
+<p class="lead">똑같은 조사를 100번 한다면, 결과는 대부분 어디부터 어디까지 나올까요?</p>
+<p class="small" style="color:#fff;opacity:.85">이 페이지의 지지율과 조사 결과는 설명용 가상 수치입니다.</p>
+</div>
+<div class="card pick">
+<p class="step">1단계 · 예측</p>
+<h3>100번 중 95번은 50%에서 얼마나 벗어날까?</h3>
+<p class="small">직감으로 골라 보세요. 답은 6단계에서 확인합니다.</p>
+<div id="pred"></div>
+<p id="predMsg" class="fb" aria-live="polite"></p>
+</div>
+</div>
+</header>
+
+<section class="sec" id="s2"><div class="wrap">
+<p class="step">2단계 · 공 떨어뜨리기 판</p>
+<h2>공 하나가 조사 한 번</h2>
+<div class="two">
+<div>
+<p>답을 찾으러 가기 전에, 장난감 하나를 먼저 봅시다. 위에서 공을 떨어뜨리면 공이 못에 부딪힐 때마다 왼쪽이나 오른쪽으로 반반의 확률로 튑니다. 못은 12줄이에요.</p>
+<p>이 판을 여론조사로 읽어 볼게요. <b>못 한 줄이 응답자 한 명</b>입니다. '예'라고 답하면 오른쪽, '아니오'면 왼쪽으로 튑니다. 공 하나가 바닥까지 내려가면 12명에게 묻는 조사가 한 번 끝난 것이고, 도착한 칸 번호가 그 조사의 '예' 개수예요.</p>
+<p>자, 공을 떨어뜨려 볼까요? 공 하나하나는 어디로 갈지 전혀 모릅니다. 그런데 100개쯤 떨어뜨리면 <span class="hl">가운데 칸이 가장 높은 종 모양</span>이 쌓입니다.</p>
+</div>
+<div class="card">
+<div class="row" id="ballBtns">
+<button type="button" data-n="1">공 1개</button>
+<button type="button" data-n="10">공 10개</button>
+<button type="button" data-n="100" class="pri">공 100개</button>
+<button type="button" data-n="0">다시</button>
+</div>
+<canvas id="board" style="width:100%;height:360px;display:block" role="img" aria-label="못 12줄짜리 공 떨어뜨리기 판과 아래 칸에 쌓인 공"></canvas>
+<div class="chips" id="ballChips"></div>
+</div>
+</div>
+</div></section>
+
+<section class="sec" id="s3"><div class="wrap">
+<p class="step">3단계 · 왜 가운데가 많을까</p>
+<h2>가운데로 가는 길이 가장 많다</h2>
+<div class="two">
+<div>
+<p>공이 맨 왼쪽 칸(0번)에 가려면 12번 모두 왼쪽으로 튀어야 합니다. 그런 길은 단 <b>1가지</b>예요. 맨 오른쪽 칸도 마찬가지고요.</p>
+<p>그런데 가운데 칸(6번)은 왼쪽 6번, 오른쪽 6번이면 순서는 상관없습니다. 첫 번째에 오른쪽이든 마지막에 오른쪽이든, 합만 6이면 도착해요. 그런 길이 무려 <b>924가지</b>입니다.</p>
+<p class="say">각각의 길은 모두 똑같이 드뭅니다. 그런데 가운데에 이르는 길이 압도적으로 많으니, 공이 가운데에 몰립니다. <b>오른쪽과 왼쪽이 서로 상쇄되는 조합이 가장 많다</b>는 것이 종 모양의 비밀이에요.</p>
+<p>슬라이더로 도착 칸을 골라 보세요. 그 칸에 이르는 길의 수와, 그중 한 가지 길이 판 위에 그려집니다.</p>
+<div class="card">
+<p class="step">다시 불러오기 · 이항분포 편</p>
+<p style="margin:0">이항분포 편에서는 남녀 반반인 명단에서 배심원 12명을 뽑을 때 여성이 몇 명 나오는지를 막대로 그렸습니다. 그 막대가 오른쪽 그림의 막대와 <b>똑같습니다</b>. 배심원 한 자리가 못 한 줄, '여성'이 '오른쪽'일 뿐이에요. 여성이 1명뿐일 길은 12가지라서 1,000번 중 약 3번이었죠.</p>
+</div>
+</div>
+<div class="card">
+<label class="sl" for="kk">도착 칸 <b id="kkV">6번 칸</b></label>
+<input type="range" id="kk" min="0" max="12" step="1" value="6">
+<div class="big" id="pathBig">924가지</div>
+<p class="small" id="pathTxt" style="margin:0"></p>
+<svg id="pathSvg" height="230" role="img" aria-label="선택한 칸에 이르는 길 하나"></svg>
+<svg id="combSvg" height="150" role="img" aria-label="칸별 길의 수 막대"></svg>
+<div class="chips" id="pathChips"></div>
+</div>
+</div>
+</div></section>
+
+<section class="sec" id="s4"><div class="wrap">
+<p class="step">4단계 · 무엇이든 많이 더하면 종</p>
+<h2>삐뚤어진 것도 더하면 둥글어진다</h2>
+<div class="two">
+<div>
+<p>공 판에서는 '반반'인 것을 12개 더했습니다. 그렇다면 처음부터 한쪽으로 쏠린 재료를 더하면 어떻게 될까요?</p>
+<p>재료를 골라 보세요. <b>예/아니오(예가 20%)</b>는 '아니오' 쪽에 몰려 있습니다. <b>주사위</b>는 1부터 6까지 납작합니다. <b>기다림</b>은 지수분포 편에서 본 것처럼 짧은 기다림이 가장 많고 긴 꼬리가 오른쪽으로 뻗어 있어요. 어느 것도 종과 거리가 멉니다.</p>
+<p>이제 개수 슬라이더를 올려 보세요. 재료 하나를 뽑는 대신 여러 개를 뽑아 <b>더한 값</b>을 1,000번 쌓습니다. 개수가 늘수록 막대가 점선의 종 곡선에 달라붙어요.</p>
+<p class="say">원래 모양이 어떻든, <span class="hl">서로 영향을 주지 않는 것들을 많이 더하면 그 합은 종 모양이 됩니다</span>. 이것을 <b>중심극한정리</b>라고 부릅니다. 통계학에서 가장 중요한 정리로 꼽혀요.</p>
+<p>쏠린 재료일수록 종이 되기까지 더 많이 더해야 합니다. 기다림은 30개쯤 더해야 확실히 둥글어지는데, 주사위는 3~5개면 벌써 종처럼 보여요.</p>
+</div>
+<div class="card">
+<div class="row" id="matBtns"></div>
+<p class="small" style="margin:0">재료 하나의 모양</p>
+<svg id="matSvg" height="80" role="img" aria-label="재료 하나의 분포 모양"></svg>
+<label class="sl" for="nn">더하는 개수 <b id="nnV">1개</b></label>
+<input type="range" id="nn" min="0" max="5" step="1" value="0">
+<svg id="sumSvg" height="230" role="img" aria-label="더한 값 1,000개를 쌓은 막대와 종 곡선"></svg>
+<div class="row"><button type="button" id="resim">다시 쌓기</button></div>
+<div class="chips" id="sumChips"></div>
+</div>
+</div>
+</div></section>
+
+<section class="sec" id="s5"><div class="wrap">
+<p class="step">5단계 · 평균의 분포</p>
+<h2>많이 모을수록 종이 좁아진다</h2>
+<div class="two">
+<div>
+<p>이제 여론조사로 돌아갑니다. 응답 하나를 '예'면 1, '아니오'면 0으로 적으면, 여러 응답의 <b>평균이 곧 '예'의 비율</b>, 즉 지지율입니다. 그러니 조사 결과는 '응답을 여러 개 더해서 나눈 값'이고, 4단계에 따르면 그 값은 종 모양으로 흩어집니다.</p>
+<p>응답자 수를 늘려 보세요. 1명에게만 물으면 결과는 0% 아니면 100%입니다. 4명이면 0, 25, 50, 75, 100%. 응답자가 늘수록 결과가 50% 근처로 몰리고, 종이 좁아집니다.</p>
+<p class="say">눈여겨볼 숫자는 자 1칸의 길이입니다. 응답자가 <b>4배</b>가 될 때마다 자가 <b>절반</b>으로 줄어요. 50%p → 25%p → 12.5%p → 6.25%p. 두 배가 아니라 네 배를 모아야 절반이 됩니다.</p>
+<p class="small">막대는 같은 조사를 1,000번 돌린 결과입니다.</p>
+</div>
+<div class="card">
+<label class="sl" for="an">응답자 수 <b id="anV">1명</b></label>
+<input type="range" id="an" min="0" max="4" step="1" value="0">
+<div class="big" id="avgBig"></div>
+<p class="small" id="avgTxt" style="margin:0"></p>
+<svg id="avgSvg" height="230" role="img" aria-label="응답자 수에 따른 조사 결과 1,000번의 분포"></svg>
+<div class="chips" id="avgChips"></div>
+</div>
+</div>
+</div></section>
+
+<section class="sec" id="s6"><div class="wrap">
+<p class="step">6단계 · 여론조사 오차범위</p>
+<h2>"±3.1%p"의 정체는 자 2칸</h2>
+<div class="two">
+<div>
+<p>드디어 처음 질문입니다. 응답자 1,000명이면 자 1칸은 약 1.6%p예요. 5단계의 규칙대로라면, 64명일 때 6.25%p였던 자가 4배인 256명에서 3.1%p, 다시 4배인 1,024명에서 약 1.6%p가 되니까요.</p>
+<p>지난 편에서 자 2칸 안에 약 95%가 들어온다고 했죠. 1.6%p의 2칸이면 약 3.1%p. 그래서 뉴스는 이렇게 씁니다.</p>
+<p class="say">"이번 조사는 1,000명을 대상으로 했으며, 95% 신뢰수준에서 표본오차는 ±3.1%포인트다."</p>
+<p>바로 <span class="hl">"이런 조사를 100번 하면 95번쯤은 결과가 실제 값의 ±3.1%p 안에 들어온다"</span>는 뜻입니다. 정확히는 자 1.96칸이 95%라서 1.96 × 1.58 ≈ 3.1%p예요. "조사 100번 돌리기"를 눌러 직접 세어 보세요.</p>
+<p>응답자 수도 바꿔 보세요. 250명이면 ±6.2%p, 4,000명이면 ±1.55%p입니다. 오차를 절반으로 줄이려면 비용이 4배 드니, 대부분의 여론조사가 1,000명 안팎에서 멈춥니다.</p>
+<div id="predCheck" class="card"></div>
+</div>
+<div class="card">
+<label class="sl" for="sn">응답자 수 <b id="snV">1,000명</b></label>
+<input type="range" id="sn" min="0" max="2" step="1" value="1">
+<div class="row"><button type="button" id="runBtn" class="pri">조사 100번 돌리기</button><button type="button" id="clrBtn">지우기</button></div>
+<div class="big" id="svBig">–</div>
+<p class="small" id="svTxt" style="margin:0"></p>
+<svg id="svSvg" height="250" role="img" aria-label="조사 결과를 쌓은 막대와 표준편차 자"></svg>
+<div class="chips" id="svChips"></div>
+</div>
+</div>
+</div></section>
+
+<style>
+.judge{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.judge{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.judge .ans{display:none}.judge .ans.show{display:block}
+</style>
+<section class="sec" id="s7"><div class="wrap">
+<p class="step">7단계 · 정규분포일까?</p>
+<h2>종이 되는 조건, 안 되는 조건</h2>
+<p>중심극한정리에는 조건이 있습니다. <b>작은 요인이 많이, 서로 독립적으로, 더해질 때</b> 종이 됩니다. 이 조건이 깨지면 종이 아닌 모양이 나와요. 세 가지 자료를 보고 먼저 판단해 보세요.</p>
+<div class="judge" id="judge"></div>
+<p class="small" style="margin-top:12px">그림은 조건에 맞춰 만든 설명용 모의실험 1,000개입니다.</p>
+</div></section>
+
+<style>
+.myths{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.myths{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+<section class="sec" id="s8"><div class="wrap">
+<p class="step">8단계 · 흔한 오해</p>
+<h2>맞는 말일까요?</h2>
+<p>여론조사 기사를 읽을 때 자주 듣는 말 세 가지입니다. 먼저 고른 다음 해설을 보세요.</p>
+<div class="myths" id="myths"></div>
+</div></section>
+
+<style>
+.sum{display:grid;gap:12px;grid-template-columns:minmax(0,1fr);margin:0 0 24px;padding:0;list-style:none}
+@media(min-width:860px){.sum{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sum li{border-left:5px solid var(--c);padding:4px 0 4px 14px}
+.case{border-color:var(--c)}.case a{color:var(--c);font-weight:700}
+</style>
+<section class="sec" id="s9"><div class="wrap">
+<p class="step">9단계 · 정리</p>
+<h2>종 모양이 어디에나 있는 이유</h2>
+<ul class="sum">
+<li>공 떨어뜨리기 판에서 종이 생기는 건 <b>오른쪽과 왼쪽이 상쇄되는 길이 가장 많기</b> 때문입니다.</li>
+<li><b>중심극한정리</b>: 원래 모양이 어떻든, 서로 독립인 것들을 많이 더하면 그 합은 종 모양이 됩니다.</li>
+<li>평균(비율)도 '더해서 나눈 값'이라 종이 됩니다. 모으는 개수가 <b>4배</b>가 되면 자는 <b>절반</b>이 돼요.</li>
+<li>여론조사 <b>±3.1%p</b>는 1,000명 조사의 자(약 1.6%p) 1.96칸, 곧 "100번 중 95번이 들어오는 폭"입니다.</li>
+<li>곱해지는 값(소득)이나 한쪽이 막힌 값(대기 시간)은 종이 되지 않습니다. 종은 <b>더하기의 결과</b>예요.</li>
+<li>그래서 키, 측정 오차, 시험 점수, 조사 결과처럼 <b>작은 요인이 많이 더해진 것</b>에서 종을 자주 만납니다.</li>
+</ul>
+<div class="two">
+<div class="card case">
+<p class="step">실제 사례 · 벨기에, 1846년</p>
+<h3>병사 5,738명의 가슴둘레 — 케틀레</h3>
+<p>종 곡선은 원래 천문학자들의 '오차의 법칙'이었습니다. 같은 별을 여러 번 재면 측정값이 참값 주위에 종 모양으로 흩어졌거든요. 벨기에의 천문학자이자 통계학자 아돌프 케틀레는 스코틀랜드 민병대 5,738명의 가슴둘레(33~48인치) 기록을 정리하다가, 그 분포가 <b>측정 오차와 같은 종 모양</b>이라는 것을 보였습니다.</p>
+<p>차이점은 이 숫자들이 '오차'가 아니라 서로 다른 5,738개의 진짜 가슴이라는 점이었어요. 케틀레는 사람의 몸과 사회 현상에도 종 모양의 질서가 있다고 보고 '평균인'이라는 개념을 내놓았습니다. 2020년의 재분석은, 인치 단위로 반올림된 탓에 엄밀한 정규성 검정은 대부분 통과하지 못한다고 지적하기도 했습니다. 종 모양은 현실을 <span class="hl">아주 잘 닮은 근사</span>라는 뜻이에요.</p>
+<p class="small" style="margin:0">출처: A. Quetelet, <i>Lettres … sur la théorie des probabilités</i>, Brussels, 1846, p. 400 (자료는 <a href="https://rdrr.io/cran/HistData/man/ChestSizes.html">R 패키지 HistData의 ChestSizes</a>에 수록) · <a href="https://galton.org/books/hereditary-genius/text/v1/galton-1869-genius60.html">F. Galton, <i>Hereditary Genius</i> (1869)의 재인용 표</a> · <a href="https://ideas.repec.org/a/taf/amstat/v74y2020i3p301-306.html">E. D. Gallagher, "Was Quetelet's Average Man Normal?", <i>The American Statistician</i> 74(3), 2020</a></p>
+</div>
+<div class="card quiz" id="quiz"></div>
+</div>
+<div class="card" style="margin-top:24px">
+<p class="step">두 편을 이으면</p>
+<p style="margin:0">1편에서는 종 모양을 <b>읽는 법</b>을 배웠습니다. 평균과 자, 자 몇 칸 안에 몇 명이 드는지였죠. 2편에서는 그 종이 <b>더하기에서 생긴다</b>는 것을 보았습니다. 둘을 합치면 이렇게 말할 수 있어요. 많이 더해진 값이라면 평균과 자만 알아도, 그 값이 어디쯤 나올지와 얼마나 드문지를 계산할 수 있습니다.</p>
+</div>
+</div></section>
+
+<style>
+#math details{border:2px solid var(--line);border-radius:20px;background:var(--card)}
+#math summary{cursor:pointer;font-weight:900;font-size:20px;padding:18px 20px;min-height:44px;list-style-position:inside}
+#math .in{padding:0 20px 20px}
+.eq{font-size:20px;line-height:2.2;margin:12px 0;overflow-x:auto;white-space:nowrap}
+.sym{min-height:44px;min-width:44px;padding:2px 10px;border-radius:10px;font-size:20px;font-style:italic;border:2px solid var(--c);color:var(--c);background:transparent}
+.symInfo{background:var(--band);border-radius:14px;padding:12px 16px;min-height:3em}
+.mb{border-top:2px solid var(--line);padding-top:16px;margin-top:20px}
+footer{border-top:2px solid var(--line);padding:28px 0 40px;color:var(--sub);font-size:14px}
+</style>
+<section class="sec" id="math"><div class="wrap">
+<details>
+<summary>수식으로 번역하면</summary>
+<div class="in">
+<p class="small">기호를 누르면 본문 그림의 어느 숫자인지 알려 줍니다.</p>
+<div id="symInfo" class="symInfo" aria-live="polite">기호를 눌러 보세요.</div>
+
+<div class="mb">
+<h3>① 길의 수 (3단계)</h3>
+<div class="eq">길의 수 = <sub>12</sub>C<sub><button class="sym" data-s="k">k</button></sub> = 12! ÷ (<button class="sym" data-s="k">k</button>! × (12 − <button class="sym" data-s="k">k</button>)!)</div>
+<p>가운데 칸: <sub>12</sub>C<sub>6</sub> = 924. 전체 길은 2<sup>12</sup> = 4,096가지이므로, 공 1,000개 중 6번 칸에는 1,000 × 924 ÷ 4,096 ≈ <b>226개</b>.<br>맨 끝 칸: <sub>12</sub>C<sub>0</sub> = 1 → 1,000 × 1 ÷ 4,096 ≈ 0.24개. 배심원 편의 "여성 1명": <sub>12</sub>C<sub>1</sub> = 12 → 1,000 × 12 ÷ 4,096 ≈ 2.9번.</p>
+</div>
+
+<div class="mb">
+<h3>② 많이 더하면 종 (4단계, 중심극한정리)</h3>
+<div class="eq">합 ≈ 정규분포(평균 <button class="sym" data-s="n">n</button> × <button class="sym" data-s="m">μ</button>, 표준편차 <button class="sym" data-s="s">σ</button> × √<button class="sym" data-s="n">n</button>)</div>
+<p>예: 주사위 하나는 평균 3.5, 표준편차 1.71. 주사위 10개의 합은 평균 35, 표준편차 1.71 × √10 ≈ 5.4인 종에 가까워집니다. 4단계의 점선이 이렇게 그린 곡선이에요.</p>
+</div>
+
+<div class="mb">
+<h3>③ 평균의 자 (5단계)</h3>
+<div class="eq">평균의 자 = <button class="sym" data-s="s">σ</button> ÷ √<button class="sym" data-s="n">n</button></div>
+<p>예/아니오(50%) 응답 하나의 표준편차는 0.5, 곧 50%p입니다. n = 4 → 50 ÷ 2 = 25%p, n = 16 → 12.5%p, n = 64 → 6.25%p, n = 256 → 3.125%p. √4 = 2라서 4배 모으면 절반이 됩니다.</p>
+</div>
+
+<div class="mb">
+<h3>④ 오차범위 (6단계)</h3>
+<div class="eq">오차범위 = 1.96 × √(<button class="sym" data-s="p">p</button>(1 − <button class="sym" data-s="p">p</button>) ÷ <button class="sym" data-s="n">n</button>)</div>
+<p>1,000명: 1.96 × √(0.5 × 0.5 ÷ 1,000) = 1.96 × 0.01581 = 0.0310 → <b>±3.1%p</b>.<br>250명: 1.96 × 0.03162 = 0.0620 → ±6.2%p. 4,000명: 1.96 × 0.00791 = 0.0155 → ±1.55%p.<br>1.96은 지난 편의 자 2칸을 정확히 95%가 되도록 조금 줄인 값입니다(자 2칸이면 95.4%).</p>
+</div>
+</div>
+</details>
+</div></section>
+
+<footer><div class="wrap">
+<p style="margin:0 0 6px">이 페이지의 지지율, 조사 결과, 키·소득·대기 시간 그림은 설명용 가상 수치와 모의실험입니다. 실제 사례 카드는 출처를 밝혔습니다.</p>
+<p style="margin:0"><b>문과를 위한 확률·통계</b> · 정규분포 ② 왜 어디에나 종 모양일까</p>
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const fmt=n=>Math.round(n).toLocaleString('ko-KR');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const NS='http://www.w3.org/2000/svg';
+function erfc(x){const z=Math.abs(x),t=1/(1+0.5*z);const r=t*Math.exp(-z*z-1.26551223+t*(1.00002368+t*(0.37409196+t*(0.09678418+t*(-0.18628806+t*(0.27886807+t*(-1.13520398+t*(1.48851587+t*(-0.82215223+t*0.17087277)))))))));return x>=0?r:2-r}
+const Phi=z=>0.5*erfc(-z/Math.SQRT2);
+const pdf=(x,m,s)=>Math.exp(-((x-m)**2)/(2*s*s))/(s*Math.sqrt(2*Math.PI));
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
+function txt(parent,x,y,s,cls,anchor){const t=el('text',{x,y,'text-anchor':anchor||'middle'},parent);if(cls)t.setAttribute('class',cls);t.textContent=s;return t}
+function frame(svg,pad){const w=svg.clientWidth||320,h=+svg.getAttribute('height');svg.setAttribute('viewBox',`0 0 ${w} ${h}`);svg.replaceChildren();const p=Object.assign({l:8,r:8,t:16,b:30},pad||{});return{w,h,p,iw:w-p.l-p.r,ih:h-p.t-p.b}}
+function curvePath(f,sx,sy,x0,x1,n){let d='';for(let i=0;i<=n;i++){const x=x0+(x1-x0)*i/n;d+=(i?'L':'M')+sx(x).toFixed(1)+','+sy(f(x)).toFixed(1)}return d}
+function chips(id,items){$(id).innerHTML=items.map(([c,t])=>`<span class="chip"><span class="dot ${c}"></span>${t}</span>`).join('')}
+function group(id,opts,cur,on){const box=$(id);box.innerHTML=opts.map(o=>`<button type="button" data-v="${o[0]}" aria-pressed="${o[0]==cur}">${o[1]}</button>`).join('');box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;box.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));on(b.dataset.v)})}
+function randn(){let u=0;while(!u)u=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*Math.random())}
+const probe=document.createElement('span');probe.style.display='none';document.body.appendChild(probe);
+function colorOf(v){probe.style.color=`var(${v})`;return getComputedStyle(probe).color}
+const C=(n,k)=>{let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return Math.round(r)};
+/* bars: draw histogram from values into svg, returns scale */
+function hist(svg,vals,opt){
+const F=frame(svg,{b:30,t:18}),lo=opt.lo,hi=opt.hi,bw=opt.bw,nb=Math.round((hi-lo)/bw),cnt=new Array(nb).fill(0);
+for(const v of vals){const i=Math.floor((v-lo)/bw+1e-9);if(i>=0&&i<nb)cnt[i]++}
+const sx=x=>F.p.l+(x-lo)/(hi-lo)*F.iw;let ymax=Math.max(...cnt,1);
+if(opt.curve){const cm=opt.curve;let peak=0;for(let i=0;i<=60;i++){peak=Math.max(peak,vals.length*bw*pdf(lo+(hi-lo)*i/60,cm[0],cm[1]))}ymax=Math.max(ymax,peak)}
+ymax*=1.1;const sy=y=>F.p.t+F.ih-y/ymax*F.ih;
+cnt.forEach((c,i)=>{if(!c)return;const x0=sx(lo+i*bw),x1=sx(lo+(i+1)*bw),g=(x1-x0)>6?1:0;el('rect',{x:x0+g,y:sy(c),width:Math.max(x1-x0-2*g,0.8),height:sy(0)-sy(c),class:opt.cls||'br'},svg)});
+if(opt.curve){const [m,s]=opt.curve;el('path',{d:curvePath(x=>vals.length*bw*pdf(x,m,s),sx,sy,Math.max(lo,m-4.5*s),Math.min(hi,m+4.5*s),160),class:'gh'},svg)}
+el('line',{x1:F.p.l,x2:F.w-F.p.r,y1:sy(0),y2:sy(0),class:'ax'},svg);
+(opt.ticks||[]).forEach(([v,l])=>txt(svg,Math.min(Math.max(sx(v),18),F.w-22),F.h-8,l));
+return{F,sx,sy,cnt}}
+
+/* 1 예측 */
+let pred=null;
+const predOpts=[[0.5,'±0.5%p (49.5~50.5%)'],[1,'±1%p (49~51%)'],[3,'±3%p (47~53%)'],[10,'±10%p (40~60%)']];
+$('pred').innerHTML=predOpts.map(o=>`<button type="button" data-v="${o[0]}" aria-pressed="false">${o[1]}</button>`).join('');
+$('pred').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('pred').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));pred=+b.dataset.v;const m=$('predMsg');m.classList.add('show');m.textContent=`"${b.textContent}"를 골랐습니다. 답을 찾으러 가 볼까요?`;drawPredCheck()});
+
+/* 2 공 떨어뜨리기 판 */
+const R=12,board=$('board');let bins=new Array(R+1).fill(0),balls=[],queue=0,raf=null,spawnT=0;
+function geo(){const w=board.clientWidth||320,h=360,dx=Math.min((w-24)/(R+2),30),cx=w/2,top=22,dy=Math.min(15,dx*0.62);return{w,h,dx,cx,top,dy,binTop:top+R*dy+12}}
+function drawBoard(){
+const g=geo(),dpr=window.devicePixelRatio||1;board.width=g.w*dpr;board.height=g.h*dpr;const x=board.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,g.w,g.h);
+const cc=colorOf('--c'),c2=colorOf('--c2'),sb=colorOf('--sub'),ln=colorOf('--line');
+x.fillStyle=sb;for(let r=0;r<R;r++)for(let j=0;j<=r;j++){x.beginPath();x.arc(g.cx+(j-r/2)*g.dx,g.top+r*g.dy,2.6,0,7);x.fill()}
+const bt=g.binTop,bh=g.h-bt-30,mx=Math.max(...bins,20);
+x.strokeStyle=ln;x.lineWidth=2;
+for(let k=0;k<=R+1;k++){const bx=g.cx+(k-R/2-0.5)*g.dx;x.beginPath();x.moveTo(bx,bt);x.lineTo(bx,bt+bh);x.stroke()}
+x.beginPath();x.moveTo(g.cx-(R/2+0.5)*g.dx,bt+bh);x.lineTo(g.cx+(R/2+0.5)*g.dx,bt+bh);x.stroke();
+x.fillStyle=cc;for(let k=0;k<=R;k++){const hgt=bins[k]/mx*bh;x.fillRect(g.cx+(k-R/2)*g.dx-g.dx/2+3,bt+bh-hgt,g.dx-6,hgt)}
+x.fillStyle=sb;x.font='14px "Noto Sans KR",sans-serif';x.textAlign='center';
+[0,6,12].forEach(k=>x.fillText(k+'번',g.cx+(k-R/2)*g.dx,g.h-8));
+x.textAlign='left';x.fillText('← 아니오',4,16);x.textAlign='right';x.fillText('예 →',g.w-4,16);
+x.fillStyle=c2;for(const b of balls){const p=ballPos(b,g);x.beginPath();x.arc(p[0],p[1],5,0,7);x.fill()}
+const tot=bins.reduce((a,b)=>a+b,0);
+chips('ballChips',[['','떨어뜨린 공 '+fmt(tot)+'개'],['o',`가운데 6번 칸 ${bins[6]}개`],['g',`양 끝 0·12번 칸 ${bins[0]+bins[12]}개`]]);
+}
+function ballPos(b,g){const t=b.t;const P=r=>{let J=0;for(let i=0;i<r;i++)J+=b.p[i];return[g.cx+(J-r/2)*g.dx,r<R?g.top+r*g.dy:g.binTop]};
+if(t<1){const p=P(0);return[g.cx,g.top-14+(p[1]-g.top+14)*t]}
+if(t>=R+1){const p=P(R);return[p[0],g.binTop+(t-R-1)*40]}
+const r=Math.floor(t)-1,f=t-r-1,a=P(r),c=P(r+1);return[a[0]+(c[0]-a[0])*f,a[1]+(c[1]-a[1])*f-Math.sin(f*Math.PI)*5]}
+function newBall(){return{p:Array.from({length:R},()=>Math.random()<0.5?1:0),t:0}}
+function tick(){const fast=queue>15;spawnT--;if(queue>0&&spawnT<=0){balls.push(newBall());queue--;spawnT=fast?1:6}
+const sp=fast?0.55:0.18;for(const b of balls)b.t+=sp;
+const g=geo(),bh=g.h-g.binTop-30;
+balls=balls.filter(b=>{if(b.t>=R+1.8){bins[b.p.reduce((a,c)=>a+c,0)]++;return false}return true});
+drawBoard();if(balls.length||queue)raf=requestAnimationFrame(tick);else raf=null}
+$('ballBtns').addEventListener('click',e=>{const bt=e.target.closest('button');if(!bt)return;const n=+bt.dataset.n;
+if(n===0){bins=new Array(R+1).fill(0);balls=[];queue=0;if(raf)cancelAnimationFrame(raf);raf=null;drawBoard();return}
+if(reduce){for(let i=0;i<n;i++){const b=newBall();bins[b.p.reduce((a,c)=>a+c,0)]++}drawBoard();return}
+queue+=n;if(!raf)raf=requestAnimationFrame(tick)});
+
+/* 3 길의 수 */
+function drawPath(){
+const k=+$('kk').value,c=C(R,k);$('kkV').textContent=k+'번 칸';$('pathBig').textContent=fmt(c)+'가지';
+$('pathTxt').textContent=`오른쪽(예) ${k}번, 왼쪽(아니오) ${R-k}번. 공 1,000개 중 약 ${(1000*c/4096).toFixed(c<20?1:0)}개가 이 칸에 옵니다.`;
+const svg=$('pathSvg'),F=frame(svg,{t:14,b:24}),dx=Math.min(F.iw/(R+2),30),cx=F.w/2,dy=(F.ih)/(R+1);
+for(let r=0;r<R;r++)for(let j=0;j<=r;j++)el('circle',{cx:cx+(j-r/2)*dx,cy:F.p.t+r*dy,r:2.6,class:'pg'},svg);
+const steps=Array(k).fill(1).concat(Array(R-k).fill(0));for(let i=steps.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[steps[i],steps[j]]=[steps[j],steps[i]]}
+let d=`M${cx},${F.p.t-12}`,j=0;for(let r=0;r<R;r++){d+=`L${cx+(j-r/2)*dx},${F.p.t+r*dy}`;j+=steps[r]}d+=`L${cx+(j-R/2)*dx},${F.p.t+R*dy+6}`;
+el('path',{d,class:'pth'},svg);el('circle',{cx:cx+(k-R/2)*dx,cy:F.p.t+R*dy+6,r:6,class:'br'},svg);
+txt(svg,cx+(k-R/2)*dx,F.h-4,k+'번','cc');
+const s2=$('combSvg'),G=frame(s2,{t:20,b:24}),bx=i=>cx+(i-R/2)*dx,sy=v=>G.p.t+G.ih-v/924*G.ih;
+for(let i=0;i<=R;i++){const v=C(R,i);el('rect',{x:bx(i)-dx/2+2,y:sy(v),width:dx-4,height:Math.max(sy(0)-sy(v),1),class:i===k?'br':'br2',opacity:i===k?1:.45},s2)}
+el('line',{x1:bx(0)-dx/2,x2:bx(R)+dx/2,y1:sy(0),y2:sy(0),class:'ax'},s2);
+txt(s2,bx(k),sy(c)-6,fmt(c),'cc');[0,6,12].forEach(i=>txt(s2,bx(i),G.h-6,i+'번'));
+chips('pathChips',[['','이 칸으로 가는 길 '+fmt(c)+'가지'],['g','전체 길 4,096가지']]);
+}
+$('kk').addEventListener('input',drawPath);
+
+/* 4 더하면 종 */
+const mats={
+yn:{name:'예/아니오 (예 20%)',draw:()=>Math.random()<0.2?1:0,m:0.2,s:Math.sqrt(0.16),disc:true,shape:[[0,0.8],[1,0.2]],lab:['0','1']},
+die:{name:'주사위',draw:()=>1+Math.floor(Math.random()*6),m:3.5,s:Math.sqrt(35/12),disc:true,shape:[[1,1/6],[2,1/6],[3,1/6],[4,1/6],[5,1/6],[6,1/6]],lab:['1','6']},
+wait:{name:'기다림',draw:()=>-Math.log(1-Math.random()),m:1,s:1,disc:false}};
+const NS4=[1,2,3,5,10,30];let mat='wait',sums=[];
+group('matBtns',[['yn','예/아니오'],['die','주사위'],['wait','기다림']],'wait',v=>{mat=v;sim4();draw4()});
+function sim4(){const M=mats[mat],n=NS4[+$('nn').value];sums=[];for(let i=0;i<1000;i++){let s=0;for(let j=0;j<n;j++)s+=M.draw();sums.push(s)}}
+function drawMat(){const M=mats[mat],svg=$('matSvg'),F=frame(svg,{t:6,b:24});
+if(M.disc){const n=M.shape.length,w=F.iw/Math.max(n,6);M.shape.forEach(([v,p],i)=>{const hgt=p*F.ih/0.85;el('rect',{x:F.p.l+i*w+3,y:F.p.t+F.ih-hgt,width:w-6,height:hgt,class:'br2'},svg)});txt(svg,F.p.l+w/2,F.h-6,M.lab[0]);txt(svg,F.p.l+(n-0.5)*w,F.h-6,M.lab[1])}
+else{const sx=x=>F.p.l+x/5*F.iw,sy=y=>F.p.t+F.ih-y*F.ih;let d=`M${sx(0)},${sy(0)}`;for(let i=0;i<=80;i++){const x=5*i/80;d+=`L${sx(x)},${sy(Math.exp(-x))}`}d+=`L${sx(5)},${sy(0)}Z`;el('path',{d,class:'br2',opacity:.6},svg);txt(svg,sx(0)+6,F.h-6,'0','', 'start');txt(svg,sx(5)-6,F.h-6,'길다 →','','end')}
+el('line',{x1:F.p.l,x2:F.w-F.p.r,y1:F.p.t+F.ih,y2:F.p.t+F.ih,class:'ax'},svg)}
+function draw4(){
+const M=mats[mat],n=NS4[+$('nn').value];$('nnV').textContent=n+'개';drawMat();
+const mu=n*M.m,sd=M.s*Math.sqrt(n);let lo,hi,bw;
+if(M.disc){lo=Math.max(n*Math.min(...M.shape.map(s=>s[0])),Math.floor(mu-4.2*sd))-0.5;hi=Math.min(n*Math.max(...M.shape.map(s=>s[0])),Math.ceil(mu+4.2*sd))+0.5;bw=Math.max(1,Math.ceil((hi-lo)/36));hi=lo+Math.ceil((hi-lo)/bw)*bw}
+else{lo=0;hi=Math.max(mu+4.2*sd,5);bw=(hi-lo)/36}
+const r=(v)=>Math.round(v*10)/10;
+hist($('sumSvg'),sums,{lo,hi,bw,curve:n>1?[mu,sd]:null,ticks:[[lo+(M.disc?0.5:0),String(r(M.disc?lo+0.5:lo))],[mu,'평균 '+r(mu)],[hi-(M.disc?0.5:0),String(r(M.disc?hi-0.5:hi))]]});
+let sk=0;for(const v of sums)sk+=((v-mu)/sd)**3;sk/=sums.length;
+const verdict=Math.abs(sk)<0.4?'거의 대칭 — 종에 가까움':Math.abs(sk)<0.8?'조금 쏠림':'많이 쏠림';
+chips('sumChips',[['',`${M.name} ${n}개를 더한 값 1,000번`],['g','점선: 같은 평균·자의 종 곡선'],['o','모양: '+verdict]]);
+}
+$('nn').addEventListener('input',()=>{sim4();draw4()});$('resim').addEventListener('click',()=>{sim4();draw4()});
+
+/* 5 평균의 분포 */
+const NS5=[1,4,16,64,256];
+function binom(n,p){if(n<=300){let s=0;for(let i=0;i<n;i++)if(Math.random()<p)s++;return s}return Math.round(n*p+Math.sqrt(n*p*(1-p))*randn())}
+function draw5(){
+const n=NS5[+$('an').value];$('anV').textContent=n+'명';
+const v=[];for(let i=0;i<1000;i++)v.push(100*binom(n,0.5)/n);
+const sd=50/Math.sqrt(n);$('avgBig').textContent=`자 1칸 = ${String(sd)}%p`;
+$('avgTxt').textContent=n===1?'1명에게 물으면 결과는 0% 아니면 100%입니다.':`응답자 ${n}명 조사를 1,000번. 결과 대부분이 50% ± ${(2*sd).toFixed(1)}%p 안에 있어요.`;
+const bw=n>=64?1:100/n,lo=n>=64?0:-bw/2,hi=n>=64?100:100+bw/2;
+const H=hist($('avgSvg'),v,{lo,hi,bw,curve:n>=16?[50,sd]:null,ticks:[[0,'0%'],[25,'25%'],[50,'50%'],[75,'75%'],[100,'100%']]});
+const yb=H.sy(0)-10;el('line',{x1:H.sx(50),x2:H.sx(50+sd),y1:yb,y2:yb,class:'tk2'},$('avgSvg'));
+const inside=v.filter(x=>Math.abs(x-50)<=10).length;
+chips('avgChips',[['o',`자 1칸: ${(Math.round(sd*100)/100)}%p`],['','40~60% 안에 든 조사 '+fmt(inside)+'번']]);
+}
+$('an').addEventListener('input',draw5);
+
+/* 6 오차범위 */
+const NS6=[250,1000,4000];let surveys=[];
+function draw6(){
+const n=NS6[+$('sn').value];$('snV').textContent=fmt(n)+'명';
+const se=50/Math.sqrt(n),moe=1.96*se;
+const svg=$('svSvg'),F=frame(svg,{b:60,t:18}),bw=[0.8,0.5,0.25][+$('sn').value],half=bw*Math.round(13.3/bw)+bw/2,lo=50-half,hi=50+half,sx=x=>F.p.l+(x-lo)/(hi-lo)*F.iw;
+const nb=Math.round((hi-lo)/bw),cnt=new Array(nb).fill(0);for(const s of surveys){const i=Math.floor((s-lo)/bw+1e-6);if(i>=0&&i<nb)cnt[i]++}
+const ymax=Math.max(10,...cnt)*1.1,sy=y=>F.p.t+F.ih-y/ymax*F.ih;
+el('rect',{x:sx(50-moe),y:F.p.t,width:sx(50+moe)-sx(50-moe),height:F.ih,class:'ar2'},svg);
+cnt.forEach((c,i)=>{if(!c)return;const a=lo+i*bw,inn=Math.abs(a+bw/2-50)<=moe;el('rect',{x:sx(a)+1,y:sy(c),width:Math.max(sx(a+bw)-sx(a)-2,1),height:sy(0)-sy(c),class:inn?'br':'br',opacity:inn?1:.4},svg)});
+el('line',{x1:F.p.l,x2:F.w-F.p.r,y1:sy(0),y2:sy(0),class:'ax'},svg);
+txt(svg,sx(50),F.p.t+2,`±${moe.toFixed(moe<2?2:1)}%p`,'oo');
+const yr=sy(0)+16;el('line',{x1:sx(50-3*se),x2:sx(50+3*se),y1:yr,y2:yr,class:'ax'},svg);
+el('line',{x1:sx(50-1.96*se),x2:sx(50+1.96*se),y1:yr,y2:yr,class:'tk2'},svg);
+const spx=sx(50+se)-sx(50),stp=spx>=40?1:(2*spx>=40?2:(3*spx>=40?3:99));for(let i=-3;i<=3;i++){const x=50+i*se;el('line',{x1:sx(x),x2:sx(x),y1:yr-6,y2:yr+6,class:'tk'},svg);if(i%stp===0)txt(svg,sx(x),yr+22,(i>0?'+':'')+i+'칸')}
+txt(svg,F.w-F.p.r,F.h-4,'자 1칸 = '+se.toFixed(2)+'%p','','end');txt(svg,F.p.l,F.h-4,lo.toFixed(0)+'%','','start');
+const inside=surveys.filter(s=>Math.abs(s-50)<=moe).length;
+if(surveys.length){$('svBig').textContent=`${fmt(inside)} / ${fmt(surveys.length)}번`;$('svTxt').textContent=`결과가 50% ± ${moe.toFixed(moe<2?2:1)}%p 안에 들어온 조사 (응답자 ${fmt(n)}명)`}
+else{$('svBig').textContent='–';$('svTxt').textContent='"조사 100번 돌리기"를 눌러 보세요.'}
+const far=surveys.length?Math.max(...surveys.map(s=>Math.abs(s-50))):0;
+chips('svChips',[['o',`오차범위 ±${moe.toFixed(moe<2?2:1)}%p = 자 1.96칸`],['',surveys.length?`가장 멀리 벗어난 조사: ${far.toFixed(1)}%p`:'아직 조사 없음']]);
+}
+$('runBtn').addEventListener('click',()=>{const n=NS6[+$('sn').value];for(let i=0;i<100;i++)surveys.push(100*binom(n,0.5)/n);draw6();drawPredCheck()});
+$('clrBtn').addEventListener('click',()=>{surveys=[];draw6()});
+$('sn').addEventListener('input',()=>{surveys=[];draw6()});
+function drawPredCheck(){
+let s=`<p class="step">예측 확인</p><p style="margin:0 0 8px">1,000명 조사의 오차범위는 <b>±3.1%p</b>. 100번 중 95번쯤은 결과가 46.9~53.1% 안에 나옵니다.</p>`;
+if(pred===null)s+='<p class="small" style="margin:0">맨 위에서 아직 예측하지 않았어요.</p>';
+else if(pred===3)s+='<p style="margin:0;color:var(--ok);font-weight:700">"±3%p"를 골랐어요. 정답입니다!</p>';
+else s+=`<p style="margin:0;font-weight:700">"±${pred}%p"를 골랐네요. ${pred<3?'1,000명이면 꽤 많아 보이지만, 응답 하나하나의 흔들림이 생각보다 큽니다.':'생각보다 1,000명의 힘이 셉니다. 응답이 많을수록 흔들림이 서로 상쇄되거든요.'}</p>`;
+$('predCheck').innerHTML=s}
+
+/* 7 정규분포일까 */
+const judges=[
+{t:'성인 남성의 키',d:'유전자 수백 개와 영양, 수면, 운동 같은 요인이 조금씩 키를 늘리거나 줄입니다.',a:true,
+gen:()=>{let s=0;for(let i=0;i<40;i++)s+=Math.random()-0.5;return 172+s*3.3},lo:150,hi:194,bw:1.5,lab:['150cm','194cm'],
+x:'종에 가깝습니다. 작은 요인이 많이 <b>더해지는</b> 구조라 중심극한정리의 조건에 맞아요. 키는 종 모양의 대표 예입니다.'},
+{t:'개인 소득',d:'해마다 연봉이 몇 %씩 오르거나 내립니다. 기준이 이미 높은 사람은 같은 %라도 훨씬 크게 늘어요.',a:false,
+gen:()=>{let v=1000;for(let i=0;i<25;i++)v*=1+(Math.random()*0.5-0.15);return v/1000},lo:0,hi:60,bw:1.5,lab:['0','많다 →'],
+x:'종이 아닙니다. 요인이 더해지는 게 아니라 <b>곱해지기</b> 때문에, 대부분은 왼쪽에 몰리고 오른쪽으로 아주 긴 꼬리가 생깁니다. 평균이 \'보통 사람\'보다 훨씬 높게 나오는 이유예요.'},
+{t:'콜센터 대기 시간',d:'상담원이 비는 순간을 기다립니다. 대기 시간은 0분보다 짧을 수 없어요.',a:false,
+gen:()=>-4*Math.log(1-Math.random()),lo:0,hi:24,bw:0.75,lab:['0분','24분'],
+x:'종이 아닙니다. 지수분포 편에서 본 기다림처럼 <b>0에서 막혀</b> 있고 짧은 기다림이 가장 많아요. 하지만 하루 평균 대기 시간을 날마다 쌓으면, 4단계처럼 그 평균은 종에 가까워집니다.'}];
+$('judge').innerHTML=judges.map((j,i)=>`<div class="card quiz" data-i="${i}"><h3>${j.t}</h3><p>${j.d}</p><p style="font-weight:700;margin:0">종 모양일까요?</p><button type="button" data-a="1">종 모양이다</button><button type="button" data-a="0">종 모양이 아니다</button><div class="ans"><svg height="130" aria-label="${j.t} 모의실험 분포"></svg><p class="fb show" style="margin-top:8px"></p></div></div>`).join('');
+function drawJudge(card){const j=judges[+card.dataset.i],v=[];for(let i=0;i<1000;i++)v.push(j.gen());hist(card.querySelector('svg'),v,{lo:j.lo,hi:j.hi,bw:j.bw,ticks:[[j.lo,j.lab[0]],[j.hi,j.lab[1]]]})}
+$('judge').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const c=b.closest('.card'),j=judges[+c.dataset.i],ok=(b.dataset.a==='1')===j.a;
+c.querySelectorAll('button').forEach(x=>{x.classList.remove('right','wrong');if((x.dataset.a==='1')===j.a)x.classList.add('right')});if(!ok)b.classList.add('wrong');
+const a=c.querySelector('.ans');a.classList.add('show');a.querySelector('.fb').innerHTML=`<b style="color:${ok?'var(--ok)':'var(--c)'}">${ok?'맞혔어요.':'아쉬워요.'}</b> ${j.x}`;drawJudge(c)});
+
+/* 8 오해 */
+const myths=[
+{q:'"두 후보 차이가 오차범위 안이면 사실상 동률이다."',a:false,t:'틀린 말입니다. ±3.1%p는 지지율 하나가 흔들리는 폭이에요. 52% 대 48%처럼 차이가 오차범위 안이라는 건 "이 조사만으로는 누가 앞선다고 단정하기 어렵다"는 뜻이지, 둘이 같다는 뜻이 아닙니다. 6단계 그림처럼 결과는 실제 값 근처에 더 많이 몰리니, 앞선 쪽이 실제로도 앞설 가능성이 더 높아요. 다만 정확히 얼마나인지는 두 후보 차이의 흔들림을 따로 계산해야 합니다.'},
+{q:'"인구가 5천만 명인데 1,000명만 물어보면 오차가 클 수밖에 없다."',a:false,t:'틀린 말입니다. 오차범위 식에는 조사한 인원 n만 있고 전체 인구는 없습니다. 6단계에서 응답자 1,000명이면 ±3.1%p였죠. 그 1,000명이 인구 5만 명 도시에서 뽑혔든 5천만 명 나라에서 뽑혔든 거의 같습니다. 국을 한 숟가락 맛볼 때 냄비 크기와 상관없이 잘 저었는지가 중요한 것과 같아요. 중요한 건 인원보다 골고루 뽑았는지입니다.'},
+{q:'"오차범위는 조사 결과가 틀릴 수 있는 최대 폭이다."',a:false,t:'틀린 말입니다. 6단계에서 조사를 100번 돌리면 95번쯤만 ±3.1%p 안에 들어왔고, 5번쯤은 그 밖으로 나갔어요. 오차범위는 \'최대\'가 아니라 \'95%가 들어오는 폭\'입니다. 게다가 이 폭은 무작위로 뽑은 탓에 생기는 흔들림만 잽니다. 질문을 유도하거나 특정 집단만 전화를 받는 식의 치우침은 포함하지 않아요.'}];
+$('myths').innerHTML=myths.map((m,i)=>`<div class="card quiz" data-i="${i}"><p class="step">오해 ${i+1}</p><h3>${m.q}</h3><button type="button" data-a="1">맞는 말이다</button><button type="button" data-a="0">틀린 말이다</button><p class="fb"></p></div>`).join('');
+$('myths').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const c=b.closest('.card'),m=myths[+c.dataset.i],ok=(b.dataset.a==='1')===m.a;
+c.querySelectorAll('button').forEach(x=>{x.classList.remove('right','wrong');if((x.dataset.a==='1')===m.a)x.classList.add('right')});if(!ok)b.classList.add('wrong');
+const fb=c.querySelector('.fb');fb.classList.add('show');fb.innerHTML=`<b style="color:${ok?'var(--ok)':'var(--c)'}">${ok?'맞혔어요.':'아쉬워요.'}</b> ${m.t}`});
+
+/* 9 확인 문제 */
+const qs=[
+{q:'응답자 1,000명 조사의 오차범위가 ±3.1%p입니다. 응답자를 4,000명으로 늘리면?',o:['약 ±0.8%p','약 ±1.55%p','약 ±3.1%p 그대로','약 ±12.4%p'],c:1,t:'응답자가 4배면 자가 절반이 됩니다. 3.1의 절반, 약 ±1.55%p예요.'},
+{q:'다음 중 종 모양에 가장 가까울 것은?',o:['한 사람의 하루 통화 대기 시간','학교 100곳에서 잰 학생 평균 키','한 나라 사람들의 재산'],c:1,t:'평균 키는 여러 학생의 키를 더해 나눈 값이라 종에 가깝습니다. 대기 시간은 0에서 막혀 있고, 재산은 곱해지는 구조라 오른쪽 꼬리가 깁니다.'}];
+$('quiz').innerHTML='<p class="step">확인 문제</p>'+qs.map((q,i)=>`<div data-i="${i}" style="margin-bottom:18px"><h3>${q.q}</h3>${q.o.map((o,j)=>`<button type="button" data-j="${j}">${o}</button>`).join('')}<p class="fb"></p></div>`).join('');
+$('quiz').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.parentElement,q=qs[+d.dataset.i],ok=+b.dataset.j===q.c;
+d.querySelectorAll('button').forEach(x=>{x.classList.remove('right','wrong');if(+x.dataset.j===q.c)x.classList.add('right')});if(!ok)b.classList.add('wrong');
+const fb=d.querySelector('.fb');fb.classList.add('show');fb.innerHTML=`<b style="color:${ok?'var(--ok)':'var(--c)'}">${ok?'정답!':'다시 볼까요?'}</b> ${q.t}`});
+
+/* 수식 기호 */
+const sym={k:'k는 도착 칸 번호, 곧 오른쪽(예)으로 튄 횟수입니다. 3단계 슬라이더의 값이에요. 가운데 칸은 k = 6.',n:'n은 더하거나 모으는 개수입니다. 4단계에서는 "더하는 개수" 슬라이더, 5·6단계에서는 응답자 수(1,000명 등)가 n이에요.',m:'μ(뮤)는 재료 하나의 평균입니다. 주사위는 3.5, 예/아니오(20%)는 0.2, 기다림은 1.',s:'σ(시그마)는 재료 하나의 표준편차, 곧 자 한 칸입니다. 예/아니오(50%) 응답 하나는 0.5, 퍼센트로 50%p예요. 5단계 "응답자 1명"일 때의 자입니다.',p:'p는 실제 지지율입니다. 이 페이지에서는 50%, 곧 0.5. p(1 − p) = 0.25가 응답 하나의 흩어짐(σ²)이에요.'};
+document.querySelectorAll('.sym').forEach(b=>b.addEventListener('click',()=>{$('symInfo').textContent=sym[b.dataset.s]}));
+
+function all(){drawBoard();drawPath();draw4();draw5();draw6();document.querySelectorAll('#judge .ans.show').forEach(a=>drawJudge(a.closest('.card')))}
+sim4();drawPredCheck();all();
+let lastW=0;const ro=new ResizeObserver(()=>{const w=document.body.clientWidth;if(w!==lastW){lastW=w;all()}});ro.observe(document.body);
+new MutationObserver(()=>drawBoard()).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',drawBoard);
+}
+</script>
+</body>
+</html>

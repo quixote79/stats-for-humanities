@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>14. t검정 — 두 반의 차이는 우연일까</title>
+<meta name="claude:search" content="두 집단 평균 비교(독립표본 t검정)와 대응표본 t검정을 문과 성인 눈높이로 풀어 주는 인터랙티브 학습 페이지입니다. 토론식 반과 강의식 반의 6점 차이를 두고, 학생 이름표를 1,000번 섞어 우연인 세계를 쌓고, 차이의 흔들림을 자로 재고, 꼬리의 넓이로 p값을 읽습니다. 평균 차이·흩어짐·학생 수를 바꾸는 슬라이더, 같은 학생 전후 사다리 그림, 판별 카드와 흔한 오해 카드가 있습니다. 통계 입문 강의, 두 표본 t검정 인터랙티브 교재에 해당합니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121419);--ink:light-dark(#171a22,#eef0f5);--sub:light-dark(#5b6273,#a5acbc);--line:light-dark(#dfe2ea,#2c313e);--card:light-dark(#ffffff,#1a1d25);--acc:light-dark(#0f7f86,#3fc1c9);--pair:#e8604c;--hl:#ffd54a;--ok:light-dark(#2a8a57,#4cc27e);--tint:light-dark(color-mix(in srgb,#0f7f86 6%,#fff),color-mix(in srgb,#3fc1c9 8%,#121419));--band:light-dark(#0f7f86,#0a5a60);--on:light-dark(#fff,#171a22);--soft:light-dark(#c9cdd8,#4a5163)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all;overflow-x:clip}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+.w{max-width:1120px;margin:0 auto;padding:0 18px}
+section{padding:60px 0}section.alt{background:var(--tint)}
+h1,h2,h3{font-weight:900;line-height:1.2;margin:0 0 .5em}
+h2{font-size:clamp(27px,4.6vw,40px)}h3{font-size:21px;line-height:1.4}
+p{max-width:40em;margin:0 0 1em}small,.sm{font-size:14px;color:var(--sub)}
+.step{color:var(--acc);font-size:15px;font-weight:700;margin-bottom:6px}
+mark{background:linear-gradient(transparent 60%,var(--hl) 60%);color:inherit}
+.say{border-left:5px solid var(--acc);padding:6px 0 6px 16px;margin:18px 0;font-weight:500;max-width:40em}
+.card,.fig{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:20px}
+.btn{min-height:44px;border-radius:12px;padding:6px 16px;font:inherit;font-size:16px;font-weight:700;border:2px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+.btn.sec{background:transparent;color:var(--ink)}
+.btn[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
+.big{font-size:clamp(46px,8vw,56px);font-weight:900;color:var(--acc);line-height:1}
+.two{display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}}
+.choice{display:grid;gap:10px;margin:12px 0}
+.choice button{text-align:left;min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:16px;padding:10px 14px;cursor:pointer}
+.choice button.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card))}
+.choice button.no{border-color:var(--acc);border-width:3px;background:color-mix(in srgb,var(--acc) 12%,var(--card))}
+.ex p:last-child{margin-bottom:0}.vd{margin-right:4px}.vd.y{color:var(--ok)}.vd.n{color:var(--acc)}
+.stats{display:flex;flex-wrap:wrap;gap:14px 26px;margin:14px 0}
+.stats div{display:grid}.stats span{font-size:14px;color:var(--sub)}.stats b{font-size:26px;font-weight:900}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;font-size:14px}
+.chips span{border:2px solid var(--line);border-radius:999px;padding:3px 12px;display:inline-flex;align-items:center;gap:6px}
+.sw{width:12px;height:12px;display:inline-block;background:var(--soft);border-radius:3px}
+.sw.c{background:var(--acc);border-radius:50%}.sw.s{background:var(--pair);border-radius:2px}.sw.t{background:var(--acc)}.sw.k{background:var(--ink)}
+.figt{font-weight:700;font-size:15px;margin-bottom:6px}
+a{color:var(--acc);font-weight:700}
+:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+/* 점 그림 */
+.board{position:relative;height:160px;margin:4px 0 0}
+.board .lab{position:absolute;left:0;font-size:14px;font-weight:700;color:var(--sub)}
+.board .d{position:absolute;width:16px;height:16px;margin:-8px 0 0 -8px;transition:left .6s,top .6s;border:2px solid var(--card)}
+.board .d.c{background:var(--acc);border-radius:50%}.board .d.s{background:var(--pair);border-radius:3px}
+.board .mn{position:absolute;width:3px;height:44px;margin:-22px 0 0 -1.5px;background:var(--ink);transition:left .6s}
+.board .gap{position:absolute;right:0;top:0;font-size:15px;font-weight:900}
+.axis{position:relative;height:26px;font-size:14px;color:var(--sub);border-top:2px solid var(--line)}
+.axis span{position:absolute;transform:translateX(-50%);top:3px;white-space:nowrap}
+/* 벽돌 */
+.bk{position:relative;height:220px;border-bottom:2px solid var(--line);margin-top:24px}
+.bk .cols{position:absolute;inset:0;display:flex;align-items:flex-end;gap:1px}
+.bk .cols>div{flex:1;height:100%;display:flex;flex-direction:column-reverse}
+.bk .cols i{display:block;background:var(--soft);border-top:1px solid var(--card)}
+.bk .cols.thin i{border-top:0}
+.bk .cols i.tl{background:var(--acc)}.bk .cols i.nw{background:var(--ink)}
+.bk .empty{position:absolute;inset:0;display:grid;place-items:center;font-size:15px;color:var(--sub);text-align:center;padding:10px}
+svg.ov{position:absolute;inset:-24px 0 0 0;width:100%;height:calc(100% + 24px);pointer-events:none;overflow:visible}
+.ov .obs{stroke:var(--ink);stroke-width:2.5;stroke-dasharray:6 4}.ov .obt{fill:var(--ink);font-size:14px;font-weight:700}
+.ov .tk{stroke:var(--acc);stroke-width:2}.ov .tkt{fill:var(--acc);font-size:14px;font-weight:700}
+.ov .cv{fill:none;stroke:var(--ink);stroke-width:2.5;stroke-dasharray:3 3}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--band);color:#fff;padding:56px 0}
+.hero .g{display:grid;gap:28px;grid-template-columns:minmax(0,1fr);align-items:center}
+@media(min-width:860px){.hero .g{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}}
+.hero h1{font-size:clamp(34px,5.4vw,54px)}
+.kick{font-size:15px;font-weight:700;opacity:.9;margin-bottom:10px}
+.hero p{font-size:18px}
+.hero .card{color:var(--ink)}
+</style>
+<header class="hero" id="top">
+  <div class="w g">
+    <div>
+      <div class="kick">문과를 위한 확률·통계 · 14</div>
+      <h1>t검정<br>두 반의 차이는 우연일까</h1>
+      <p>교육청이 학생 24명을 무작위로 두 반에 나눠, 한 반은 <b>토론식</b>, 한 반은 <b>강의식</b>으로 한 학기를 가르쳤습니다. 기말 시험 평균은 토론식 반 63점, 강의식 반 57점. 토론식이 <b>6점</b> 높았어요.</p>
+      <p>이제 교육청은 모든 학교를 토론식으로 바꿔야 할까요? 6점은 수업 방식 덕분일까요, 아니면 누가 어느 반에 들어갔느냐는 운일까요? 약 32분 걸려요.</p>
+    </div>
+    <div class="card">
+      <div class="step">1단계 · 예측</div>
+      <p class="sm" style="margin:0 0 4px">설명용 가상 수치입니다. 점 하나가 학생 한 명, 100점 만점이에요.</p>
+      <div class="board" id="db1" aria-label="토론식 반 12명과 강의식 반 12명의 점수 점 그림"></div><div class="axis"></div>
+      <h3 style="margin-top:14px">두 반이 사실 <u>똑같은 수업</u>을 받았다고 해 봅시다. 24명을 무작위로 두 반에 나누면, 어느 쪽이든 6점 이상 벌어지는 일은 1,000번 중 몇 번쯤일까요?</h3>
+      <div class="choice" id="pred" data-q>
+        <button type="button" data-fb="많은 사람이 이렇게 답해요. 6점이면 꽤 커 보이니까요. 2단계에서 직접 섞어 보면 훨씬 흔하다는 걸 볼 수 있습니다.">약 10번. 거의 없다</button>
+        <button type="button" data-fb="생각보다 더 흔합니다. 2단계에서 직접 섞어 확인해 봐요.">약 50번</button>
+        <button type="button" data-fb="방향은 맞았어요. 실제로는 그보다도 더 흔합니다. 2단계에서 확인해 봐요.">약 150번</button>
+        <button type="button" data-ok="1" data-fb="좋은 감이에요. 같은 수업이어도 세 번에 한 번꼴로 6점 이상 벌어집니다. 왜 그런지 2단계부터 직접 확인해 봐요.">약 340번. 꽤 흔하다</button>
+      </div>
+      <div class="ex" hidden><p class="sm" style="color:inherit"><span class="ft"></span></p></div>
+      <div class="chips"><span><i class="sw c"></i>토론식 반 (동그라미)</span><span><i class="sw s"></i>강의식 반 (네모)</span><span><i class="sw k"></i>반 평균</span></div>
+    </div>
+  </div>
+</header>
+
+<style>
+nav.top{background:var(--bg);border-bottom:2px solid var(--line);z-index:5}
+@media(min-width:900px){nav.top{position:sticky;top:0}}
+nav.top .w{display:flex;gap:6px;overflow-x:auto;padding-top:8px;padding-bottom:8px}
+nav.top a{flex:none;color:var(--ink);text-decoration:none;font-size:15px;font-weight:700;padding:10px 12px;border-radius:10px;min-height:44px;display:flex;align-items:center}
+nav.top a:hover{background:var(--tint)}
+</style>
+<nav class="top" aria-label="단계">
+  <div class="w"><a href="#top">1 예측</a><a href="#s2">2 섞어 보기</a><a href="#s3">3 차이는 더 흔들린다</a><a href="#s4">4 신호 ÷ 잡음</a><a href="#s5">5 p값</a><a href="#s6">6 판정을 바꾸는 것</a><a href="#s7">7 같은 사람을 두 번</a><a href="#s8">8 써도 될까</a><a href="#s9">9 흔한 오해</a><a href="#s10">10 정리</a></div>
+</nav>
+
+<style>
+.link{margin-top:22px}
+.tag{display:inline-block;font-size:14px;font-weight:700;color:var(--acc);margin-bottom:6px}
+</style>
+<section id="s2">
+  <div class="w two">
+    <div>
+      <div class="step">2단계 · 이름표를 섞어 보기</div>
+      <h2>수업 효과가 없다면, 누가 어느 반이든 상관없습니다</h2>
+      <p>"6점이 우연일까?"에 답하려면 먼저 <b>우연인 세계</b>를 세워야 해요. 수업 방식이 점수에 아무 영향도 없는 세계입니다. 이것이 <b>귀무가설</b>이에요.</p>
+      <p>그런 세계라면 학생 24명의 점수는 어느 반에 있었든 똑같았을 겁니다. 그러니 점수는 그대로 두고 <b>반 이름표만 무작위로 섞어</b> 다시 12명씩 나눠 보면 돼요. 나눌 때마다 두 반 평균의 차이를 벽돌 한 장으로 쌓습니다.</p>
+      <div class="stats">
+        <div><span>섞은 횟수</span><b id="s2n">0번</b></div>
+        <div><span>이번 차이 (가 반 − 나 반)</span><b id="s2d">–</b></div>
+        <div><span>6점 이상 벌어진 횟수</span><b class="big" id="s2k">0번</b></div>
+      </div>
+      <p>1,000번을 채워 보세요. 6점 이상 벌어진 횟수가 <b>300번대</b>에서 멈춥니다. 수업 효과가 전혀 없어도, 반을 나누는 운만으로 6점쯤은 흔히 생기는 거예요.</p>
+      <p class="say">벽돌 산은 <mark>"효과가 없다면 차이가 이만큼 흔들린다"</mark>는 지도입니다. 실제 6점이 이 산의 어디쯤에 서 있는지 보는 것이 t검정의 전부예요.</p>
+      <div class="card link">
+        <span class="tag">다른 편과 잇기 · 평균으로의 회귀</span>
+        <h3>비교 집단을 세웠다면, 그다음 질문</h3>
+        <p>평균으로의 회귀 편에서는 하위 학교에 지원했더니 점수가 올랐을 때, 지원하지 않은 학교와 <b>나란히 비교</b>해야 진짜 효과를 알 수 있다고 했습니다. 그런데 그 편의 모의실험에서도 50곳씩 나눈 비교는 할 때마다 차이가 들쭉날쭉했어요.</p>
+        <p style="margin:0">그렇다면 한 번 비교해서 나온 차이가 효과인지, 나누기의 운인지는 어떻게 가를까요? 그 질문에 답하는 도구가 이번 편의 t검정입니다. <a href="https://claude.ai/artifact/LzmCTUMBGR3X6CW9dz9MRk">평균으로의 회귀 편 보기</a></p>
+      </div>
+    </div>
+    <div class="fig">
+      <div class="row">
+        <button class="btn" type="button" id="sh1">한 번 섞기</button>
+        <button class="btn" type="button" id="sh100">100번 섞기</button>
+        <button class="btn" type="button" id="sh1k">1,000번 채우기</button>
+        <button class="btn sec" type="button" id="sh0">처음 반으로</button>
+      </div>
+      <div class="board" id="db2" aria-label="섞은 뒤 두 반의 점수 점 그림"></div><div class="axis"></div>
+      <div class="chips" style="margin-bottom:6px"><span><i class="sw c"></i>원래 토론식 반 학생</span><span><i class="sw s"></i>원래 강의식 반 학생</span></div>
+      <div class="figt" style="margin-top:14px">섞을 때마다 생긴 두 반 평균의 차이 (벽돌 하나 = 한 번 섞기)</div>
+      <div class="bk" id="bk2"><svg class="ov" aria-hidden="true"></svg></div><div class="axis dax"></div>
+      <div class="chips"><span><i class="sw"></i>한 번 섞기</span><span><i class="sw k"></i>방금 섞은 결과</span><span>점선 = 실제 차이 ±6점</span></div>
+      <p class="sm" id="s2b" style="margin:10px 0 0">페이지가 같은 방식으로 10만 번 섞어 1,000번 기준으로 환산하면: 계산 중…</p>
+    </div>
+  </div>
+</section>
+
+<style>
+.rul{display:grid;gap:10px;margin-top:14px}
+.rul>div{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:8px;align-items:center;font-size:15px;font-weight:700}
+.rul .tr{position:relative;height:26px}
+.rul .tr::before{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:2px dashed var(--line)}
+.rul .bar{position:absolute;top:5px;height:16px;border-radius:4px;background:var(--acc)}
+.rul .bar.p{background:var(--pair)}
+.rul .bar b{font-style:normal;position:absolute;right:-4px;top:-2px;transform:translateX(100%);font-size:15px;white-space:nowrap}
+</style>
+<section id="s3" class="alt">
+  <div class="w two">
+    <div>
+      <div class="step">3단계 · 차이는 더 흔들린다</div>
+      <h2>두 반이 각자 흔들리니, 차이는 그보다 더 흔들립니다</h2>
+      <p>벽돌 산은 왜 이렇게 넓게 퍼질까요? 흔들림이 어디서 오는지 하나씩 떼어 봅시다. 같은 수업을 듣는 학생 세계(평균 60점, 반 안의 흩어짐 15점)에서 12명짜리 반을 1,000번 새로 만들어 봐요.</p>
+      <p>먼저 <b>한 반의 평균</b>만 보면, 60점에서 대략 ±4.3점씩 흔들립니다. 학생 한 명은 15점씩 흩어져 있어도, 12명의 평균은 서로 상쇄되어 훨씬 덜 흔들리죠. 이 4.3점이 한 반 평균의 '자'예요.</p>
+      <p>이번엔 「두 반의 차이」를 눌러 보세요. 두 반을 따로 만들어 평균을 빼면, 이쪽 반이 운 좋게 높고 저쪽 반이 운 나쁘게 낮은 경우가 겹쳐서 흔들림이 커집니다. 차이의 자는 <b>약 6.1점</b>이에요. 2단계에서 이름표를 섞어 쌓은 산의 흩어짐과 거의 같습니다.</p>
+      <p>그렇다고 두 배(8.6점)가 되지는 않아요. 두 반의 운이 같은 쪽으로 쏠려 서로 지워지는 경우도 있으니까요. 그래서 차이의 자는 한 반 자의 <b>약 1.4배</b>입니다. 계산은 수식 상자에 있어요.</p>
+      <p class="say">"6점이 큰가?"는 점수 한 칸 한 칸이 아니라 <mark>차이의 자로 몇 칸인가</mark>로 재야 합니다.</p>
+    </div>
+    <div class="fig">
+      <div class="row">
+        <button class="btn" type="button" id="m3a" aria-pressed="true">한 반 평균만</button>
+        <button class="btn" type="button" id="m3b" aria-pressed="false">두 반의 차이</button>
+        <button class="btn sec" type="button" id="m3r">새로 1,000번</button>
+      </div>
+      <div class="figt" id="t3">새로 만든 반 1,000개의 평균 − 60점</div>
+      <div class="bk" id="bk3"><svg class="ov" aria-hidden="true"></svg></div><div class="axis dax"></div>
+      <div class="stats"><div><span>이번 1,000번의 흔들림 (표준편차)</span><b id="sd3">–</b></div></div>
+      <div class="figt">자 두 개 (같은 눈금, 0에서 한 칸만큼)</div>
+      <div class="rul">
+        <div><span>한 반 평균의 자</span><div class="tr"><i class="bar" id="r3a"><b>4.3점</b></i></div></div>
+        <div><span>차이의 자</span><div class="tr"><i class="bar p" id="r3b"><b>6.1점</b></i></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="s4">
+  <div class="w two">
+    <div>
+      <div class="step">4단계 · 신호를 잡음으로 재기</div>
+      <h2>6점은 자로 겨우 1칸입니다</h2>
+      <p>이제 실제 6점을 차이의 자로 재 봅시다. 실제 두 반의 흩어짐(둘 다 약 15점)으로 자를 만들면 길이가 약 6.1점이에요. 그러니 6점은 <b>약 0.98칸</b>입니다.</p>
+      <div class="stats"><div><span>신호 (평균 차이)</span><b>6점</b></div><div><span>잡음 (차이의 자)</span><b>6.13점</b></div><div><span>t값 = 신호 ÷ 잡음</span><b class="big">0.98</b></div></div>
+      <p>이 "자로 몇 칸"이 바로 <b>t값</b>입니다. 평균 차이를 흔들림으로 나눈 값이라, 신호 대 잡음 비율이라고도 불러요.</p>
+      <p>그런데 자 자체도 12명씩의 흩어짐으로 만든 것이라 흔들립니다. <a href="https://claude.ai/artifact/59JQXqi5BwbBx8zxwzwDcS">t분포 편</a>에서 본 것처럼, 흔들리는 자로 재면 꼬리가 정규분포보다 조금 두꺼워져요. 그래서 이 꼬리를 반영한 <b>t곡선</b>을 씁니다. 두 반 24명이면 자유도 22짜리 곡선이에요.</p>
+      <p>「t곡선 겹치기」를 눌러 보세요. 이름표를 섞어 쌓은 벽돌 산과 거의 겹칩니다. t곡선은 이 벽돌 모양을 1,000번 섞지 않고 공식으로 그린 것이에요. 정확히 같지는 않지만 실제로 쓸 만큼 가깝습니다.</p>
+      <p class="say">t값 1칸 남짓은 벽돌 산의 <mark>한가운데 근처</mark>입니다. 우연으로도 흔한 자리죠.</p>
+    </div>
+    <div class="fig">
+      <div class="row">
+        <button class="btn sec" type="button" id="k4" aria-pressed="false">자 눈금 켜기</button>
+        <button class="btn sec" type="button" id="c4" aria-pressed="false">t곡선 겹치기</button>
+      </div>
+      <div class="figt">이름표를 1,000번 섞어 쌓은 차이 (2단계와 같은 벽돌)</div>
+      <div class="bk" id="bk4"><svg class="ov" aria-hidden="true"></svg></div><div class="axis dax"></div>
+      <div class="chips"><span><i class="sw"></i>한 번 섞기</span><span>점선 곡선 = t곡선 (자유도 22)</span><span style="color:var(--acc)">세로 눈금 = 자 1칸 (6.13점)</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="s5" class="alt">
+  <div class="w two">
+    <div>
+      <div class="step">5단계 · p값은 꼬리의 넓이</div>
+      <h2>6점 이상 벌어질 확률은 1,000번 중 약 340번</h2>
+      <p>가설검정에서 p값은 <b>"효과가 없다면, 지금만큼 또는 그보다 큰 차이가 나올 확률"</b>입니다. 그림으로는 실제 차이 바깥쪽 꼬리의 넓이예요.</p>
+      <p>이번엔 토론식이 높든 강의식이 높든, <b>어느 쪽으로든</b> 6점 이상 벌어지는 경우를 셉니다. 처음부터 "어느 쪽이 나을지 모른다"고 물었으니까요. 그래서 양쪽 꼬리를 함께 칠해요.</p>
+      <div class="stats">
+        <div><span>섞은 1,000번 중 꼬리 벽돌</span><b id="s5a">–</b></div>
+        <div><span>t곡선 꼬리 넓이 (1,000번 기준)</span><b class="big">약 339번</b></div>
+      </div>
+      <p>p값은 약 0.34입니다. 흔히 쓰는 기준 5%(1,000번 중 50번)보다 훨씬 커요. 그래서 판정은 <b>"우연으로 충분히 설명된다, 귀무가설을 기각하지 못한다"</b>입니다.</p>
+      <p class="say">기각하지 못했다는 것은 <mark>"효과가 없다"가 아니라 "이 자료로는 가를 수 없다"</mark>는 뜻이에요. 9단계에서 다시 봅니다.</p>
+    </div>
+    <div class="fig">
+      <div class="row"><button class="btn" type="button" id="p5" aria-pressed="false">양쪽 꼬리 칠하기</button></div>
+      <div class="figt">이름표를 1,000번 섞어 쌓은 차이</div>
+      <div class="bk" id="bk5"><svg class="ov" aria-hidden="true"></svg></div><div class="axis dax"></div>
+      <div class="chips"><span><i class="sw"></i>6점보다 덜 벌어짐</span><span><i class="sw t"></i>어느 쪽이든 6점 이상 (꼬리)</span></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.ctl{display:grid;gap:14px;margin-bottom:12px}
+.ctl label{display:flex;justify-content:space-between;align-items:baseline;font-weight:700;font-size:15px}
+.ctl label b{font-size:26px;font-weight:900;color:var(--acc)}
+input[type=range]{width:100%;height:44px;accent-color:var(--acc);margin:0}
+.chiprow{display:flex;flex-wrap:wrap;gap:8px}
+.chiprow .btn{min-width:56px;padding:6px 12px}
+#dp6,#cv6{width:100%;display:block}
+#dp6{height:130px}#cv6{height:170px}
+#dp6 .c{fill:var(--acc)}#dp6 .s{fill:var(--pair)}#dp6 .m{stroke:var(--ink);stroke-width:3}#dp6 text,#cv6 text{fill:var(--sub);font-size:14px}
+#cv6 .ar{fill:var(--soft)}#cv6 .tl{fill:var(--acc)}#cv6 .ln{fill:none;stroke:var(--ink);stroke-width:2}#cv6 .ob{stroke:var(--ink);stroke-width:2.5;stroke-dasharray:6 4}#cv6 .ax{stroke:var(--line);stroke-width:2}
+.verdict{font-weight:900;font-size:19px;margin:8px 0 0}
+</style>
+<section id="s6">
+  <div class="w two">
+    <div>
+      <div class="step">6단계 · 무엇이 판정을 바꿀까</div>
+      <h2>신호를 키우거나, 잡음을 줄이거나</h2>
+      <p>t값은 신호 ÷ 잡음이니, 판정을 바꾸는 손잡이는 세 개예요. 오른쪽에서 하나씩 움직여 보세요. 두 반 점수는 바꾼 조건에 맞춰 새로 그려지고, 두 반 평균의 가운데는 60점에 둡니다.</p>
+      <p><b>평균 차이</b>를 키우면 신호가 커집니다. 6점을 15점으로 올리면 t값이 2.4칸이 돼요.</p>
+      <p><b>반 안의 흩어짐</b>을 줄이면 자가 짧아집니다. 학생끼리 점수가 비슷할수록 같은 6점이 더 또렷해 보여요.</p>
+      <p><b>학생 수</b>를 늘리면 역시 자가 짧아집니다. 6점 차이 그대로 12명을 50명으로 늘리면 1,000번 중 약 48번, 5% 선을 겨우 넘어서요. 200명이면 1,000번 중 1번도 안 됩니다.</p>
+      <p class="say">같은 6점도 <mark>몇 명에게서, 얼마나 흩어진 점수로</mark> 나왔느냐에 따라 판정이 정반대가 됩니다.</p>
+    </div>
+    <div class="fig">
+      <div class="ctl">
+        <div><label for="d6">평균 차이 (토론식 − 강의식) <b id="d6v">6점</b></label><input type="range" id="d6" min="0" max="15" step="1" value="6"></div>
+        <div><label for="sg6">반 안의 흩어짐 (표준편차) <b id="sg6v">15점</b></label><input type="range" id="sg6" min="5" max="16" step="1" value="15"></div>
+        <div><label>한 반 학생 수 <b id="n6v">12명</b></label><div class="chiprow" id="n6"></div></div>
+      </div>
+      <svg id="dp6" aria-label="두 반 점수 점 그림"></svg>
+      <div class="figt" style="margin-top:8px">효과가 없다면 나올 차이 (t곡선, 가로는 점수 차이)</div>
+      <svg id="cv6" aria-hidden="true"></svg>
+      <div class="stats" style="margin-bottom:0">
+        <div><span>차이의 자</span><b id="o6a">–</b></div>
+        <div><span>t값 (자로 몇 칸)</span><b id="o6b">–</b></div>
+        <div><span>이만큼 이상 벌어질 확률</span><b class="big" id="o6c">–</b></div>
+      </div>
+      <p class="verdict" id="o6d"></p>
+    </div>
+  </div>
+</section>
+
+<style>
+.lad{position:relative;height:420px;margin-top:6px}
+.lad .d{position:absolute;width:16px;height:16px;margin:-8px 0 0 -8px;transition:left .6s,top .6s;border:2px solid var(--card);z-index:1}
+.lad .d.c{background:var(--acc);border-radius:50%}.lad .d.s{background:var(--pair);border-radius:3px}
+.lad .ln{position:absolute;height:3px;margin-top:-1.5px;background:var(--ink);transition:top .6s,opacity .4s}
+.lad .gl{position:absolute;left:0;font-size:14px;font-weight:700;color:var(--sub);transition:opacity .4s}
+.cmp{display:grid;gap:12px;margin-top:14px}
+.cmp>div{border:2px solid var(--line);border-radius:14px;padding:10px 14px}
+.cmp .on{border-color:var(--acc)}
+.cmp b{font-size:22px;font-weight:900}
+</style>
+<section id="s7" class="alt">
+  <div class="w two">
+    <div>
+      <div class="step">7단계 · 같은 사람을 두 번 재면</div>
+      <h2>잡음의 정체를 빼면, 같은 6점이 또렷해집니다</h2>
+      <p>이번엔 실험 설계를 바꿔 봅시다. 학생 12명이 한 단원은 강의식으로, 다른 단원은 토론식으로 배우고 단원마다 시험을 칩니다. 어느 방식을 먼저 할지는 무작위로 정해요. 그리고 점수 24개가 앞의 두 반과 <b>똑같이</b> 나왔다고 해 봅시다.</p>
+      <p>「두 반처럼 비교」로 보면 1단계와 같은 그림입니다. 두 줄이 넓게 겹쳐서 6점은 묻혀 버려요.</p>
+      <p>이제 「같은 학생끼리 잇기」를 누르고 「실력 순 정렬」까지 눌러 보세요. 학생마다 점수가 40점 안팎부터 80점대까지 넓게 퍼져 있습니다. 두 반 비교에서 잡음의 대부분은 수업이 아니라 <b>학생끼리의 실력 차이</b>였던 거예요.</p>
+      <p>같은 학생의 두 점수를 빼면 그 실력 차이가 사라지고, 수업 방식에 따른 차이만 남습니다. 12명 중 10명이 토론식 단원에서 더 높았고, 차이는 −5점에서 16점 사이에 모여 있어요. 자는 6.1점에서 <b>1.7점</b>으로 줄고, 6점은 <b>3.4칸</b>이 됩니다. 이렇게 같은 사람끼리 짝지어 재는 방법을 <b>대응표본 t검정</b>이라고 불러요.</p>
+      <p class="say">같은 점수 24개라도 <mark>설계가 잡음을 얼마나 빼 주느냐</mark>에 따라 판정이 달라집니다. 반대로, 짝지어진 자료를 두 반처럼 계산하면 이 이득을 버리게 돼요.</p>
+    </div>
+    <div class="fig">
+      <div class="row">
+        <button class="btn" type="button" id="m7a" aria-pressed="true">두 반처럼 비교</button>
+        <button class="btn" type="button" id="m7b" aria-pressed="false">같은 학생끼리 잇기</button>
+        <button class="btn sec" type="button" id="o7" aria-pressed="false">실력 순 정렬</button>
+      </div>
+      <div class="lad" id="lad" aria-label="학생 12명의 강의식 단원 점수와 토론식 단원 점수"></div><div class="axis"></div>
+      <div class="chips"><span><i class="sw c"></i>토론식 단원 점수</span><span><i class="sw s"></i>강의식 단원 점수</span><span><i class="sw k"></i>같은 학생</span></div>
+      <div class="cmp">
+        <div id="c7a"><span class="sm">두 반처럼 비교</span><br>자 <b>6.1점</b> → 6점은 <b>0.98칸</b> → 1,000번 중 약 <b>339번</b></div>
+        <div id="c7b"><span class="sm">같은 학생끼리 비교</span><br>자 <b>1.7점</b> → 6점은 <b>3.4칸</b> → 1,000번 중 약 <b>5번</b></div>
+      </div>
+      <div class="rul">
+        <div><span>두 반처럼 잰 자</span><div class="tr"><i class="bar p" id="r7a"><b>6.1점</b></i></div></div>
+        <div><span>같은 학생끼리 잰 자</span><div class="tr"><i class="bar" id="r7b"><b>1.7점</b></i></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.grid3{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.grid3{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.grid3 h3{font-size:19px}
+</style>
+<section id="s8">
+  <div class="w">
+    <div class="step">8단계 · t검정을 써도 될까</div>
+    <h2>계산은 언제나 됩니다. 문제는 그 숫자를 믿어도 되느냐예요</h2>
+    <p>t검정은 숫자만 넣으면 어떤 자료로도 t값이 나옵니다. 하지만 두 가지를 먼저 확인해야 해요. 하나, 두 집단이 <b>무작위로</b> 나뉘었는가(그래야 차이를 원인으로 말할 수 있어요). 둘, 점수가 <b>극단값 몇 개에 휘둘리지</b> 않는가(그래야 자를 믿을 수 있어요). 아래 세 사례를 판정해 보세요. 사례 속 숫자도 설명용 가상 수치입니다.</p>
+    <div class="grid3">
+      <div class="card">
+        <h3>다른 학교에서 반복: 지원한 학생 60명을 동전으로 30명씩 나눠 토론식·강의식 수업. 점수는 40~90점에 고르게 흩어짐.</h3>
+        <div class="choice" data-q><button type="button" data-ok="1">써도 된다</button><button type="button">계산은 되지만 원인은 말할 수 없다</button><button type="button">그대로 쓰면 위험하다</button></div>
+        <div class="ex" hidden><p><b class="vd"></b>무작위로 나눴으니 두 반은 수업 말고는 고르게 섞여 있고, 점수도 극단값 없이 퍼져 있어요. 30명씩이면 반 평균은 종 모양에 가깝게 흔들립니다. t검정이 딱 맞는 자료예요.</p></div>
+      </div>
+      <div class="card">
+        <h3>주 4일제를 스스로 도입한 회사 15곳과 그러지 않은 회사 15곳. 직원 주간 야근 시간 평균이 4시간 차이.</h3>
+        <div class="choice" data-q><button type="button">써도 된다</button><button type="button" data-ok="1">계산은 되지만 원인은 말할 수 없다</button><button type="button">그대로 쓰면 위험하다</button></div>
+        <div class="ex" hidden><p><b class="vd"></b>t검정은 "4시간 차이가 회사를 무작위로 뽑은 운으로 생길 만한가"에는 답할 수 있어요. 하지만 회사들이 스스로 골랐으니, 원래 일이 덜 몰리는 회사가 주 4일제를 택했을 수도 있습니다. 유의하게 나와도 <b>제도 덕분</b>이라고는 말할 수 없어요. 원인을 말하려면 2단계처럼 무작위로 나눠야 합니다.</p></div>
+      </div>
+      <div class="card">
+        <h3>판사 두 명이 맡은 같은 죄목 8건씩의 형량(개월). 대부분 6~12개월인데, 한 판사 쪽에 120개월 사건이 하나 있음.</h3>
+        <div class="choice" data-q><button type="button">써도 된다</button><button type="button">계산은 되지만 원인은 말할 수 없다</button><button type="button" data-ok="1">그대로 쓰면 위험하다</button></div>
+        <div class="ex" hidden><p><b class="vd"></b>형량은 0개월 아래로 내려갈 수 없고, 한쪽으로 길게 치우쳐 있어요. 8건뿐이라 120개월 사건 하나가 평균도, 흩어짐(자)도 크게 흔듭니다. 그 한 건을 빼면 결론이 뒤집힐 수 있어요. 사건 수를 크게 늘리거나, 순위로 비교하는 다른 방법을 써야 합니다. 판사 배정이 무작위였는지도 따로 확인해야 해요.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="s9" class="alt">
+  <div class="w">
+    <div class="step">9단계 · 흔한 오해</div>
+    <h2>맞는 말일까요?</h2>
+    <p>t검정 결과는 신문 기사와 보고서에서 자주 거꾸로 읽힙니다. 카드마다 먼저 답해 보고 해설을 확인하세요.</p>
+    <div class="grid3">
+      <div class="card">
+        <h3>"p값이 0.34로 크니, 토론식과 강의식은 효과가 같다."</h3>
+        <div class="choice" data-q><button type="button">맞는 말이다</button><button type="button" data-ok="1">아니다</button></div>
+        <div class="ex" hidden>
+          <p><b class="vd"></b>5단계의 판정은 "기각하지 못한다"였지, "같다"가 아니었어요. 6점 차이를 자 6.1점으로 재서 만든 95% 신뢰구간은 <b>약 −7점에서 19점</b>입니다. 효과가 0일 수도 있지만, 토론식이 19점이나 나을 가능성도 이 자료는 배제하지 못해요.</p>
+          <p>6단계에서 같은 6점도 50명씩이면 1,000번 중 약 48번으로 판정이 바뀌었죠. 작은 실험의 "유의하지 않음"은 대개 <mark>증거가 모자란다</mark>는 뜻입니다.</p>
+        </div>
+      </div>
+      <div class="card">
+        <h3>"1,000명씩 비교해서 유의하게 나왔으니, 토론식 효과가 크다."</h3>
+        <div class="choice" data-q><button type="button">맞는 말이다</button><button type="button" data-ok="1">아니다</button></div>
+        <div class="ex" hidden>
+          <p><b class="vd"></b>6단계에서 학생 수를 1,000명, 평균 차이를 2점, 흩어짐을 15점으로 맞춰 보세요. 자가 0.67점으로 짧아져 2점이 약 3칸, 1,000번 중 약 3번입니다. 아주 유의하죠.</p>
+          <p>하지만 2점은 반 안의 흩어짐 15점에 비하면 아주 작아요. 차이를 흩어짐으로 나눈 값을 <b>효과 크기</b>라고 하는데, 여기서는 약 0.13입니다. 유의한지(우연인가)와 효과가 큰지(얼마나 중요한가)는 <mark>따로 봐야 하는 질문</mark>이에요.</p>
+        </div>
+      </div>
+      <div class="card">
+        <h3>"두 반 차이가 확실히 유의하다면, 토론식 반 학생 대부분이 강의식 반 학생보다 점수가 높다."</h3>
+        <div class="choice" data-q><button type="button">맞는 말이다</button><button type="button" data-ok="1">아니다</button></div>
+        <div class="ex" hidden>
+          <p><b class="vd"></b>6단계에서 6점 차이, 흩어짐 15점 그대로 학생 수만 200명으로 바꿔 보세요. 1,000번 중 1번도 안 되는, 아주 확실한 차이입니다. 그런데 점 그림을 보면 두 줄이 거의 다 겹쳐 있어요.</p>
+          <p>두 반에서 한 명씩 무작위로 뽑아 비교하면, 토론식 학생이 더 높은 경우는 1,000번 중 <b>약 611번</b>뿐입니다. t검정이 확인하는 것은 <mark>평균의 차이</mark>이지, 학생 한 명 한 명의 차이가 아니에요.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.sum{display:grid;gap:12px;margin:0;padding-left:1.3em}
+.cases{display:grid;gap:20px;grid-template-columns:minmax(0,1fr);margin-top:24px}
+.src{font-size:14px;color:var(--sub);margin:0}
+details.card{margin-top:28px}
+details summary{cursor:pointer;font-weight:900;font-size:21px;min-height:44px;display:flex;align-items:center}
+.fx{display:grid;gap:14px;margin-top:14px}
+.fx div{border:2px solid var(--line);border-radius:14px;padding:12px 14px}
+.fx .k{font-size:15px;color:var(--sub);margin-bottom:6px}
+.fx .m{font-size:19px;line-height:2;font-family:"Times New Roman",serif}
+.fx button{font:inherit;font-style:italic;min-width:44px;min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;padding:0 8px}
+.fx button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on)}
+#fxo{border-left:5px solid var(--acc);padding:6px 0 6px 14px;margin-top:14px;font-size:16px}
+footer{border-top:2px solid var(--line);padding:28px 0 40px;font-size:14px;color:var(--sub)}
+</style>
+<section id="s10">
+  <div class="w">
+    <div class="step">10단계 · 정리</div>
+    <h2>t검정은 "차이를, 차이의 흔들림으로 잰다"</h2>
+    <div class="card">
+      <ol class="sum">
+        <li>효과가 없다면 차이가 얼마나 흔들리는지부터 세웁니다. 이름표를 섞어 보면 같은 수업이어도 6점 이상 차이는 1,000번 중 약 340번 생겨요.</li>
+        <li>두 반이 각자 흔들리니 <b>차이는 한 반 평균보다 약 1.4배 더 흔들립니다.</b> 이 흔들림이 차이의 자예요.</li>
+        <li><b>t값 = 평균 차이 ÷ 차이의 자.</b> 자가 흔들리는 만큼 꼬리가 두꺼운 t곡선으로 p값(꼬리의 넓이)을 읽습니다. 6점 ÷ 6.1점 ≈ 0.98칸, p ≈ 0.34였어요.</li>
+        <li>판정은 신호(차이), 잡음(흩어짐), 학생 수가 함께 정합니다. 같은 사람을 짝지어 재면 실력 차이라는 잡음이 빠져 자가 짧아져요.</li>
+        <li>검정과 신뢰구간은 같은 이야기의 앞뒷면입니다. <mark>차이의 95% 신뢰구간 약 −7~19점이 0을 품으니, 5% 기준으로 기각하지 못한다</mark>와 같은 말이에요.</li>
+        <li>무작위로 나눴는지, 극단값에 휘둘리지 않는지 먼저 확인하고, 유의한지와 효과가 큰지는 따로 읽습니다.</li>
+      </ol>
+    </div>
+    <div class="cases">
+      <div class="card">
+        <span class="tag">실제 사례 · 테네시 STAR 실험</span>
+        <h3>학급 크기를 무작위로 나눈 교육 실험</h3>
+        <p>1985년부터 1989년까지 미국 테네시 주의 공립학교 79곳에서, 유치원부터 초등 3학년 학생 약 11,600명과 교사들이 작은 학급(13~17명)과 보통 학급(22~25명) 등에 <b>무작위로</b> 배정되었습니다. 학교 안에서 동전 던지듯 나눴기 때문에, 두 학급의 차이는 학급 크기 말고는 운뿐이었어요.</p>
+        <p>연구자들은 두 집단의 평균 성적 차이가 나누기의 운으로 생길 만한지를, 이번 편과 같은 논리(차이 ÷ 차이의 흔들림)로 따졌습니다. 작은 학급 학생들의 시험 성적은 뚜렷하게 높았고, 수십 년 뒤 추적 조사에서는 대학 진학률도 약 2.7%p 높았어요.</p>
+        <p class="src">출처: Alan B. Krueger, "Experimental Estimates of Education Production Functions," <i>Quarterly Journal of Economics</i> 114(2), 1999. Susan Dynarski, Joshua Hyman, Diane Whitmore Schanzenbach, "Experimental Evidence on the Effect of Childhood Investments on Postsecondary Attainment and Degree Completion," <i>Journal of Policy Analysis and Management</i> 32(4), 2013. 학생 수와 학급 규모: Krueger & Whitmore, NBER Working Paper 7656 (2000).</p>
+      </div>
+    </div>
+
+    <details class="card">
+      <summary>수식으로 번역하면</summary>
+      <p class="sm">기호를 누르면 본문의 어느 숫자인지 알려 드려요. 숫자는 본문과 같은 설명용 가상 수치입니다.</p>
+      <div class="fx">
+        <div><div class="k">3단계 · 한 반 평균의 자와 차이의 자 (약 1.4배)</div>
+          <div class="m">한 반 평균의 자 = <button type="button" data-x="sig">σ</button> ÷ √<button type="button" data-x="n">n</button> = 15 ÷ √12 ≈ 4.33<br>차이의 자 = √(4.33² + 4.33²) = 4.33 × √2 ≈ 6.12</div></div>
+        <div><div class="k">4단계 · 실제 두 반으로 만든 자와 t값</div>
+          <div class="m"><button type="button" data-x="sp">s<sub>p</sub></button> = √((15.02² + 15.04²) ÷ 2) ≈ 15.03<br><button type="button" data-x="se">SE</button> = <button type="button" data-x="sp">s<sub>p</sub></button> × √(1/<button type="button" data-x="n">n</button><sub>1</sub> + 1/<button type="button" data-x="n">n</button><sub>2</sub>) = 15.03 × √(1/12 + 1/12) ≈ 6.13<br><button type="button" data-x="t">t</button> = (<button type="button" data-x="x1">x̄<sub>토론</sub></button> − <button type="button" data-x="x2">x̄<sub>강의</sub></button>) ÷ <button type="button" data-x="se">SE</button> = (63 − 57) ÷ 6.13 ≈ 0.98</div></div>
+        <div><div class="k">5단계 · 양쪽 꼬리의 넓이 (자유도 = 12 + 12 − 2 = 22)</div>
+          <div class="m"><button type="button" data-x="p">p</button> = P(|<button type="button" data-x="T">T<sub>22</sub></button>| ≥ 0.98) ≈ 0.339 → 1,000번 중 약 339번</div></div>
+        <div><div class="k">7단계 · 같은 학생끼리 (대응표본, 자유도 11)</div>
+          <div class="m"><button type="button" data-x="db">d̄</button> = 6, <button type="button" data-x="sd">s<sub>d</sub></button> ≈ 6.03<br>자 = 6.03 ÷ √12 ≈ 1.74, <button type="button" data-x="t">t</button> = 6 ÷ 1.74 ≈ 3.45<br><button type="button" data-x="p">p</button> = P(|T<sub>11</sub>| ≥ 3.45) ≈ 0.005 → 1,000번 중 약 5번</div></div>
+        <div><div class="k">9·10단계 · 차이의 95% 신뢰구간 (자유도 22의 기준선 2.07칸)</div>
+          <div class="m">6 ± 2.07 × 6.13 = 6 ± 12.7 → 약 −6.7점 ~ 18.7점</div></div>
+        <div><div class="k">9단계 · 효과 크기 (1,000명씩, 2점 차이)</div>
+          <div class="m">자 = 15 × √(1/1000 + 1/1000) ≈ 0.67, <button type="button" data-x="t">t</button> = 2 ÷ 0.67 ≈ 2.98<br>효과 크기 = 2 ÷ 15 ≈ 0.13</div></div>
+      </div>
+      <div id="fxo" aria-live="polite">기호를 눌러 보세요.</div>
+    </details>
+  </div>
+</section>
+
+<footer>
+  <div class="w">이 페이지의 두 반 점수 24개, 회사·판사 사례, 모의실험 세계는 모두 설명용 가상 수치입니다. 3단계의 모의실험 세계는 학생 점수 평균 60점, 표준편차 15점이고, 6단계는 두 반 평균의 가운데를 60점에 둡니다. 점수는 0~100점으로 자릅니다.<br>문과를 위한 확률·통계 · 14. t검정</div>
+</footer>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+/* 데이터: 짝 = 같은 학생 (7단계) */
+const PAIRS=[[43,59],[38,43],[41,45],[74,85],[45,55],[76,84],[75,73],[44,46],[58,70],[54,62],[60,55],[76,79]];
+const DOTS=[...PAIRS.map((p,i)=>({v:p[1],s:0,id:i})),...PAIRS.map((p,i)=>({v:p[0],s:1,id:i}))]; // s0 토론, s1 강의
+const SUMALL=DOTS.reduce((a,d)=>a+d.v,0);
+/* 수학 */
+function lg(x){const c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,.1208650973866179e-2,-.5395239384953e-5];let y=x,t=x+5.5;t-=(x+.5)*Math.log(t);let s=1.000000000190015;for(const v of c)s+=v/++y;return -t+Math.log(2.5066282746310005*s/x)}
+function bcf(a,b,x){const F=1e-30;let qab=a+b,qap=a+1,qam=a-1,c=1,d=1-qab*x/qap;if(Math.abs(d)<F)d=F;d=1/d;let h=d;for(let m=1;m<=300;m++){const m2=2*m;let aa=m*(b-m)*x/((qam+m2)*(a+m2));d=1+aa*d;if(Math.abs(d)<F)d=F;c=1+aa/c;if(Math.abs(c)<F)c=F;d=1/d;h*=d*c;aa=-(a+m)*(qab+m)*x/((a+m2)*(qap+m2));d=1+aa*d;if(Math.abs(d)<F)d=F;c=1+aa/c;if(Math.abs(c)<F)c=F;d=1/d;const de=d*c;h*=de;if(Math.abs(de-1)<3e-12)break}return h}
+function ib(x,a,b){if(x<=0)return 0;if(x>=1)return 1;const bt=Math.exp(lg(a+b)-lg(a)-lg(b)+a*Math.log(x)+b*Math.log(1-x));return x<(a+1)/(a+b+2)?bt*bcf(a,b,x)/a:1-bt*bcf(b,a,1-x)/b}
+const p2=(t,v)=>ib(v/(v+t*t),v/2,.5);
+const tpdf=(t,v)=>Math.exp(lg((v+1)/2)-lg(v/2)-(v+1)/2*Math.log(1+t*t/v))/Math.sqrt(v*Math.PI);
+function qn(p){const a=[-39.69683028665376,220.9460984245205,-275.9285104469687,138.357751867269,-30.66479806614716,2.506628277459239],b=[-54.47609879822406,161.5858368580409,-155.6989798598866,66.80131188771972,-13.28068155288572],c=[-.007784894002430293,-.3223964580411365,-2.400758277161838,-2.549732539343734,4.374664141464968,2.938163982698783],d=[.007784695709041462,.3224671290700398,2.445134137142996,3.754408661907416];const q=Math.min(p,1-p);let x;if(q<.02425){const r=Math.sqrt(-2*Math.log(q));x=(((((c[0]*r+c[1])*r+c[2])*r+c[3])*r+c[4])*r+c[5])/((((d[0]*r+d[1])*r+d[2])*r+d[3])*r+1)}else{const r=q-.5,s=r*r;x=(((((a[0]*s+a[1])*s+a[2])*s+a[3])*s+a[4])*s+a[5])*r/(((((b[0]*s+b[1])*s+b[2])*s+b[3])*s+b[4])*s+1)}return p<.5?x:-x}
+let spare=null;function rn(){if(spare!==null){const s=spare;spare=null;return s}let u=0;while(!u)u=Math.random();const v=Math.random(),r=Math.sqrt(-2*Math.log(u));spare=r*Math.sin(2*Math.PI*v);return r*Math.cos(2*Math.PI*v)}
+const clip=x=>Math.max(0,Math.min(100,x));
+const sg=(x,k=1)=>(x>=0?'+':'−')+Math.abs(x).toFixed(k);
+const per=p=>{const v=p*1000;return v<.1?'0.1번 미만':v<1?'약 '+v.toFixed(1)+'번':'약 '+Math.round(v).toLocaleString('ko-KR')+'번'};
+const sdv=a=>{const m=a.reduce((s,x)=>s+x,0)/a.length;return Math.sqrt(a.reduce((s,x)=>s+(x-m)**2,0)/a.length)};
+const SE0=6.1348,DF0=22;
+
+/* 축 */
+const axisHTML=(lo,hi,step,f)=>{let s='';for(let v=lo;v<=hi;v+=step)s+=`<span style="left:${(v-lo)/(hi-lo)*100}%">${f(v)}</span>`;return s};
+for(const ax of $$('.board+.axis,.lad+.axis'))ax.innerHTML=axisHTML(0,100,20,v=>v+'점');
+for(const ax of $$('.dax'))ax.innerHTML=axisHTML(-20,20,10,v=>v===0?'0':(v>0?'+':'−')+Math.abs(v));
+
+/* 점 그림 (1·2단계) */
+function mkBoard(el,labels){el.innerHTML=`<span class="lab" style="top:4px">${labels[0]}</span><span class="lab" style="top:70px">${labels[1]}</span>`+DOTS.map((d,k)=>`<i class="d ${d.s?'s':'c'}" data-k="${k}"></i>`).join('')+'<i class="mn"></i><i class="mn"></i><span class="gap"></span>';return el}
+function placeBoard(el,grp,labels){
+  const dots=[...el.querySelectorAll('.d')],lab=el.querySelectorAll('.lab');lab[0].textContent=labels[0];lab[1].textContent=labels[1];
+  const sums=[0,0];
+  for(const r of [0,1]){const ks=DOTS.map((d,k)=>k).filter(k=>grp[k]===r).sort((p,q)=>DOTS[p].v-DOTS[q].v);const last=[];
+    for(const k of ks){const v=DOTS[k].v;let lv=0;while(last[lv]!==undefined&&v-last[lv]<3)lv++;last[lv]=v;
+      const y=(r?116:42)+(lv%2?1:-1)*Math.ceil(lv/2)*12;dots[k].style.left=v+'%';dots[k].style.top=y+'px';sums[r]+=v}}
+  const m=el.querySelectorAll('.mn');m[0].style.left=sums[0]/12+'%';m[0].style.top='42px';m[1].style.left=sums[1]/12+'%';m[1].style.top='116px';
+  const d=(sums[0]-sums[1])/12;el.querySelector('.gap').textContent=`평균 차이 ${sg(d)}점`;return d}
+const ORIG=DOTS.map(d=>d.s);
+placeBoard(mkBoard($('#db1'),['토론식 반','강의식 반']),ORIG,['토론식 반 · 평균 63점','강의식 반 · 평균 57점']);
+const db2=mkBoard($('#db2'),['토론식 반','강의식 반']);placeBoard(db2,ORIG,['토론식 반','강의식 반']);
+
+/* 섞기 */
+const perm=[];let lastIdx=-1;
+function shuffleGrp(){const ix=[...Array(24).keys()];for(let i=23;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ix[i],ix[j]]=[ix[j],ix[i]]}const g=new Array(24);ix.forEach((k,i)=>g[k]=i<12?0:1);return g}
+function diffOf(g){let a=0;for(let k=0;k<24;k++)if(!g[k])a+=DOTS[k].v;return (2*a-SUMALL)/12}
+function shuffle(n,show){let g;for(let i=0;i<n;i++){g=shuffleGrp();perm.push(diffOf(g))}lastIdx=perm.length-1;if(show&&g)placeBoard(db2,g,['가 반 (섞은 뒤)','나 반 (섞은 뒤)']);drawPerm()}
+const isTail=d=>Math.abs(d)>=6-1e-9;
+function bricks(el,vals,o){
+  const NB=40,lo=-20,cols=Array.from({length:NB},()=>[]);
+  vals.forEach((v,i)=>{cols[Math.max(0,Math.min(NB-1,Math.floor(v-lo)))].push(i)});
+  const mx=Math.max(1,...cols.map(c=>c.length)),H=Math.min(8,200/Math.max(mx,25));
+  let w=el.querySelector('.cols');if(!w){w=document.createElement('div');el.prepend(w)}
+  w.className='cols'+(H<4?' thin':'');
+  w.innerHTML=cols.map(c=>'<div>'+c.map(i=>`<i class="${o.cls?o.cls(vals[i],i):''}" style="height:${H}px"></i>`).join('')+'</div>').join('');
+  let e=el.querySelector('.empty');if(!vals.length){if(!e){e=document.createElement('div');e.className='empty';el.append(e)}e.textContent=o.empty||''}else if(e)e.remove();
+  el._H=H;overlay(el,o)}
+const X=(v,W)=>(v+20)/40*W;
+function overlay(el,o){
+  const svg=el.querySelector('svg.ov'),W=el.clientWidth,Hh=el.clientHeight+24;if(!W)return;svg.setAttribute('viewBox',`0 0 ${W} ${Hh}`);let s='';
+  if(o.ticks)for(let k=-3;k<=3;k++){const x=X(k*SE0,W);s+=`<line class="tk" x1="${x}" x2="${x}" y1="22" y2="${Hh}" opacity="${k?1:.5}"/><text class="tkt" x="${x}" y="15" text-anchor="middle">${k?k+'칸':'0'}</text>`}
+  if(o.curve&&el._H){let d='';for(let i=0;i<=200;i++){const v=-20+i*.2,c=1000*tpdf(v/SE0,DF0)/SE0,y=Hh-c*el._H;d+=(i?'L':'M')+X(v,W).toFixed(1)+' '+y.toFixed(1)}s+=`<path class="cv" d="${d}"/>`}
+  if(o.obs){for(const v of o.obs==='both'?[6,-6]:[6]){const x=X(v,W);s+=`<line class="obs" x1="${x}" x2="${x}" y1="${o.ticks?40:22}" y2="${Hh}"/>`}
+    if(!o.ticks)s+=`<text class="obt" x="${X(6,W)+6}" y="16">실제 6점</text>`}
+  svg.innerHTML=s}
+
+const st4={ticks:false,curve:false},st5={tail:false};
+function drawPerm(){
+  const n=perm.length,k=perm.filter(isTail).length;
+  $('#s2n').textContent=n.toLocaleString('ko-KR')+'번';$('#s2k').textContent=k.toLocaleString('ko-KR')+'번';
+  $('#s2d').textContent=n?sg(perm[n-1])+'점':'–';
+  bricks($('#bk2'),perm,{cls:(v,i)=>i===lastIdx?'nw':'',obs:'both',empty:'「한 번 섞기」를 눌러 보세요.'});
+  bricks($('#bk4'),perm,{obs:'one',ticks:st4.ticks,curve:st4.curve,empty:'2단계에서 1,000번을 채우면 여기에도 쌓입니다.'});
+  bricks($('#bk5'),perm,{cls:v=>st5.tail&&isTail(v)?'tl':'',obs:'both',curve:false,empty:'2단계에서 1,000번을 채우면 여기에도 쌓입니다.'});
+  $('#s5a').textContent=st5.tail&&n?`${k.toLocaleString('ko-KR')}번 / ${n.toLocaleString('ko-KR')}번`:'–';
+}
+$('#sh1').onclick=()=>shuffle(1,true);
+$('#sh100').onclick=()=>shuffle(100,true);
+$('#sh1k').onclick=()=>{const need=1000-perm.length;shuffle(need>0?need:1000,true)};
+$('#sh0').onclick=()=>{placeBoard(db2,ORIG,['토론식 반','강의식 반']);lastIdx=-1;drawPerm()};
+const fill=()=>{if(perm.length<1000)shuffle(1000-perm.length,false)};
+$('#k4').onclick=()=>{fill();st4.ticks=!st4.ticks;$('#k4').setAttribute('aria-pressed',st4.ticks);drawPerm()};
+$('#c4').onclick=()=>{fill();st4.curve=!st4.curve;$('#c4').setAttribute('aria-pressed',st4.curve);drawPerm()};
+$('#p5').onclick=()=>{fill();st5.tail=!st5.tail;$('#p5').setAttribute('aria-pressed',st5.tail);drawPerm()};
+
+/* 3단계 */
+let m3=0,M3=null;
+function cls12(){let s=0;for(let i=0;i<12;i++)s+=clip(60+15*rn());return s/12}
+function sim3(){const a=[],b=[];for(let r=0;r<1000;r++){a.push(cls12()-60);b.push(cls12()-cls12())}M3={a,b}}
+function draw3(){const v=m3?M3.b:M3.a;bricks($('#bk3'),v,{cls:()=>m3?'':''});
+  $('#t3').textContent=m3?'두 반을 따로 만들어 뺀 평균 차이 1,000개':'새로 만든 반 1,000개의 평균 − 60점';
+  $('#sd3').textContent=sdv(v).toFixed(1)+'점';
+  $('#m3a').setAttribute('aria-pressed',!m3);$('#m3b').setAttribute('aria-pressed',!!m3)}
+const rulBar=(el,v)=>{el.style.left='50%';el.style.width=(v/40*100)+'%'};
+rulBar($('#r3a'),4.33);rulBar($('#r3b'),6.12);
+$('#m3a').onclick=()=>{m3=0;draw3()};$('#m3b').onclick=()=>{m3=1;draw3()};$('#m3r').onclick=()=>{sim3();draw3()};
+
+/* 6단계 */
+const NS=[6,12,50,200,1000];let n6=12;
+$('#n6').innerHTML=NS.map(n=>`<button type="button" class="btn sec" data-n="${n}" aria-pressed="${n===12}">${n.toLocaleString('ko-KR')}</button>`).join('');
+const hsh=i=>{const x=Math.sin(i*12.9898+78.233)*43758.5453;return x-Math.floor(x)};
+function draw6(){
+  const d=+$('#d6').value,s=+$('#sg6').value,n=n6;
+  $('#d6v').textContent=d+'점';$('#sg6v').textContent=s+'점';$('#n6v').textContent=n.toLocaleString('ko-KR')+'명';
+  const se=s*Math.sqrt(2/n),t=d/se,v=2*n-2,p=d===0?1:p2(t,v);
+  $('#o6a').textContent=se.toFixed(2)+'점';$('#o6b').textContent=t.toFixed(2)+'칸';$('#o6c').textContent=per(p);
+  $('#o6d').textContent=p<.05?'5% 기준: 우연으로 보기 어렵다 (귀무가설 기각)':'5% 기준: 우연일 수 있다 (기각하지 못함)';
+  $('#o6d').style.color=p<.05?'var(--acc)':'var(--ink)';
+  /* 점 그림 */
+  const sv=$('#dp6'),W=sv.clientWidth||600,H=130,r=n>200?1.6:n>50?2.6:n>12?4:6,op=n>200?.5:.9;
+  const xs=v=>12+clip(v)/100*(W-24);let o='';
+  const zs=Array.from({length:n},(_,i)=>qn((i+.5)/n));
+  [[60+d/2,0,'c',36],[60-d/2,1,'s',96]].forEach(([m,g,c,y0])=>{zs.forEach((z,i)=>{const x=xs(m+s*z),y=y0+(hsh(i*2+g)-.5)*(n>12?40:22);o+=c==='c'?`<circle class="c" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" opacity="${op}"/>`:`<rect class="s" x="${(x-r).toFixed(1)}" y="${(y-r).toFixed(1)}" width="${2*r}" height="${2*r}" opacity="${op}"/>`});
+    o+=`<line class="m" x1="${xs(m)}" x2="${xs(m)}" y1="${y0-26}" y2="${y0+26}"/>`});
+  o+=`<text x="2" y="14">토론식</text><text x="2" y="${H-2}">강의식</text>`;
+  sv.setAttribute('viewBox',`0 0 ${W} ${H}`);sv.innerHTML=o;
+  /* t곡선 */
+  const cv=$('#cv6'),CH=170,base=140,xc=x=>12+(x+20)/40*(W-24);
+  const fx=x=>tpdf(x/se,v)/se,peak=fx(0);const yy=x=>base-fx(x)/peak*110;
+  let pts=[];for(let i=0;i<=400;i++){const x=-20+i*.1;pts.push([xc(x),yy(x)])}
+  const area=(a,b)=>{let s2=`M${xc(a)} ${base}`;for(let i=0;i<=200;i++){const x=a+(b-a)*i/200;s2+=`L${xc(x).toFixed(1)} ${yy(x).toFixed(1)}`}return s2+`L${xc(b)} ${base}Z`};
+  let c=`<path class="ar" d="${area(-20,20)}"/>`;
+  if(d>0){c+=`<path class="tl" d="${area(d,20)}"/><path class="tl" d="${area(-20,-d)}"/>`}
+  c+=`<path class="ln" d="M${pts.map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join('L')}"/><line class="ax" x1="12" x2="${W-12}" y1="${base}" y2="${base}"/>`;
+  if(d>0)c+=`<line class="ob" x1="${xc(d)}" x2="${xc(d)}" y1="16" y2="${base}"/><text x="${Math.min(xc(d)+6,W-70)}" y="14" style="fill:var(--ink);font-weight:700">실제 ${d}점</text>`;
+  for(const v2 of[-20,-10,0,10,20])c+=`<text x="${xc(v2)}" y="${CH-6}" text-anchor="middle">${v2===0?'0':(v2>0?'+':'−')+Math.abs(v2)}</text>`;
+  cv.setAttribute('viewBox',`0 0 ${W} ${CH}`);cv.innerHTML=c;
+}
+$('#d6').oninput=draw6;$('#sg6').oninput=draw6;
+$('#n6').onclick=e=>{const b=e.target.closest('[data-n]');if(!b)return;n6=+b.dataset.n;for(const x of $$('#n6 [data-n]'))x.setAttribute('aria-pressed',x===b);draw6()};
+
+/* 7단계 */
+const lad=$('#lad');let m7=0,o7=false;
+lad.innerHTML='<span class="gl" style="top:66px">토론식 단원</span><span class="gl" style="top:266px">강의식 단원</span>'+PAIRS.map((p,i)=>`<i class="ln" data-i="${i}"></i><i class="d c" data-i="${i}"></i><i class="d s" data-i="${i}"></i>`).join('');
+function draw7(){
+  const ord=PAIRS.map((p,i)=>i);if(o7)ord.sort((a,b)=>(PAIRS[b][0]+PAIRS[b][1])-(PAIRS[a][0]+PAIRS[a][1]));
+  const rowOf=[];ord.forEach((i,r)=>rowOf[i]=r);
+  const lvl=g=>{const ks=PAIRS.map((p,i)=>i).sort((a,b)=>PAIRS[a][g]-PAIRS[b][g]);const last=[],o={};for(const i of ks){const v=PAIRS[i][g];let l=0;while(last[l]!==undefined&&v-last[l]<3)l++;last[l]=v;o[i]=(l%2?1:-1)*Math.ceil(l/2)*12}return o};
+  const lc=lvl(1),ls=lvl(0);
+  PAIRS.forEach((p,i)=>{const c=lad.querySelector(`.d.c[data-i="${i}"]`),s=lad.querySelector(`.d.s[data-i="${i}"]`),l=lad.querySelector(`.ln[data-i="${i}"]`);
+    const yP=24+rowOf[i]*33;
+    const yc=m7?yP:110+lc[i],ys=m7?yP:310+ls[i];
+    c.style.left=p[1]+'%';c.style.top=yc+'px';s.style.left=p[0]+'%';s.style.top=ys+'px';
+    l.style.left=Math.min(p[0],p[1])+'%';l.style.width=Math.abs(p[1]-p[0])+'%';l.style.top=yP+'px';l.style.opacity=m7?1:0});
+  for(const g of $$('#lad .gl'))g.style.opacity=m7?0:1;
+  $('#m7a').setAttribute('aria-pressed',!m7);$('#m7b').setAttribute('aria-pressed',!!m7);$('#o7').setAttribute('aria-pressed',o7);
+  $('#c7a').className=m7?'':'on';$('#c7b').className=m7?'on':'';
+}
+rulBar($('#r7a'),6.13);rulBar($('#r7b'),1.74);
+$('#m7a').onclick=()=>{m7=0;o7=false;draw7()};$('#m7b').onclick=()=>{m7=1;draw7()};$('#o7').onclick=()=>{m7=1;o7=!o7;draw7()};
+
+/* 확인 문제·오해 카드 */
+for(const q of $$('[data-q]'))q.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  for(const x of q.children)x.className='';const ok=!!b.dataset.ok;b.className=ok?'ok':'no';
+  const ex=q.nextElementSibling;ex.hidden=false;
+  if(q.id==='pred'){ex.querySelector('.ft').textContent=b.dataset.fb;if(!ok)for(const x of q.children)if(x.dataset.ok)x.className='ok';return}
+  const vd=ex.querySelector('.vd');vd.className='vd '+(ok?'y':'n');vd.textContent=ok?'맞아요.':'다시 볼까요?';
+  if(!ok)for(const x of q.children)if(x.dataset.ok)x.className='ok'});
+
+/* 수식 상자 */
+const FX={sig:'σ는 학생 한 명의 점수가 흩어진 정도(표준편차)예요. 3단계 모의실험 세계에서 15점입니다.',
+n:'n은 한 반의 학생 수예요. 본문에서는 12명입니다.',
+sp:'s_p는 두 반의 흩어짐을 합친 값이에요. 토론식 반 15.04점, 강의식 반 15.02점을 합쳐 약 15.03점입니다.',
+se:'SE는 차이의 자예요. 4단계의 "잡음" 6.13점, 벽돌 그림의 세로 눈금 한 칸입니다.',
+t:'t는 자로 몇 칸인지예요. 4단계에서는 0.98칸, 7단계 같은 학생끼리는 3.45칸입니다.',
+x1:'x̄토론은 토론식 반의 평균 점수, 63점이에요.',x2:'x̄강의는 강의식 반의 평균 점수, 57점이에요.',
+p:'p는 효과가 없다면 이만큼 이상 벌어질 확률, 곧 꼬리의 넓이예요. 5단계에서 약 0.34(1,000번 중 약 339번)였습니다.',
+T:'T₂₂는 자유도 22인 t곡선이에요. 4단계에서 벽돌 산 위에 겹친 점선 곡선입니다.',
+db:'d̄는 같은 학생의 토론식 단원 점수에서 강의식 단원 점수를 뺀 값의 평균이에요. 7단계에서 6점입니다.',
+sd:'s_d는 학생마다의 점수 차이가 흩어진 정도예요. 실력 차이가 빠져서 6.03점으로 작습니다.'};
+for(const b of $$('.fx button'))b.onclick=()=>{for(const x of $$('.fx button'))x.setAttribute('aria-pressed',x.dataset.x===b.dataset.x);$('#fxo').textContent=FX[b.dataset.x]};
+
+/* 그리기 */
+sim3();drawPerm();draw3();draw6();draw7();
+const ro=new ResizeObserver(()=>{drawPerm();draw3();draw6()});ro.observe($('#bk2'));ro.observe($('#dp6'));
+
+/* 같은 조건으로 10만 번 */
+setTimeout(()=>{let k=0;const R=100000;for(let r=0;r<R;r++){if(isTail(diffOf(shuffleGrp())))k++}
+  $('#s2b').textContent=`페이지가 같은 방식으로 10만 번 섞어 1,000번 기준으로 환산하면: 6점 이상 벌어진 경우 ${per(k/R)}.`},500);
+}
+</script>
+</body>
+</html>

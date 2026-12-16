@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>20. 상관·회귀 ② — 선 하나로 예측하기</title>
+<meta name="claude:search" content="단순 회귀분석을 문과 성인 눈높이로 풀어 주는 인터랙티브 학습 페이지입니다. 선거구 200곳의 지난 득표율과 이번 득표율 점 구름에 직접 선을 그어 보고, 벗어남의 제곱 합이 가장 작은 선을 찾고, 기울기와 상관계수, 평균으로의 회귀, 설명되는 몫 R제곱, 예측의 범위, 기울기의 흔들림을 차례로 봅니다. 산점도, 기울기 슬라이더, 벽돌 막대, 흔한 오해 카드가 있습니다. 통계 입문 강의, 최소제곱법 인터랙티브 교재에 해당합니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121419);--ink:light-dark(#171a22,#eef0f5);--sub:light-dark(#5b6273,#a5acbc);--line:light-dark(#dfe2ea,#2c313e);--card:light-dark(#ffffff,#1a1d25);--acc:light-dark(#d6334f,#ff5c78);--pair:#e8931c;--hl:#ffd54a;--ok:light-dark(#2a8a57,#4cc27e);--tint:light-dark(color-mix(in srgb,#d6334f 6%,#fff),color-mix(in srgb,#ff5c78 8%,#121419));--band:light-dark(#d6334f,#9a1f37);--on:light-dark(#fff,#171a22);--soft:light-dark(#c9cdd8,#4a5163)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all;overflow-x:clip}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+.w{max-width:1120px;margin:0 auto;padding:0 18px}
+section{padding:60px 0}section.alt{background:var(--tint)}
+h1,h2,h3{font-weight:900;line-height:1.2;margin:0 0 .5em}
+h2{font-size:clamp(27px,4.6vw,40px)}h3{font-size:21px;line-height:1.4}
+p{max-width:40em;margin:0 0 1em}small,.sm{font-size:14px;color:var(--sub)}
+.step{color:var(--acc);font-size:15px;font-weight:700;margin-bottom:6px}
+mark{background:linear-gradient(transparent 60%,var(--hl) 60%);color:inherit}
+.say{border-left:5px solid var(--acc);padding:6px 0 6px 16px;margin:18px 0;font-weight:500;max-width:40em}
+.card,.fig{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:20px}
+.btn{min-height:44px;border-radius:12px;padding:6px 16px;font:inherit;font-size:16px;font-weight:700;border:2px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+.btn.sec{background:transparent;color:var(--ink)}
+.btn[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
+.big{font-size:clamp(46px,8vw,56px);font-weight:900;color:var(--acc);line-height:1}
+.two{display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}}
+.choice{display:grid;gap:10px;margin:12px 0}
+.choice button{text-align:left;min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:16px;padding:10px 14px;cursor:pointer}
+.choice button.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card))}
+.choice button.no{border-color:var(--acc);border-width:3px;background:color-mix(in srgb,var(--acc) 12%,var(--card))}
+.ex p:last-child{margin-bottom:0}.vd{margin-right:4px;font-weight:700}.vd.y{color:var(--ok)}.vd.n{color:var(--acc)}
+.stats{display:flex;flex-wrap:wrap;gap:14px 26px;margin:14px 0}
+.stats div{display:grid}.stats span{font-size:14px;color:var(--sub)}.stats b{font-size:26px;font-weight:900}.stats b.big{font-size:clamp(46px,8vw,56px)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;font-size:14px}
+.chips span{border:2px solid var(--line);border-radius:999px;padding:3px 12px;display:inline-flex;align-items:center;gap:6px}
+.sw{width:12px;height:12px;display:inline-block;background:var(--soft);border-radius:50%}
+.sw.a{background:var(--acc)}.sw.ln{width:20px;height:4px;border-radius:2px;background:var(--acc)}.sw.dl{width:20px;height:0;border-top:3px dashed var(--ink);border-radius:0;background:none}.sw.pl{width:20px;height:0;border-top:3px dashed var(--pair);border-radius:0;background:none}
+.figt{font-weight:700;font-size:15px;margin-bottom:6px}
+a{color:var(--acc);font-weight:700}
+:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+.tag{display:inline-block;font-size:14px;font-weight:700;color:var(--acc);margin-bottom:6px}
+.link{margin-top:22px}
+svg.sc{display:block;width:100%;touch-action:manipulation}
+.sc .gd{stroke:var(--line);stroke-width:1}
+.sc text{fill:var(--sub);font-size:14px;font-family:inherit}
+.sc text.lb{fill:var(--ink);font-weight:700;paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round}
+.sc text.la{fill:var(--acc);font-weight:700;paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round}
+.sc .pt{stroke:var(--card);stroke-width:1.2}
+.sc .g{fill:var(--soft)}.sc .a{fill:var(--acc)}.sc .k{fill:var(--ink)}.sc .p{fill:var(--pair)}
+.sc .rs{stroke:var(--sub);stroke-width:1.2;opacity:.7}
+.sc .sq{fill:var(--pair);opacity:.08;stroke:var(--pair);stroke-opacity:.5}
+.sc .fl{stroke:var(--acc);stroke-width:3.5}.sc .ul{stroke:var(--ink);stroke-width:3}
+.sc .dl{stroke:var(--ink);stroke-width:2.5;stroke-dasharray:7 5}.sc .pl{stroke:var(--pair);stroke-width:3;stroke-dasharray:7 5}
+.sc .band{fill:var(--acc);opacity:.1}
+.sc .ring{fill:none;stroke:var(--ink);stroke-width:2.5}
+.sc .mm{fill:var(--card);stroke:var(--ink);stroke-width:2.5}
+.sc .strip{fill:var(--hl);opacity:.25}
+input[type=range]{width:100%;height:44px;accent-color:var(--acc);cursor:pointer}
+.sl{display:grid;gap:0;margin-bottom:4px}.sl label{display:flex;justify-content:space-between;font-weight:700;font-size:15px}.sl label b{font-size:22px;color:var(--acc)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--band);color:#fff;padding:0 0 56px}
+.prev{background:rgba(0,0,0,.18);font-size:15px;padding:10px 0;margin-bottom:40px}
+.prev a{color:#fff}
+.hero .g{display:grid;gap:28px;grid-template-columns:minmax(0,1fr);align-items:center}
+@media(min-width:860px){.hero .g{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}}
+.hero h1{font-size:clamp(34px,5.4vw,54px)}
+.kick{font-size:15px;font-weight:700;opacity:.9;margin-bottom:10px}
+.hero p{font-size:18px}
+.hero .card{color:var(--ink)}
+</style>
+<header class="hero" id="top">
+  <div class="prev"><div class="w"><b>지난 편 요약</b> · 두 숫자를 표준편차 자로 재서 곱한 넓이의 평균이 상관계수 r이었습니다. 함께 움직이는 정도를 −1부터 +1까지로 재죠. <a href="https://claude.ai/artifact/JQEF7fSddKxit2VdXTRhq4">상관·회귀 ① 보기</a></div></div>
+  <div class="w g">
+    <div>
+      <div class="kick">문과를 위한 확률·통계 · 20 · 상관·회귀 ②</div>
+      <h1>상관·회귀 ②<br>선 하나로 예측하기</h1>
+      <p>선거가 끝난 뒤, 한 방송사 분석팀이 선거구 200곳의 A당 득표율을 지난 선거와 나란히 놓았습니다. 다음 선거부터는 지난 득표율로 이번 득표율을 미리 내다보고 싶거든요.</p>
+      <p>이번 선거에서 A당은 전국 평균 득표율이 지난번 50%에서 48%로 2%p 내려갔어요. 두 선거 모두 선거구 사이 흩어짐(표준편차)은 10%p였습니다. 이 점 구름에 선 하나를 그어 예측하는 방법이 <b>회귀</b>예요. 약 32분 걸려요.</p>
+    </div>
+    <div class="card">
+      <div class="step">1단계 · 예측</div>
+      <p class="sm" style="margin:0 0 6px">설명용 가상 수치입니다. 점 하나가 선거구 한 곳이에요.</p>
+      <svg class="sc" id="sc1" role="img" aria-label="선거구 200곳의 지난 득표율과 이번 득표율"></svg>
+      <h3 style="margin-top:10px">지난번 A당이 <u>70% 안팎</u>을 얻었던 선거구들은, 이번에 평균 몇 %를 얻었을까요?</h3>
+      <div class="choice" id="pred" data-q>
+        <button type="button" data-fb="강한 곳이 그대로 강했다면 그렇겠죠. 실제로는 그보다 한참 낮아요. 3단계에서 확인해 봐요.">약 70%. 지난번 그대로</button>
+        <button type="button" data-fb="가장 많이 고르는 답이에요. 전국 하락폭 2%p만 빼면 68%죠. 그런데 실제는 그보다 더 낮습니다. 3단계에서 확인해 봐요.">약 68%. 전국 하락폭만큼 빼서</button>
+        <button type="button" data-ok="1" data-fb="좋은 감이에요. 지난번 67.5~72.5%였던 선거구 10곳의 이번 평균은 65.1%예요. 강했던 곳은 전국 하락폭보다 더 많이 내려왔습니다. 왜 그런지 차례로 봐요.">약 65%</button>
+        <button type="button" data-fb="평균 쪽으로 내려오긴 하지만, 전국 평균 48% 근처까지 내려가지는 않아요. 3단계에서 확인해 봐요.">약 50%. 평균으로 돌아간다</button>
+      </div>
+      <div class="ex" hidden><p class="sm" style="color:inherit"><span class="ft"></span></p></div>
+    </div>
+  </div>
+</header>
+
+<style>
+nav.top{background:var(--bg);border-bottom:2px solid var(--line);z-index:5}
+@media(min-width:900px){nav.top{position:sticky;top:0}}
+nav.top .w{display:flex;gap:6px;overflow-x:auto;padding-top:8px;padding-bottom:8px}
+nav.top a{flex:none;color:var(--ink);text-decoration:none;font-size:15px;font-weight:700;padding:10px 12px;border-radius:10px;min-height:44px;display:flex;align-items:center}
+nav.top a:hover{background:var(--tint)}
+</style>
+<nav class="top" aria-label="단계">
+  <div class="w"><a href="#top">1 예측</a><a href="#s2">2 선 긋기</a><a href="#s3">3 세로 띠의 평균</a><a href="#s4">4 기울기 읽기</a><a href="#s5">5 기울기와 r</a><a href="#s6">6 설명되는 몫</a><a href="#s7">7 예측의 범위</a><a href="#s8">8 기울기도 흔들린다</a><a href="#s9">9 흔한 오해</a><a href="#s10">10 정리</a></div>
+</nav>
+
+<section id="s2">
+  <div class="w two">
+    <div>
+      <div class="step">2단계 · 직접 선 긋기</div>
+      <h2>가장 잘 맞는 선은 어떤 선일까요?</h2>
+      <p>점 구름에 선을 하나 그으면, 지난 득표율만 알아도 선을 따라 이번 득표율을 읽을 수 있어요. 문제는 어떤 선이 "가장 잘 맞느냐"입니다. 오른쪽 두 슬라이더로 선을 직접 움직여 보세요.</p>
+      <p>처음 선은 기울기 1짜리예요. "지난번 그대로, 전국 하락폭 2%p만 빼자"는 선이죠. 회색 세로 막대는 선거구마다 선이 <b>빗나간 거리</b>입니다. 이 거리를 <b>제곱해서 모두 더한 값</b>을 점수로 씁니다. 작을수록 잘 맞는 선이에요.</p>
+      <p>왜 제곱일까요? 그냥 더하면 위로 빗나간 것과 아래로 빗나간 것이 서로 지워집니다. 제곱하면 모두 양수가 되고, 크게 빗나간 선거구를 더 무겁게 셈하죠. 표준편차를 구할 때와 같은 이유예요. 「정사각형으로 보기」를 누르면 빗나감 하나하나가 넓이로 보입니다.</p>
+      <p>이 점수가 가장 작은 선을 찾는 방법을 <b>최소제곱법</b>, 그렇게 찾은 선을 <b>회귀선</b>이라고 불러요. 「가장 잘 맞는 선」을 눌러 보세요. 기울기 <b>0.80</b>, 점수 <b>7,164</b>입니다. 기울기 1짜리 선(7,961)보다 11% 작아요.</p>
+      <p class="say">회귀선 = <mark>빗나간 거리를 제곱해 더한 값이 가장 작은 선</mark>.</p>
+    </div>
+    <div class="fig">
+      <div class="sl"><label for="sl2">기울기 <b id="vs2">1.00</b></label><input type="range" id="sl2" min="0" max="1.5" step="0.05" value="1"></div>
+      <div class="sl"><label for="ht2">지난번 50% 선거구에서 선의 높이 <b id="vh2">48.0%</b></label><input type="range" id="ht2" min="38" max="58" step="0.5" value="48"></div>
+      <div class="row" style="margin-top:8px">
+        <button class="btn" type="button" id="bst2">가장 잘 맞는 선</button>
+        <button class="btn sec" type="button" id="sq2" aria-pressed="false">정사각형으로 보기</button>
+      </div>
+      <svg class="sc" id="sc2" role="img" aria-label="직접 움직이는 선과 빗나간 거리"></svg>
+      <div class="stats"><div><span>빗나감 제곱 합 (점수)</span><b id="e2">–</b></div><div><span>가장 잘 맞는 선과 비교</span><b id="c2">–</b></div></div>
+      <div class="chips"><span><i class="sw ln" style="background:var(--ink)"></i>내가 그은 선</span><span><i class="sw ln"></i>가장 잘 맞는 선</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="s3" class="alt">
+  <div class="w two">
+    <div>
+      <div class="step">3단계 · 세로 띠의 평균</div>
+      <h2>회귀선은 "그 자리 선거구들의 평균"을 잇습니다</h2>
+      <p>회귀선이 무엇을 뜻하는지 다른 쪽에서 봅시다. 지난 득표율을 5%p씩 세로 띠로 나누고, 띠마다 이번 득표율의 <b>평균</b>을 흰 동그라미로 찍어 보세요. 동그라미들이 회귀선 둘레에 늘어섭니다. 선거구가 적은 양 끝 띠는 조금 흔들리지만요.</p>
+      <p>예측의 답이 여기 있어요. 「70% 띠 보기」를 누르면 지난번 67.5~72.5%였던 선거구 <b>10곳</b>이 칠해집니다. 이번 평균은 <b>65.1%</b>, 회귀선이 말하는 값은 <b>64%</b>예요. 10곳은 적어서 조금 흔들리니, 같은 조건으로 선거구 20만 곳을 만들어 지난번 69~71%인 곳만 모아 보면 이번 평균은 <b id="v3">약 64%</b>입니다.</p>
+      <p>회귀선이 주는 예측은 "이 선거구가 정확히 64%를 얻는다"가 아니에요. <b>지난번 70%였던 선거구들의 평균</b>이 64%라는 뜻입니다.</p>
+      <p class="say">회귀선 위의 값 = <mark>지난번이 같았던 선거구들의 이번 평균</mark>.</p>
+    </div>
+    <div class="fig">
+      <div class="row">
+        <button class="btn" type="button" id="bn3" aria-pressed="false">띠마다 평균 찍기</button>
+        <button class="btn" type="button" id="st3" aria-pressed="false">70% 띠 보기</button>
+      </div>
+      <svg class="sc" id="sc3" role="img" aria-label="세로 띠의 평균과 회귀선"></svg>
+      <div class="chips"><span><i class="sw ln"></i>회귀선</span><span><i class="sw" style="background:var(--card);border:2.5px solid var(--ink)"></i>띠의 평균</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="s4">
+  <div class="w two">
+    <div>
+      <div class="step">4단계 · 기울기 읽기</div>
+      <h2>기울기 0.8은 "10%p 차이가 8%p로 줄어든다"는 말입니다</h2>
+      <p>회귀선은 <b>평균점</b>을 지나요. 지난번 50%, 이번 48%인 자리입니다. 거기서 기울기 0.8로 뻗어 나가죠. 기울기를 말로 옮기면 이렇습니다.</p>
+      <p class="say">지난번 득표율이 <b>10%p 높았던</b> 선거구들은, 이번 득표율이 평균적으로 <mark><b>8%p 높다</b></mark>.</p>
+      <p>슬라이더로 지난 득표율을 골라 보세요. 70%를 고르면 평균보다 20%p 높으니, 이번에는 48%에서 20 × 0.8 = 16%p 위, <b>64%</b>입니다. 30%를 고르면 20%p 낮으니 16%p 아래, <b>32%</b>예요. 계산은 수식 상자에 있어요.</p>
+      <p>선을 왼쪽 끝까지 늘이면 지난번 0%인 자리에서 8%가 나옵니다. 하지만 A당이 0%를 얻은 선거구는 자료에 없어요. 이 자료의 지난 득표율은 20%대에서 70%대까지입니다. <b>자료가 있는 범위 밖</b>에서 선을 읽으면 아무 근거 없는 숫자가 나와요.</p>
+    </div>
+    <div class="fig">
+      <div class="sl"><label for="x4">지난번 득표율 <b id="vx4">70%</b></label><input type="range" id="x4" min="25" max="75" step="1" value="70"></div>
+      <svg class="sc" id="sc4" role="img" aria-label="회귀선으로 읽는 예측값"></svg>
+      <div class="stats"><div><span>회귀선이 말하는 이번 득표율</span><b class="big" id="y4">64%</b></div></div>
+      <p class="sm" id="f4" style="margin:0"></p>
+    </div>
+  </div>
+</section>
+
+<section id="s5" class="alt">
+  <div class="w two">
+    <div>
+      <div class="step">5단계 · 자로 재면 기울기는 r</div>
+      <h2>왜 이름이 '회귀'일까요?</h2>
+      <p>두 선거 모두 흩어짐(표준편차)이 10%p였죠. 그러니 표준편차 자로 재면 "10%p 높았다"는 "자 1칸 높았다"입니다. 그런데 이번에는 평균적으로 <b>0.8칸</b>만 높아요. 자로 잰 기울기 0.8은 바로 두 득표율의 <b>상관계수 r</b>과 같습니다.</p>
+      <p>점선은 "자로 몇 칸이었으면 이번에도 같은 칸"이라는 선이에요. 기울기가 1이죠. 회귀선은 이 점선보다 언제나 <b>평균 쪽으로 눕습니다</b>. 지난번 유난히 강했던 곳에는 그해의 운도 섞여 있었고, 운은 다음번에 다시 오지 않으니까요. 「r 바꿔 보기」 칩을 눌러 보세요. r이 작을수록 선이 더 눕습니다.</p>
+      <p>이 현상이 바로 <b>평균으로의 회귀</b>예요. 19세기 골턴이 부모와 자녀의 키에서 이 선을 처음 그렸고, 그래서 선의 이름이 회귀선이 되었습니다.</p>
+      <p>「거꾸로 예측하기」를 누르면, 이번 득표율로 지난 득표율을 예측하는 선(주황 점선)이 나타나요. 이 선도 평균 쪽으로 눕기 때문에 회귀선과 겹치지 않습니다. 어느 쪽으로 예측하든 평균으로 당겨져요. 무언가가 점수를 끌어당기는 힘이 아닙니다.</p>
+      <p class="say">자로 잰 회귀선의 기울기 = <mark>r</mark>. 1보다 작으니 예측은 늘 평균 쪽으로 당겨집니다.</p>
+      <div class="card link">
+        <span class="tag">다른 편과 잇기 · 평균으로의 회귀</span>
+        <h3>하위 100곳 학교가 저절로 오른 이유</h3>
+        <p style="margin:0">평균으로의 회귀 편에서는 학력평가 하위 100곳이 아무 지원 없이도 이듬해 평균 쪽으로 올라왔습니다. 점수가 실력과 운의 합이라서였죠. 오늘 그린 회귀선이 그 현상을 선 하나로 요약한 그림이에요. 지난번과 이번의 상관이 1보다 작으면, 끝에 있던 곳의 예측은 언제나 가운데 쪽으로 옵니다. <a href="https://claude.ai/artifact/LzmCTUMBGR3X6CW9dz9MRk">평균으로의 회귀 편 보기</a></p>
+      </div>
+    </div>
+    <div class="fig">
+      <div class="row" id="r5"></div>
+      <div class="row"><button class="btn" type="button" id="rv5" aria-pressed="false">거꾸로 예측하기</button></div>
+      <svg class="sc" id="sc5" role="img" aria-label="표준편차 자로 잰 회귀선과 점선"></svg>
+      <div class="chips"><span><i class="sw ln"></i>회귀선 (기울기 = r)</span><span><i class="sw dl"></i>같은 칸 선 (기울기 1)</span><span id="lg5" hidden><i class="sw pl"></i>거꾸로 예측한 선</span></div>
+      <p class="sm" style="margin:8px 0 0" id="t5"></p>
+    </div>
+  </div>
+</section>
+
+<style>
+.dec{display:grid;gap:10px;margin-top:12px}
+.dec>div{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:10px;align-items:center;font-size:15px;font-weight:700}
+.dec .tr{display:flex;height:34px;border-radius:8px;overflow:hidden;background:var(--line)}
+.dec .tr i{display:grid;place-items:center;font-style:normal;font-size:14px;white-space:nowrap;overflow:hidden}
+.dec .tr i.a{background:var(--acc);color:var(--on)}.dec .tr i.r{background:color-mix(in srgb,var(--pair) 25%,var(--card));color:var(--ink);border-left:2px solid var(--card)}
+</style>
+<section id="s6">
+  <div class="w two">
+    <div>
+      <div class="step">6단계 · 선이 설명하는 몫</div>
+      <h2>흩어짐의 64%를 선이 설명합니다</h2>
+      <p>지난 득표율을 모른다면, 어느 선거구든 전국 평균 <b>48%</b>로 예측할 수밖에 없어요. 그때 빗나감 제곱 합은 <b>19,900</b>입니다. 「평균으로만 예측」을 눌러 보세요. 막대가 깁니다.</p>
+      <p>「회귀선으로 예측」을 누르면 막대가 짧아져요. 빗나감 제곱 합은 <b>7,164</b>로 줄어듭니다. 원래의 36%만 남았죠. 줄어든 <b>64%</b>가 지난 득표율이 설명해 준 몫이에요. 이것을 <b>R²(결정계수)</b>라고 부릅니다.</p>
+      <p>0.64는 r = 0.8을 제곱한 값과 같아요. 지난 편 흔한 오해에서 "r을 제곱한 값에는 따로 뜻이 있다"고 했던 게 이것입니다. 폰 사용 시간과 학점의 r = −0.40이면, 사용 시간이 설명하는 학점의 흩어짐은 0.16, <b>16%</b>뿐이에요. <a href="https://claude.ai/artifact/YbPTzqtecbHGmvgxxfFPAw">F분포 ②</a>에서 근무 방식이 만족도를 설명하는 몫을 쟀던 것과 같은 생각입니다.</p>
+      <p class="say">R² = <mark>선 덕분에 줄어든 빗나감의 비율</mark>. 단순 회귀에서는 r²과 같습니다.</p>
+    </div>
+    <div class="fig">
+      <div class="row">
+        <button class="btn" type="button" id="m6a" aria-pressed="true">평균으로만 예측</button>
+        <button class="btn" type="button" id="m6b" aria-pressed="false">회귀선으로 예측</button>
+      </div>
+      <svg class="sc" id="sc6" role="img" aria-label="평균선 또는 회귀선에서 빗나간 거리"></svg>
+      <div class="dec" id="dc6"></div>
+    </div>
+  </div>
+</section>
+
+<section id="s7" class="alt">
+  <div class="w two">
+    <div>
+      <div class="step">7단계 · 예측은 범위로</div>
+      <h2>64%는 한가운데일 뿐입니다</h2>
+      <p>선이 설명하지 못한 36%가 남아 있어요. 회귀선에서 빗나간 거리들의 흩어짐을 재면 표준편차 <b>6%p</b>입니다. 원래 흩어짐 10%p에 √0.36 = 0.6을 곱한 값이에요. 이 빗나감의 자로 선 위아래에 <b>1.96칸</b>, 곧 <b>±11.8%p</b>의 띠를 두르면, 선거구 100곳 중 약 95곳이 띠 안에 들어옵니다.</p>
+      <p>「예측 띠 두르기」를 눌러 보세요. 지난번 70%였던 선거구라면 이번 득표율은 <b>52~76%</b> 사이로 예측하는 게 정직합니다. 실제로 200곳 중 띠 밖으로 나간 선거구는 <b>10곳</b>, 꼭 5%예요.</p>
+      <p>R²가 0.64면 꽤 높아 보이지만, 선거구 한 곳의 예측 범위는 24%p나 됩니다. 평균의 예측과 한 곳의 예측은 다른 문제예요.</p>
+      <p class="say">한 곳을 예측할 때는 <mark>선 위의 값 ± 빗나감의 자 1.96칸</mark>으로 말합니다.</p>
+    </div>
+    <div class="fig">
+      <div class="row"><button class="btn" type="button" id="b7" aria-pressed="false">예측 띠 두르기</button></div>
+      <svg class="sc" id="sc7" role="img" aria-label="회귀선 둘레의 95% 예측 띠"></svg>
+      <div class="stats"><div><span>띠 밖 선거구</span><b id="o7">–</b></div></div>
+      <div class="chips"><span><i class="sw ln"></i>회귀선</span><span><i class="sw a" style="border-radius:2px;opacity:.3"></i>95% 예측 띠</span><span><i class="sw" style="background:var(--acc);border-radius:2px"></i>띠 밖 (네모)</span></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.hb{position:relative;height:160px;display:flex;align-items:flex-end;gap:1px;border-bottom:2px solid var(--line);margin-top:10px}
+.hb>div{flex:1;display:flex;flex-direction:column-reverse;height:100%;overflow:hidden}
+.hb i{display:block;background:var(--soft);border-top:1px solid var(--card)}
+.hb.thin i{border-top:0}
+.hb i.t{background:var(--acc)}.hb i.nw{background:var(--ink)}
+.hb svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.hb svg line{stroke:var(--ink);stroke-width:2.5;stroke-dasharray:6 4}
+.hb svg text{fill:var(--ink);font-size:14px;font-weight:700;paint-order:stroke;stroke:var(--card);stroke-width:4px}
+.hax{position:relative;height:22px;font-size:14px;color:var(--sub)}
+.hax span{position:absolute;transform:translateX(-50%);top:2px}
+</style>
+<section id="s8">
+  <div class="w two">
+    <div>
+      <div class="step">8단계 · 기울기도 흔들린다</div>
+      <h2>선거구 10곳만 조사했다면?</h2>
+      <p>분석팀에 시간이 없어 선거구 <b>10곳</b>만 골라 선을 그었다고 해 봅시다. 「10곳 뽑아 선 긋기」를 몇 번 눌러 보세요. 뽑을 때마다 선의 기울기가 달라집니다. 평균처럼 기울기도 표본에 따라 흔들려요.</p>
+      <p>1,000번을 채우면 기울기가 쌓인 산이 생깁니다. 200곳 전체의 기울기 0.8 둘레에, 100번 중 95번은 대략 <b>0.3~1.2</b> 사이에 떨어져요. 10곳으로 그린 선 하나는 이만큼 흔들리는 선입니다.</p>
+      <p>그럼 "지난 득표율과 이번 득표율은 관계가 없다"는 세계였다면 어땠을까요? 「관계없는 세계」를 누르면, 뽑은 10곳의 이번 득표율을 서로 섞어 같은 일을 합니다. 산이 0 둘레로 옮겨 가고, 기울기가 ±0.8 이상 나오는 일은 1,000번 중 <b>약 20번</b>뿐이에요. 10곳으로 그린 0.8도 우연으로 보기는 어렵습니다.</p>
+      <p>판정은 <a href="https://claude.ai/artifact/59JQXqi5BwbBx8zxwzwDcS">t분포</a> 편의 틀 그대로예요. 기울기의 흔들림을 재는 자가 10곳일 때 약 0.2이니, 기울기 0.8은 자로 <b>4칸</b>입니다. 이 값을 자유도 8(선거구 수 − 2)의 t분포 꼬리에 대 봅니다. 계산은 수식 상자에 있어요.</p>
+      <p class="say">기울기도 표본의 숫자입니다. <mark>흔들리는 폭과 함께</mark> 읽어요.</p>
+    </div>
+    <div class="fig">
+      <div class="row">
+        <button class="btn" type="button" id="d8">10곳 뽑아 선 긋기</button>
+        <button class="btn" type="button" id="f8">1,000번 채우기</button>
+        <button class="btn sec" type="button" id="w8" aria-pressed="false">관계없는 세계</button>
+      </div>
+      <svg class="sc" id="sc8" role="img" aria-label="뽑은 10곳과 그 선"></svg>
+      <div class="figt" style="margin-top:12px" id="t8">뽑을 때마다의 기울기</div>
+      <div class="hb" id="hb8"></div><div class="hax" id="hx8"></div>
+      <div class="stats"><div><span>뽑은 횟수</span><b id="n8">0번</b></div><div><span>이번 기울기</span><b id="b8">–</b></div><div><span id="kl8">0.3~1.2 사이</span><b id="k8">–</b></div></div>
+      <p class="sm" id="bb8" style="margin:0"></p>
+    </div>
+  </div>
+</section>
+
+<style>
+.mis{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.mis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.yn{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.yn button{min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.yn button.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card))}
+.yn button.no{border-color:var(--acc);border-width:3px;background:color-mix(in srgb,var(--acc) 12%,var(--card))}
+</style>
+<section id="s9" class="alt">
+  <div class="w">
+    <div class="step">9단계 · 흔한 오해</div>
+    <h2>맞는 말일까요?</h2>
+    <p>앞 단계에서 다루지 않은 오해 세 가지입니다. 먼저 답해 보고 해설을 열어 보세요.</p>
+    <div class="mis">
+      <div class="card">
+        <h3>"지난 편 자료로 선을 그으면 기울기가 −0.12다. 그러니 폰을 하루 1시간 줄이면 학점이 0.12 오른다."</h3>
+        <div class="yn" data-q><button type="button">맞다</button><button type="button" data-ok="1">아니다</button></div>
+        <div class="ex" hidden>
+          <p><span class="vd"></span>기울기는 <b>비교</b>예요. "하루 1시간 더 쓰는 학생들은 학점이 평균적으로 0.12 낮다"는 뜻이지, 한 학생이 폰을 줄였을 때 일어날 <b>변화</b>가 아닙니다.</p>
+          <p><a href="https://claude.ai/artifact/JQEF7fSddKxit2VdXTRhq4">상관·회귀 ①</a>의 가상 세계는 수면이 사용 시간과 학점을 함께 움직이도록 만들었어요. 그 세계에서 폰을 1시간 줄여도 학점은 그대로입니다. 선은 원인을 모른 채 그려져요.</p>
+        </div>
+      </div>
+      <div class="card">
+        <h3>"R²가 0.64이니, 회귀선은 선거구 100곳 중 64곳의 득표율을 맞힌다."</h3>
+        <div class="yn" data-q><button type="button">맞다</button><button type="button" data-ok="1">아니다</button></div>
+        <div class="ex" hidden>
+          <p><span class="vd"></span>R²는 맞힌 비율이 아니라 <b>줄어든 빗나감의 비율</b>이에요. 정확히 맞힌 선거구는 거의 없습니다.</p>
+          <p>200곳 중 회귀선에서 <b>±1%p 안</b>에 든 선거구는 <b>35곳</b>이에요. 평균 48%로만 예측해도 18곳은 ±1%p 안에 듭니다. 선은 맞히는 곳을 조금 늘리고, 크게 빗나가는 곳을 많이 줄여요. 그게 6단계에서 줄어든 64%입니다.</p>
+        </div>
+      </div>
+      <div class="card">
+        <h3>"예측 띠 밖으로 벗어난 선거구 10곳에는 특별한 사정이 있었을 것이다."</h3>
+        <div class="yn" data-q><button type="button">맞다</button><button type="button" data-ok="1">아니다</button></div>
+        <div class="ex" hidden>
+          <p><span class="vd"></span>이 페이지의 선거구 200곳은 <b>우연만으로</b> 만든 가상 세계예요. 특별한 사정은 하나도 넣지 않았습니다. 그런데도 7단계에서 10곳이 띠 밖으로 나갔죠.</p>
+          <p>95% 띠라면 사정이 없어도 100곳 중 5곳은 벗어나는 게 정상입니다. 많은 곳을 한꺼번에 들여다보면 "이상한 곳"은 반드시 몇 개 나와요. <a href="https://claude.ai/artifact/AFbSj6ZUbQPXcJ89nhsfVu">가설검정 ②</a>의 여러 번 검정과 같은 함정이에요. 사정이 있었는지는 그 선거구를 따로 살펴봐야 압니다.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.sum{margin:0;padding-left:1.2em}.sum li{margin-bottom:8px}
+.cases{display:grid;gap:18px;grid-template-columns:minmax(0,1fr);margin:18px 0}
+@media(min-width:860px){.cases{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.src{font-size:14px;color:var(--sub)}
+.join table{width:100%;border-collapse:collapse;font-size:15px}
+.join th,.join td{border-bottom:2px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
+.join thead th{color:var(--acc)}.join tbody th{white-space:nowrap}
+details.card summary{font-weight:900;font-size:20px;cursor:pointer;min-height:44px;display:flex;align-items:center}
+.fx{display:grid;gap:14px;margin-top:14px}
+.fx div{border:2px solid var(--line);border-radius:14px;padding:12px 14px}
+.fx .k{font-size:15px;color:var(--sub);margin-bottom:6px}
+.fx .m{font-size:19px;line-height:2;font-family:"Times New Roman",serif;overflow-wrap:anywhere}
+.fx button{font:inherit;font-style:italic;min-width:44px;min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;padding:0 8px}
+.fx button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on)}
+#fxo{border-left:5px solid var(--acc);padding:6px 0 6px 14px;margin-top:14px;font-size:16px}
+footer{border-top:2px solid var(--line);padding:28px 0 40px;font-size:14px;color:var(--sub)}
+</style>
+<section id="s10">
+  <div class="w">
+    <div class="step">10단계 · 정리</div>
+    <h2>회귀선은 "같은 자리 사람들의 평균"을 잇는 선입니다</h2>
+    <div class="card">
+      <ol class="sum">
+        <li>빗나간 거리를 제곱해 더한 값이 가장 작은 선이 <b>회귀선</b>입니다(최소제곱법). 평균점을 지나요.</li>
+        <li>회귀선 위의 값은 <b>그 자리 선거구들의 평균</b>이에요. 지난번 70%였던 곳들은 이번에 평균 64%.</li>
+        <li>기울기 0.8 = "10%p 차이가 평균적으로 8%p로 이어진다". 자료가 있는 범위 안에서만 읽습니다.</li>
+        <li>자로 재면 기울기는 <b>r</b>. 1보다 작아서 예측은 평균 쪽으로 당겨져요. 이것이 <mark>회귀라는 이름의 유래</mark>입니다.</li>
+        <li><b>R²</b> = 선 덕분에 줄어든 빗나감의 비율 = r². 이번 자료는 0.64.</li>
+        <li>한 곳의 예측은 범위로 말합니다. 70% 선거구는 52~76%. 기울기도 표본에 따라 흔들리니 흔들림과 함께 읽어요. 기울기는 비교이지 원인이 아닙니다.</li>
+      </ol>
+    </div>
+    <div class="cases">
+      <div class="card join">
+        <span class="tag">두 편을 이으면</span>
+        <h3>같은 점 구름, 두 가지 질문</h3>
+        <table>
+          <thead><tr><th></th><th>① 상관계수 r</th><th>② 회귀선</th></tr></thead>
+          <tbody>
+            <tr><th>묻는 것</th><td>얼마나 함께 움직이나</td><td>하나로 다른 하나를 얼마나 예측하나</td></tr>
+            <tr><th>방향</th><td>두 숫자를 바꿔도 같다</td><td>무엇으로 무엇을 예측하느냐에 따라 선이 다르다</td></tr>
+            <tr><th>단위</th><td>없음 (−1~+1)</td><td>있음 (%p당 %p)</td></tr>
+            <tr><th>사례</th><td>폰 시간과 학점, r −0.40</td><td>지난번과 이번 득표율, 기울기 0.80</td></tr>
+          </tbody>
+        </table>
+        <p style="margin:12px 0 0">두 편은 <b>자</b>로 이어집니다. 두 숫자를 표준편차 자로 재면 회귀선의 기울기가 곧 r이고, 선이 설명하는 몫은 r²예요. 상관은 원인이 아니라는 경고는 회귀선에도 그대로 적용됩니다. <a href="https://claude.ai/artifact/JQEF7fSddKxit2VdXTRhq4">상관·회귀 ① 다시 보기</a></p>
+      </div>
+      <div class="card">
+        <span class="tag">실제 사례 · 1986년 미국 대법원</span>
+        <h3>회귀분석이 법정 증거가 되다</h3>
+        <p>미국 노스캐롤라이나주 농업 지도 기관의 흑인 직원들은 같은 일을 하는 백인 직원보다 임금이 낮다며 소송을 냈습니다. 원고 측은 인종과 함께 학력, 근속 기간, 직위를 넣은 회귀분석을 내놓았고, 같은 조건이면 흑인 직원의 임금이 뚜렷하게 낮다는 결과를 보였어요.</p>
+        <p>항소법원은 임금에 영향을 줄 다른 요인이 빠졌다며 이 분석을 받아들이지 않았습니다. 대법원은 판단을 뒤집었어요. 생각할 수 있는 모든 요인을 넣지 않았다고 해서 회귀분석을 증거에서 뺄 수는 없고, 빠진 요인은 증거의 무게에 영향을 줄 뿐이라고 했습니다. 이 사건처럼 숫자 여러 개를 함께 넣는 회귀분석(다중회귀)은 별도 주제로 다룹니다.</p>
+        <p class="src">출처: <i>Bazemore v. Friday</i>, 478 U.S. 385 (1986), 미국 연방대법원 판결.</p>
+      </div>
+    </div>
+
+    <details class="card">
+      <summary>수식으로 번역하면</summary>
+      <p class="sm">기호를 누르면 본문의 어느 숫자인지 알려 드려요. 숫자는 본문과 같은 설명용 가상 수치입니다.</p>
+      <div class="fx">
+        <div><div class="k">2·4·5단계 · 회귀선의 기울기와 절편</div>
+          <div class="m"><button type="button" data-x="b">b</button> = <button type="button" data-x="r">r</button> × <button type="button" data-x="sy">s<sub>y</sub></button> ÷ <button type="button" data-x="sx">s<sub>x</sub></button> = 0.8 × 10 ÷ 10 = 0.8<br><button type="button" data-x="a">a</button> = <button type="button" data-x="yb">ȳ</button> − b × <button type="button" data-x="xb">x̄</button> = 48 − 0.8 × 50 = 8</div></div>
+        <div><div class="k">4단계 · 예측</div>
+          <div class="m"><button type="button" data-x="yh">ŷ</button> = a + b × x = 8 + 0.8 × 70 = 64,  8 + 0.8 × 30 = 32<br>같은 값: 48 + 0.8 × (70 − 50) = 48 + 16 = 64</div></div>
+        <div><div class="k">2·6단계 · 빗나감 제곱 합과 R²</div>
+          <div class="m">Σ (y − <button type="button" data-x="yh">ŷ</button>)²: 회귀선 7,164, 기울기 1 선 7,961, 평균선 19,900<br><button type="button" data-x="r2">R²</button> = 1 − 7,164 ÷ 19,900 ≈ 0.64 = 0.8²<br>지난 편: (−0.40)² = 0.16</div></div>
+        <div><div class="k">7단계 · 빗나감의 자와 예측 띠</div>
+          <div class="m"><button type="button" data-x="se">s<sub>e</sub></button> = 10 × √(1 − 0.64) = 10 × 0.6 = 6<br>64 ± 1.96 × 6 = 64 ± 11.8 → 약 52~76%</div></div>
+        <div><div class="k">8단계 · 10곳으로 그린 기울기의 판정</div>
+          <div class="m">기울기의 자 ≈ <button type="button" data-x="se">s<sub>e</sub></button> ÷ (<button type="button" data-x="sx">s<sub>x</sub></button> × √(<button type="button" data-x="n">n</button> − 1)) = 6 ÷ (10 × 3) = 0.2<br><button type="button" data-x="t">t</button> = 0.8 ÷ 0.2 = 4, 자유도 10 − 2 = 8 → 양쪽 꼬리 ≈ 0.004</div></div>
+        <div><div class="k">9단계 · 지난 편 자료의 기울기</div>
+          <div class="m"><button type="button" data-x="b">b</button> = −0.40 × 0.43 ÷ 1.46 ≈ −0.12 (학점 / 1시간)</div></div>
+      </div>
+      <div id="fxo" aria-live="polite">기호를 눌러 보세요.</div>
+    </details>
+  </div>
+</section>
+
+<footer>
+  <div class="w">이 페이지의 방송사, A당, 선거구 200곳의 득표율은 모두 설명용 가상 수치입니다. 두 선거 모두 평균은 50%와 48%, 표준편차는 10%p, 상관은 0.8이 되도록 만들었고, 득표율은 0~100% 범위를 넘지 않습니다. 3단계의 20만 곳과 8단계의 모의실험은 같은 조건으로 페이지가 직접 돌립니다. 실제 사례 카드만 출처가 있는 실제 기록입니다.<br>문과를 위한 확률·통계 · 20. 상관·회귀 ② 선 하나로 예측하기</div>
+</footer>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const fmt=n=>n.toLocaleString('ko-KR');
+const D=[[47.5,47.11],[65.15,59.15],[31.99,33.22],[72.59,76.74],[45.9,45.11],[44.45,36.62],[55.34,56.71],[49.07,50.52],[36.02,36.58],[56.88,54.4],[47.49,43.15],[53.11,54.82],[49.79,50.37],[43.12,42.25],[62.46,59.16],[37.54,42.19],[55.81,51.77],[43.99,31.03],[34.85,39.44],[32.14,37.9],[34.09,41.4],[68.92,74.28],[54.68,45.64],[55.39,51.47],[40.12,40.95],[52.13,43.57],[52.63,49.45],[59.87,61.55],[41.16,31.58],[49.09,47.57],[44.7,51.47],[45.71,48.26],[51.73,50.43],[52.38,38.53],[54.77,52.53],[41.22,37.01],[47.94,52.82],[45.33,45.07],[46.9,42.61],[50.01,49.43],[68.54,62.9],[63.72,56.78],[45.84,47.11],[68.03,61.89],[73.33,63.31],[56.41,43.57],[53.89,41.73],[44.22,51.83],[42.67,44.08],[49.61,37.63],[48.31,45.72],[56.31,63.65],[48.66,42.26],[38.22,39.65],[53.02,50.62],[48.2,48.08],[63.99,59.78],[53.77,48.63],[43.27,51.15],[44.84,43.87],[40.27,43.93],[70.08,67.27],[40.14,37.99],[52.09,54.65],[46.63,40.78],[52.99,61.22],[62.81,61.05],[56.43,47.98],[47.02,43.58],[40.09,38.84],[63.07,64.86],[59.82,60.46],[51.71,49.5],[46.9,41.4],[37.43,50.05],[40.03,49.97],[34.9,48.57],[41.59,36.07],[54.65,43.68],[56.63,58.47],[53.27,52.41],[43.98,54.6],[42.33,41.38],[58.13,44.48],[41.68,43.44],[55.94,39.6],[37.05,40.24],[54.42,46.92],[64.61,60.05],[30.1,32.97],[41.84,37.08],[54,47.24],[44.27,52.23],[71.57,61.82],[59.43,58.63],[59.91,52.51],[67.54,65.55],[56.56,62.54],[53.59,49.73],[59.58,54],[51.07,55.42],[51.78,47.83],[54.53,48.13],[51.21,38.9],[56.87,50.56],[45.6,45.17],[46.38,41.38],[51.93,49.16],[32.24,32.15],[39.37,43.1],[52.87,42],[46.66,36.36],[58.51,50.72],[47.35,45.03],[57.84,46.33],[47.25,35.94],[53.88,53.13],[57.36,56.91],[47.98,48.08],[34.63,38.72],[45.19,41.12],[32.98,24.52],[52.71,44.87],[49.67,51.1],[41.38,36.64],[50.93,45.5],[71.72,57.77],[51.37,51.28],[50.89,59.06],[48.48,58.81],[49.34,44.11],[45.68,43.68],[53.91,50.25],[60.76,62.17],[47.66,51.51],[48.04,38.9],[42.62,45.18],[47.52,50.51],[48.6,36.52],[61.95,63.72],[51.39,52.19],[44.19,32.14],[43.55,38.41],[62.11,60.55],[57.09,53.37],[62.91,57.49],[30.85,31.04],[37.77,31.79],[58.4,49.44],[56.83,51.82],[48.39,51.66],[46.92,51.98],[45.27,51.58],[59.97,49.11],[42.01,55.67],[37.69,43.21],[48.84,37.37],[59.54,53.28],[77.18,72.05],[29.48,21.63],[53.5,37.95],[66.95,64.65],[57.37,61.53],[24.83,20.62],[46.54,44.82],[25.66,34.22],[70.95,64.89],[51.78,46.87],[46.73,40.57],[33.57,48.4],[29.95,33.76],[38.38,47.4],[31.8,23.96],[51.02,45.86],[52.38,35.8],[68.04,62.93],[43.29,37],[53.26,48.96],[60.37,64.52],[53.98,44.5],[43.94,45.41],[49.84,46.24],[40.8,48.56],[71.91,71.73],[46.1,45.03],[30.83,25.6],[50.25,57.37],[46.6,55.1],[53.38,55.26],[53.2,52.19],[62.22,50.88],[46.24,38.95],[49.65,42.62],[43.78,47.63],[49.12,48.92],[57.7,57.52],[53.27,42.51],[33.41,30.59],[52.04,50.61],[54.33,64.25]];
+const mean=a=>a.reduce((s,v)=>s+v,0)/a.length;
+function fit(P){const mx=mean(P.map(d=>d[0])),my=mean(P.map(d=>d[1]));let a=0,b=0,c=0;for(const[x,y]of P){a+=(x-mx)*(y-my);b+=(x-mx)**2;c+=(y-my)**2}const sl=a/b;return {mx,my,sl,ic:my-sl*mx,r:a/Math.sqrt(b*c)}}
+const F=fit(D),PR=x=>F.ic+F.sl*x;
+const SSE=(f)=>D.reduce((s,[x,y])=>s+(y-f(x))**2,0),BEST=SSE(PR);
+
+function scat(svg,o){
+  const W=svg.clientWidth||340,H=o.H||Math.round(Math.min(400,Math.max(260,W*.74))),L=42,R=14,T=30,B=40;
+  const X=v=>L+(v-o.xr[0])/(o.xr[1]-o.xr[0])*(W-L-R),Y=v=>T+(o.yr[1]-v)/(o.yr[1]-o.yr[0])*(H-T-B);
+  let s='<defs><clipPath id="cp'+svg.id+'"><rect x="'+L+'" y="'+T+'" width="'+(W-L-R)+'" height="'+(H-T-B)+'"/></clipPath></defs>';
+  for(const v of o.xt)s+=`<line class="gd" x1="${X(v)}" x2="${X(v)}" y1="${T}" y2="${H-B}"/><text x="${X(v)}" y="${H-B+18}" text-anchor="middle">${o.xf?o.xf(v):v}</text>`;
+  for(const v of o.yt)s+=`<line class="gd" x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${L-6}" y="${Y(v)+5}" text-anchor="end">${o.yf?o.yf(v):v}</text>`;
+  s+=`<text x="${W-R}" y="${H-4}" text-anchor="end">${o.xl}</text><text x="4" y="16">${o.yl}</text>`;
+  s+=`<g clip-path="url(#cp${svg.id})">`+(o.mid?o.mid(X,Y,W,H):'');
+  for(const p of o.pts){const x=X(p.x),y=Y(p.y),r=p.r||3.6,c=p.c||'g';
+    s+=p.s==='s'?`<rect class="pt ${c}" x="${x-r}" y="${y-r}" width="${2*r}" height="${2*r}"/>`:`<circle class="pt ${c}" cx="${x}" cy="${y}" r="${r}"/>`}
+  s+=(o.top?o.top(X,Y,W,H):'')+'</g>'+(o.lab?o.lab(X,Y,W,H):'');
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('height',H);svg.innerHTML=s;return {X,Y}}
+const AX={xr:[15,85],yr:[15,85],xt:[20,30,40,50,60,70,80],yt:[20,30,40,50,60,70,80],xl:'지난 득표율 (%) →',yl:'이번 득표율 (%) ↑'};
+const ln=(X,Y,f,c,x0=15,x1=85)=>`<line class="${c}" x1="${X(x0)}" y1="${Y(f(x0))}" x2="${X(x1)}" y2="${Y(f(x1))}"/>`;
+const PTS=c=>D.map(([x,y])=>({x,y,c}));
+
+/* 1 */
+function d1(){scat($('#sc1'),{...AX,H:Math.round(Math.min(300,Math.max(240,($('#sc1').clientWidth||320)*.66))),pts:PTS('a')})}
+
+/* 2 */
+let sq2=false;
+function d2(){const s=+$('#sl2').value,h=+$('#ht2').value,f=x=>h+s*(x-50),e=SSE(f);
+  scat($('#sc2'),{...AX,pts:PTS('a'),
+    mid:(X,Y)=>{let o='';for(const[x,y]of D){const d=y-f(x);if(sq2){const side=Math.abs(Y(y)-Y(f(x)));o+=`<rect class="sq" x="${d>0?X(x):X(x)-side}" y="${Math.min(Y(y),Y(f(x)))}" width="${side}" height="${side}"/>`}o+=`<line class="rs" x1="${X(x)}" x2="${X(x)}" y1="${Y(y)}" y2="${Y(f(x))}"/>`}return o},
+    top:(X,Y)=>ln(X,Y,PR,'fl')+ln(X,Y,f,'ul')});
+  $('#vs2').textContent=s.toFixed(2);$('#vh2').textContent=h.toFixed(1)+'%';$('#e2').textContent=fmt(Math.round(e));
+  const d=(e/BEST-1)*100;$('#c2').textContent=d<.5?'가장 잘 맞음':'+'+Math.round(d)+'%'}
+$('#sl2').oninput=d2;$('#ht2').oninput=d2;
+$('#bst2').onclick=()=>{$('#sl2').value=0.8;$('#ht2').value=48;d2()};
+$('#sq2').onclick=()=>{sq2=!sq2;$('#sq2').setAttribute('aria-pressed',sq2);d2()};
+
+/* 3 */
+let bn3=false,st3=false;
+const BINS=[];for(let lo=20;lo<80;lo+=5){const B=D.filter(([x])=>x>=lo&&x<lo+5);if(B.length>=3)BINS.push({x:lo+2.5,y:mean(B.map(d=>d[1])),n:B.length})}
+const NEAR=D.filter(([x])=>x>=67.5&&x<72.5);
+function d3(){scat($('#sc3'),{...AX,pts:D.map(([x,y])=>({x,y,c:st3&&x>=67.5&&x<72.5?'a':(st3?'g':'a'),r:st3&&x>=67.5&&x<72.5?5:3.6})),
+  mid:(X,Y,W,H)=>(st3?`<rect class="strip" x="${X(67.5)}" y="30" width="${X(72.5)-X(67.5)}" height="${H-70}"/>`:'')+(bn3?BINS.map(b=>`<rect x="${X(b.x-2.5)}" y="30" width="${X(b.x+2.5)-X(b.x-2.5)}" height="${H-70}" fill="none" stroke="var(--line)" stroke-dasharray="3 3"/>`).join(''):''),
+  top:(X,Y)=>ln(X,Y,PR,'fl')+(bn3?BINS.map(b=>`<circle class="mm" cx="${X(b.x)}" cy="${Y(b.y)}" r="6"/>`).join(''):''),
+  lab:(X,Y)=>st3?`<text class="lb" x="${X(67)}" y="${Y(mean(NEAR.map(d=>d[1])))+5}" text-anchor="end">10곳 평균 ${mean(NEAR.map(d=>d[1])).toFixed(1)}%</text>`:''});
+  $('#bn3').setAttribute('aria-pressed',bn3);$('#st3').setAttribute('aria-pressed',st3)}
+$('#bn3').onclick=()=>{bn3=!bn3;d3()};$('#st3').onclick=()=>{st3=!st3;d3()};
+
+/* 4 */
+function d4(){const x=+$('#x4').value,y=PR(x);
+  scat($('#sc4'),{...AX,pts:PTS('g'),top:(X,Y)=>ln(X,Y,PR,'fl')+`<line class="dl" x1="${X(x)}" x2="${X(x)}" y1="${Y(15)}" y2="${Y(y)}"/><line class="dl" x1="${X(15)}" x2="${X(x)}" y1="${Y(y)}" y2="${Y(y)}"/><circle class="mm" cx="${X(50)}" cy="${Y(48)}" r="5"/><circle cx="${X(x)}" cy="${Y(y)}" r="7" fill="var(--acc)" stroke="var(--card)" stroke-width="2"/>`,
+    lab:(X,Y)=>`<text class="lb" x="${X(50)+8}" y="${Y(48)+20}">평균점 (50, 48)</text>`});
+  $('#vx4').textContent=x+'%';$('#y4').textContent=Math.round(y)+'%';
+  const d=x-50;$('#f4').textContent=`48 ${d>=0?'+':'−'} ${Math.abs(d)} × 0.8 = 48 ${d>=0?'+':'−'} ${(Math.abs(d)*.8).toFixed(1)} ≈ ${y.toFixed(1)}%`}
+$('#x4').oninput=d4;
+
+/* 5: 자 단위 */
+function mb(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const rb=mb(11),nr=()=>{let u=0;while(!u)u=rb();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*rb())};
+const sdv=a=>{const m=mean(a);return Math.sqrt(a.reduce((s,v)=>s+(v-m)**2,0)/(a.length-1))};
+const stdz=a=>{const m=mean(a),s=sdv(a);return a.map(v=>(v-m)/s)};
+const Z1=D.map(d=>(d[0]-F.mx)/sdv(D.map(e=>e[0])));let Z2=stdz(Array.from({length:200},nr));
+{const c=Z1.reduce((s,v,i)=>s+v*Z2[i],0)/Z1.reduce((s,v)=>s+v*v,0);Z2=stdz(Z2.map((v,i)=>v-c*Z1[i]))}
+const R5=[.5,.8,.95];let r5=.8,rv5=false;
+$('#r5').innerHTML='<span class="sm" style="font-weight:700">r 바꿔 보기</span>'+R5.map(v=>`<button class="btn sec" type="button" data-r="${v}">${v===.8?'0.8 (우리 자료)':v}</button>`).join('');
+function d5(){const P=Z1.map((z,i)=>({x:z,y:r5*z+Math.sqrt(1-r5*r5)*Z2[i]}));
+  scat($('#sc5'),{xr:[-3,3],yr:[-3,3],xt:[-3,-2,-1,0,1,2,3],yt:[-3,-2,-1,0,1,2,3],xf:v=>v<0?'−'+(-v):v,yf:v=>v<0?'−'+(-v):v,xl:'지난 득표율, 자로 몇 칸 →',yl:'이번 득표율, 자로 몇 칸 ↑',
+    pts:P.map(p=>({x:p.x,y:p.y,c:'g',r:3.2})),
+    top:(X,Y)=>`<line class="dl" x1="${X(-3)}" y1="${Y(-3)}" x2="${X(3)}" y2="${Y(3)}"/>`+(rv5?`<line class="pl" x1="${X(-3)}" y1="${Y(-3/r5)}" x2="${X(3)}" y2="${Y(3/r5)}"/>`:'')+`<line class="fl" x1="${X(-3)}" y1="${Y(-3*r5)}" x2="${X(3)}" y2="${Y(3*r5)}"/>`,
+    lab:(X,Y)=>`<text class="la" x="${X(2.9)}" y="${Y(2.9*r5)+22}" text-anchor="end">기울기 ${r5}</text><text class="lb" x="${X(-1.3)+6}" y="${Y(-1.3)+22}">기울기 1</text>`});
+  $('#t5').textContent=r5===.8?'우리 자료를 자로 다시 잰 그림이에요. 지난번 자 2칸(70%)이던 선거구는 이번에 평균 1.6칸(64%)입니다.':`상관이 ${r5}인 설명용 점 구름이에요. 회귀선의 기울기가 정확히 ${r5}입니다.`;
+  for(const b of $$('#r5 [data-r]'))b.setAttribute('aria-pressed',+b.dataset.r===r5);$('#rv5').setAttribute('aria-pressed',rv5);$('#lg5').hidden=!rv5}
+$('#r5').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;r5=+b.dataset.r;d5()};$('#rv5').onclick=()=>{rv5=!rv5;d5()};
+
+/* 6 */
+let m6=0;const SST=SSE(()=>F.my);
+function d6(){const f=m6?PR:()=>F.my;
+  scat($('#sc6'),{...AX,pts:PTS('a'),mid:(X,Y)=>D.map(([x,y])=>`<line class="rs" x1="${X(x)}" x2="${X(x)}" y1="${Y(y)}" y2="${Y(f(x))}"/>`).join(''),top:(X,Y)=>ln(X,Y,f,m6?'fl':'ul')});
+  const ex=BEST/SST;
+  $('#dc6').innerHTML=`<div><span>평균으로만</span><div class="tr"><i class="r" style="width:100%">19,900</i></div></div>`+
+    `<div><span>${m6?'회귀선으로':'회귀선으로 (?)'}</span><div class="tr">${m6?`<i class="a" style="width:${(1-ex)*100}%">줄어든 ${Math.round((1-ex)*100)}%</i><i class="r" style="width:${ex*100}%">${fmt(Math.round(BEST))}</i>`:'<i style="width:100%;color:var(--sub)">「회귀선으로 예측」을 눌러 보세요</i>'}</div></div>`;
+  $('#m6a').setAttribute('aria-pressed',!m6);$('#m6b').setAttribute('aria-pressed',!!m6)}
+$('#m6a').onclick=()=>{m6=0;d6()};$('#m6b').onclick=()=>{m6=1;d6()};
+
+/* 7 */
+let b7=false;const SE=Math.sqrt(BEST/198),HW=1.96*6;
+const OUT=D.map(([x,y])=>Math.abs(y-PR(x))>HW);
+function d7(){scat($('#sc7'),{...AX,pts:D.map(([x,y],i)=>({x,y,c:b7&&OUT[i]?'a':(b7?'g':'a'),s:b7&&OUT[i]?'s':'c',r:b7&&OUT[i]?5:3.6})),
+  mid:(X,Y)=>b7?`<path class="band" d="M${X(15)} ${Y(PR(15)+HW)}L${X(85)} ${Y(PR(85)+HW)}L${X(85)} ${Y(PR(85)-HW)}L${X(15)} ${Y(PR(15)-HW)}Z"/>`:'',
+  top:(X,Y)=>ln(X,Y,PR,'fl')+(b7?`<line class="dl" x1="${X(70)}" x2="${X(70)}" y1="${Y(PR(70)+HW)}" y2="${Y(PR(70)-HW)}"/>`:''),
+  lab:(X,Y)=>b7?`<text class="lb" x="${X(70)-8}" y="${Y(PR(70)+HW)-6}" text-anchor="end">70% → 52~76%</text>`:''});
+  $('#o7').textContent=b7?OUT.filter(Boolean).length+'곳 / 200곳':'–';$('#b7').setAttribute('aria-pressed',b7)}
+$('#b7').onclick=()=>{b7=!b7;d7()};
+
+/* 8 */
+const pick=(n,N,R)=>{const a=[...Array(N).keys()];for(let i=0;i<n;i++){const j=i+Math.floor(R()*(N-i));[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,n)};
+function draw10(w,R){const id=pick(10,200,R),P=id.map(i=>D[i].slice());if(w){const ys=P.map(p=>p[1]);for(let i=9;i>0;i--){const j=Math.floor(R()*(i+1));[ys[i],ys[j]]=[ys[j],ys[i]]}P.forEach((p,i)=>p[1]=ys[i])}return {P,f:fit(P)}}
+let w8=false;const RUN={0:[],1:[]},LAST={0:null,1:null};
+function add8(n){let r;for(let i=0;i<n;i++){r=draw10(w8,Math.random);RUN[+w8].push(r.f.sl)}LAST[+w8]=r}
+const inR=v=>w8?Math.abs(v)>=.8:v>=.3&&v<=1.2;
+function d8(){const L=LAST[+w8],runs=RUN[+w8];
+  scat($('#sc8'),{...AX,H:Math.round(Math.min(320,Math.max(240,($('#sc8').clientWidth||320)*.62))),pts:[...D.map(([x,y])=>({x,y,c:'g',r:2.6})),...(L?L.P.map(([x,y])=>({x,y,c:'a',r:5.5})):[])],
+    top:(X,Y)=>ln(X,Y,PR,'dl')+(L?ln(X,Y,x=>L.f.ic+L.f.sl*x,'fl'):''),
+    lab:(X,Y)=>L?`<text class="la" x="${X(84)}" y="${Y(L.f.ic+L.f.sl*84)+(L.f.sl>.8?22:-10)}" text-anchor="end">10곳의 선 ${L.f.sl.toFixed(2)}</text>`:''});
+  const lo=-1.5,hi=2.5,NB=40,bw=(hi-lo)/NB,cols=Array.from({length:NB},()=>[]);
+  runs.forEach((v,i)=>cols[Math.max(0,Math.min(NB-1,Math.floor((v-lo)/bw)))].push(i));
+  const mx=Math.max(25,...cols.map(c=>c.length)),h=Math.min(7,150/mx),el=$('#hb8');el.className='hb'+(h<4?' thin':'');
+  const xp=v=>(v-lo)/(hi-lo)*100;
+  el.innerHTML=cols.map(c=>'<div>'+c.map(i=>`<i class="${i===runs.length-1?'nw':inR(runs[i])?'t':''}" style="height:${h}px"></i>`).join('')+'</div>').join('')+
+    `<svg aria-hidden="true">${w8?`<line x1="${xp(.8)}%" x2="${xp(.8)}%" y1="0" y2="100%"/><line x1="${xp(-.8)}%" x2="${xp(-.8)}%" y1="0" y2="100%"/><text x="${xp(.8)+1}%" y="14">±0.8</text>`:`<line x1="${xp(.8)}%" x2="${xp(.8)}%" y1="0" y2="100%"/><text x="${xp(.8)+1}%" y="14">200곳 0.8</text>`}</svg>`;
+  $('#hx8').innerHTML=[-1,0,1,2].map(v=>`<span style="left:${xp(v)}%">${v<0?'−'+(-v):v}</span>`).join('');
+  $('#t8').textContent=w8?'관계없는 세계에서 뽑을 때마다의 기울기':'뽑을 때마다의 기울기';
+  $('#n8').textContent=fmt(runs.length)+'번';$('#b8').textContent=L?L.f.sl.toFixed(2):'–';
+  $('#kl8').textContent=w8?'±0.8 이상 (칠한 꼬리)':'0.3~1.2 사이 (칠한 막대)';$('#k8').textContent=runs.length?fmt(runs.filter(inR).length)+'번':'–';
+  $('#w8').setAttribute('aria-pressed',w8)}
+$('#d8').onclick=()=>{add8(1);d8()};$('#f8').onclick=()=>{const k=1000-RUN[+w8].length;add8(k>0?k:1000);d8()};
+$('#w8').onclick=()=>{w8=!w8;d8()};
+
+/* 예측·오해 카드 */
+for(const q of $$('[data-q]'))q.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  for(const x of q.children)x.className='';const ok=!!b.dataset.ok;b.className=ok?'ok':'no';
+  const ex=q.nextElementSibling;ex.hidden=false;
+  if(q.id==='pred'){ex.querySelector('.ft').textContent=b.dataset.fb;if(!ok)for(const x of q.children)if(x.dataset.ok)x.className='ok';return}
+  const vd=ex.querySelector('.vd');vd.className='vd '+(ok?'y':'n');vd.textContent=ok?'맞아요.':'다시 볼까요?';
+  if(!ok)for(const x of q.children)if(x.dataset.ok)x.className='ok'});
+
+/* 수식 상자 */
+const FX={b:'b는 회귀선의 기울기예요. 2단계에서 「가장 잘 맞는 선」이 찾은 0.80, 9단계 첫 카드에서는 지난 편 자료의 −0.12입니다.',
+a:'a는 절편, 지난번 0%인 자리에서 선의 높이 8%예요. 4단계에서 본 것처럼 자료 밖이라 그대로 읽지 않습니다.',
+r:'r은 두 득표율의 상관계수 0.8이에요. 5단계에서 자로 잰 회귀선의 기울기입니다.',
+sx:'sₓ는 지난 득표율의 표준편차 10%p예요.',sy:'s_y는 이번 득표율의 표준편차 10%p예요.',
+xb:'x̄는 지난 득표율의 평균 50%, 4단계의 평균점 가로 자리예요.',yb:'ȳ는 이번 득표율의 평균 48%, 평균점 세로 자리예요.',
+yh:'ŷ(와이 햇)은 회귀선이 말하는 예측값이에요. 4단계 슬라이더에서 70%를 고르면 64%입니다.',
+r2:'R²는 6단계에서 회귀선 덕분에 줄어든 빗나감의 비율 0.64예요.',
+se:'s_e는 회귀선에서 빗나간 거리들의 표준편차 6%p, 7단계 예측 띠를 만든 자예요.',
+n:'n은 선거구 수예요. 8단계의 작은 조사에서는 10곳입니다.',
+t:'t는 기울기를 기울기의 자로 잰 칸 수예요. 8단계에서 0.8 ÷ 0.2 = 4칸이었습니다.'};
+for(const b of $$('.fx button'))b.onclick=()=>{for(const x of $$('.fx button'))x.setAttribute('aria-pressed',x.dataset.x===b.dataset.x);$('#fxo').textContent=FX[b.dataset.x]};
+
+const all=()=>{d1();d2();d3();d4();d5();d6();d7();d8()};all();
+let rt,lw=document.body.clientWidth;const ro=new ResizeObserver(()=>{const w=document.body.clientWidth;if(w===lw)return;lw=w;clearTimeout(rt);rt=setTimeout(all,120)});ro.observe(document.body);
+
+/* 같은 조건으로 돌린 숫자 */
+setTimeout(()=>{
+  let s=0,k=0;for(let i=0;i<2e5;i++){let u=0;while(!u)u=Math.random();const z=Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*Math.random());const x=50+10*z;if(x>=69&&x<71){let v=0;while(!v)v=Math.random();const z2=Math.sqrt(-2*Math.log(v))*Math.cos(2*Math.PI*Math.random());s+=48+10*(.8*z+.6*z2);k++}}
+  $('#v3').textContent='약 '+(s/k).toFixed(0)+'%';
+  const R=50000;let a=0,c=0;for(let r=0;r<R;r++){const b1=draw10(false,Math.random).f.sl;if(b1>=.3&&b1<=1.2)a++;const b2=draw10(true,Math.random).f.sl;if(Math.abs(b2)>=.8)c++}
+  $('#bb8').textContent=`페이지가 같은 방식으로 5만 번씩 뽑아 1,000번 기준으로 환산하면: 기울기가 0.3~1.2 사이 약 ${fmt(Math.round(a/R*1000))}번, 관계없는 세계에서 ±0.8 이상 약 ${fmt(Math.round(c/R*1000))}번.`},900);
+}
+</script>
+</body>
+</html>

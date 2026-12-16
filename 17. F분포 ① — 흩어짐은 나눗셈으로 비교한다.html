@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>17. F분포 ① — 흩어짐은 나눗셈으로 비교한다</title>
+<meta name="claude:search" content="두 집단의 흩어짐(분산)을 비교하는 F분포와 F검정을 문과 성인 눈높이로 풀어 주는 인터랙티브 학습 페이지입니다. 형량 기준표 도입 전후 판결 10건씩의 표준편차 9개월과 6개월을 두고, 흩어짐이 같은 세계에서 판결을 직접 뽑아 표준편차 비율과 분산의 비(F)를 벽돌 막대로 쌓고, 양쪽 꼬리로 p값을 읽습니다. 판결 수 칩, F곡선 겹치기, 판별 카드와 흔한 오해 카드가 있습니다. 분산비 검정, 등분산 검정 인터랙티브 교재에 해당합니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121419);--ink:light-dark(#171a22,#eef0f5);--sub:light-dark(#5b6273,#a5acbc);--line:light-dark(#dfe2ea,#2c313e);--card:light-dark(#ffffff,#1a1d25);--acc:light-dark(#8a3fd1,#b98cff);--pair:#e8a317;--hl:#ffd54a;--ok:light-dark(#2a8a57,#4cc27e);--tint:light-dark(color-mix(in srgb,#8a3fd1 6%,#fff),color-mix(in srgb,#b98cff 8%,#121419));--band:light-dark(#8a3fd1,#5a2596);--on:light-dark(#fff,#171a22);--soft:light-dark(#c9cdd8,#4a5163)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all;overflow-x:clip}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+.w{max-width:1120px;margin:0 auto;padding:0 18px}
+section{padding:60px 0}section.alt{background:var(--tint)}
+h1,h2,h3{font-weight:900;line-height:1.2;margin:0 0 .5em}
+h2{font-size:clamp(27px,4.6vw,40px)}h3{font-size:21px;line-height:1.4}
+p{max-width:40em;margin:0 0 1em}small,.sm{font-size:14px;color:var(--sub)}
+.step{color:var(--acc);font-size:15px;font-weight:700;margin-bottom:6px}
+mark{background:linear-gradient(transparent 60%,var(--hl) 60%);color:inherit}
+.say{border-left:5px solid var(--acc);padding:6px 0 6px 16px;margin:18px 0;font-weight:500;max-width:40em}
+.card,.fig{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:20px}
+.btn{min-height:44px;border-radius:12px;padding:6px 16px;font:inherit;font-size:16px;font-weight:700;border:2px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+.btn.sec{background:transparent;color:var(--ink)}
+.btn[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
+.big{font-size:clamp(46px,8vw,56px);font-weight:900;color:var(--acc);line-height:1}
+.two{display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}}
+.choice{display:grid;gap:10px;margin:12px 0}
+.choice button{text-align:left;min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:16px;padding:10px 14px;cursor:pointer}
+.choice button.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card))}
+.choice button.no{border-color:var(--acc);border-width:3px;background:color-mix(in srgb,var(--acc) 12%,var(--card))}
+.ex p:last-child{margin-bottom:0}.vd{margin-right:4px}.vd.y{color:var(--ok)}.vd.n{color:var(--acc)}
+.stats{display:flex;flex-wrap:wrap;gap:14px 26px;margin:14px 0}
+.stats div{display:grid}.stats span{font-size:14px;color:var(--sub)}.stats b{font-size:26px;font-weight:900}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;font-size:14px}
+.chips span{border:2px solid var(--line);border-radius:999px;padding:3px 12px;display:inline-flex;align-items:center;gap:6px}
+.sw{width:12px;height:12px;display:inline-block;background:var(--soft);border-radius:3px}
+.sw.c{background:var(--acc);border-radius:50%}.sw.s{background:var(--pair);border-radius:2px}.sw.t{background:var(--acc)}.sw.k{background:var(--ink)}
+.figt{font-weight:700;font-size:15px;margin-bottom:6px}
+a{color:var(--acc);font-weight:700}
+:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+.board{position:relative;height:170px;margin:4px 0 0}
+.board .lab{position:absolute;left:0;font-size:14px;font-weight:700;color:var(--sub)}
+.board .bd{position:absolute;height:40px;margin-top:-20px;border-radius:10px;transition:left .6s,width .6s;background:color-mix(in srgb,var(--acc) 16%,transparent);border:2px dashed var(--acc)}
+.board .bd.s{background:color-mix(in srgb,var(--pair) 18%,transparent);border-color:var(--pair)}
+.board .d{position:absolute;width:16px;height:16px;margin:-8px 0 0 -8px;transition:left .6s,top .6s;border:2px solid var(--card)}
+.board .d.c{background:var(--acc);border-radius:50%}.board .d.s{background:var(--pair);border-radius:3px}
+.axis{position:relative;height:26px;font-size:14px;color:var(--sub);border-top:2px solid var(--line)}
+.axis span{position:absolute;transform:translateX(-50%);top:3px;white-space:nowrap}
+.bk{position:relative;height:220px;border-bottom:2px solid var(--line);margin-top:24px}
+.bk .cols{position:absolute;inset:0;display:flex;align-items:flex-end;gap:1px}
+.bk .cols>div{flex:1;height:100%;display:flex;flex-direction:column-reverse}
+.bk .cols i{display:block;background:var(--soft);border-top:1px solid var(--card)}
+.bk .cols.thin i{border-top:0}
+.bk .cols i.tl{background:var(--acc)}.bk .cols i.nw{background:var(--ink)}
+.bk .empty{position:absolute;inset:0;display:grid;place-items:center;font-size:15px;color:var(--sub);text-align:center;padding:10px}
+svg.ov{position:absolute;inset:-24px 0 0 0;width:100%;height:calc(100% + 24px);pointer-events:none;overflow:visible}
+.ov .obs{stroke:var(--ink);stroke-width:2.5;stroke-dasharray:6 4}.ov text{fill:var(--ink);font-size:14px;font-weight:700;paint-order:stroke;stroke:var(--card);stroke-width:4px}
+.ov .tru{stroke:var(--acc);stroke-width:2.5}
+.ov .cv{fill:none;stroke:var(--ink);stroke-width:2.5;stroke-dasharray:3 3}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--band);color:#fff;padding:56px 0}
+.hero .g{display:grid;gap:28px;grid-template-columns:minmax(0,1fr);align-items:center}
+@media(min-width:860px){.hero .g{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}}
+.hero h1{font-size:clamp(34px,5.4vw,54px)}
+.kick{font-size:15px;font-weight:700;opacity:.9;margin-bottom:10px}
+.hero p{font-size:18px}
+.hero .card{color:var(--ink)}
+</style>
+<header class="hero" id="top">
+  <div class="w g">
+    <div>
+      <div class="kick">문과를 위한 확률·통계 · 17 · F분포 두 편 중 첫째</div>
+      <h1>F분포 ①<br>흩어짐은 나눗셈으로 비교한다</h1>
+      <p>"같은 죄인데 판사에 따라 형량이 들쭉날쭉하다"는 비판이 이어지자, 한 지방법원이 <b>형량 기준표</b>를 만들었습니다. 같은 죄목의 판결을 기준표 도입 전 10건, 도입 후 10건 모아 보니 형량의 표준편차가 <b>9개월에서 6개월</b>로 줄었어요. 들쭉날쭉함이 1.5배 차이 납니다.</p>
+      <p>법원은 "기준표가 효과를 냈다"고 발표해도 될까요? 평균이 아니라 <b>흩어짐</b>이 달라졌는지를 따지는 방법을 배웁니다. 약 28분 걸려요.</p>
+    </div>
+    <div class="card">
+      <div class="step">1단계 · 예측</div>
+      <p class="sm" style="margin:0 0 4px">설명용 가상 수치입니다. 점 하나가 판결 한 건, 가로는 형량(개월)이에요. 색 띠는 평균에서 표준편차만큼 양옆으로 펼친 범위입니다.</p>
+      <div class="board" id="db1" aria-label="기준표 도입 전 판결 10건과 도입 후 10건의 형량 점 그림"></div><div class="axis"></div>
+      <h3 style="margin-top:14px">기준표가 사실 <u>아무 효과도 없다</u>고 해 봅시다. 흩어짐이 똑같은 판결에서 10건씩 두 묶음을 뽑으면, 어느 쪽이든 표준편차가 1.5배 이상 벌어지는 일은 1,000번 중 몇 번쯤일까요?</h3>
+      <div class="choice" id="pred" data-q>
+        <button type="button" data-fb="많은 분이 이렇게 답해요. 1.5배면 꽤 큰 차이처럼 보이니까요. 2단계에서 직접 뽑아 보면 훨씬 흔하다는 걸 보게 됩니다.">약 10번. 거의 없다</button>
+        <button type="button" data-fb="생각보다 더 흔합니다. 2단계에서 직접 뽑아 확인해 봐요.">약 50번</button>
+        <button type="button" data-fb="방향은 맞았어요. 실제로는 그 두 배쯤 흔합니다. 2단계에서 확인해 봐요.">약 120번</button>
+        <button type="button" data-ok="1" data-fb="좋은 감이에요. 흩어짐이 똑같아도 네 번에 한 번꼴로 1.5배 이상 벌어집니다. 왜 그런지 2단계부터 직접 확인해 봐요.">약 240번. 꽤 흔하다</button>
+      </div>
+      <div class="ex" hidden><p class="sm" style="color:inherit"><span class="ft"></span></p></div>
+      <div class="chips"><span><i class="sw c"></i>도입 전 (동그라미)</span><span><i class="sw s"></i>도입 후 (네모)</span></div>
+    </div>
+  </div>
+</header>
+
+<style>
+nav.top{background:var(--bg);border-bottom:2px solid var(--line);z-index:5}
+@media(min-width:900px){nav.top{position:sticky;top:0}}
+nav.top .w{display:flex;gap:6px;overflow-x:auto;padding-top:8px;padding-bottom:8px}
+nav.top a{flex:none;color:var(--ink);text-decoration:none;font-size:15px;font-weight:700;padding:10px 12px;border-radius:10px;min-height:44px;display:flex;align-items:center}
+nav.top a:hover{background:var(--tint)}
+</style>
+<nav class="top" aria-label="단계">
+  <div class="w"><a href="#top">1 예측</a><a href="#s2">2 뽑아 보기</a><a href="#s3">3 흩어짐도 흔들린다</a><a href="#s4">4 왜 나눌까</a><a href="#s5">5 제곱하면 F</a><a href="#s6">6 양쪽 꼬리</a><a href="#s7">7 판결 수</a><a href="#s8">8 써도 될까</a><a href="#s9">9 흔한 오해</a><a href="#s10">10 정리</a></div>
+</nav>
+
+<section id="s2">
+  <div class="w two">
+    <div>
+      <div class="step">2단계 · 흩어짐이 같은 세계에서 뽑아 보기</div>
+      <h2>기준표가 효과가 없다면, 두 묶음은 같은 곳에서 나온 판결입니다</h2>
+      <p>"1.5배 차이가 우연일까?"에 답하려면 먼저 <b>우연인 세계</b>를 세워야 해요. 기준표가 형량의 흩어짐에 아무 영향도 없는 세계, 곧 <b>귀무가설</b>입니다.</p>
+      <p>이 세계에서는 도입 전이든 후든 형량이 평균 30개월, 표준편차 8개월로 똑같이 흩어져 있다고 둡시다. 여기서 판결 10건짜리 묶음을 두 개 뽑아 각각 표준편차를 재고, <b>도입 전 ÷ 도입 후</b>로 나눈 값을 벽돌 한 장으로 쌓습니다.</p>
+      <div class="stats">
+        <div><span>뽑은 횟수</span><b id="s2n">0번</b></div>
+        <div><span>이번 표준편차 비율</span><b id="s2d">–</b></div>
+        <div><span>어느 쪽이든 1.5배 이상</span><b class="big" id="s2k">0번</b></div>
+      </div>
+      <p>1,000번을 채워 보세요. 두 묶음이 똑같은 판결 더미에서 나왔는데도 1.5배 이상 벌어진 경우가 <b>200번대</b>로 쌓입니다. 1보다 큰 쪽(도입 전이 더 들쭉날쭉)과 작은 쪽(도입 후가 더 들쭉날쭉)을 모두 셌어요.</p>
+      <p class="say">판결 10건으로 잰 흩어짐은 생각보다 훨씬 많이 흔들립니다. <mark>평균보다 흩어짐이 더 잘 흔들린다</mark>는 것이 이번 편의 첫 번째 열쇠예요.</p>
+    </div>
+    <div class="fig">
+      <div class="row">
+        <button class="btn" type="button" id="sh1">한 번 뽑기</button>
+        <button class="btn" type="button" id="sh100">100번 뽑기</button>
+        <button class="btn" type="button" id="sh1k">1,000번 채우기</button>
+      </div>
+      <div class="board" id="db2" aria-label="방금 뽑은 판결 두 묶음의 점 그림"></div><div class="axis"></div>
+      <div class="figt" style="margin-top:14px">표준편차 비율 = 도입 전 묶음 ÷ 도입 후 묶음 (벽돌 하나 = 한 번 뽑기)</div>
+      <div class="bk" id="bk2"><svg class="ov" aria-hidden="true"></svg></div><div class="axis rax"></div>
+      <div class="chips"><span><i class="sw"></i>한 번 뽑기</span><span><i class="sw k"></i>방금 뽑은 결과</span><span>점선 = 1.5배와 그 반대(약 0.67)</span></div>
+      <p class="sm" id="s2b" style="margin:10px 0 0">페이지가 같은 조건으로 10만 번 뽑아 1,000번 기준으로 환산하면: 계산 중…</p>
+    </div>
+  </div>
+</section>
+
+<style>
+.link{margin-top:22px}
+.tag{display:inline-block;font-size:14px;font-weight:700;color:var(--acc);margin-bottom:6px}
+</style>
+<section id="s3" class="alt">
+  <div class="w two">
+    <div>
+      <div class="step">3단계 · 흩어짐도 흔들린다</div>
+      <h2>참 흩어짐이 8개월이어도, 10건으로 재면 4개월에서 12개월까지</h2>
+      <p>벽돌 산이 왜 이렇게 넓을까요? 비율을 만들기 전에, 한 묶음의 표준편차부터 따로 봅시다. 같은 세계(참 표준편차 8개월)에서 판결 10건짜리 묶음을 1,000번 새로 뽑아, 묶음마다 잰 표준편차를 쌓아 보세요.</p>
+      <p>가운데 95%가 대략 <b>4.4개월에서 11.6개월</b> 사이에 흩어집니다. 1,000번 중 약 170번은 6개월 이하로 나와요. 기준표가 없어도 "도입 후 6개월"쯤은 꽤 흔하다는 뜻입니다.</p>
+      <p>「40건」을 눌러 보세요. 산이 8개월 근처로 좁아져 대략 6.2~9.8개월이 됩니다. 흩어짐을 정확히 재려면 판결이 많이 필요해요.</p>
+      <p>두 묶음이 각자 이렇게 흔들리니, 나눈 값은 더 크게 흔들립니다. 2단계의 넓은 산은 여기서 나와요.</p>
+      <div class="card link">
+        <span class="tag">다른 편과 잇기 · t분포</span>
+        <h3>흔들리는 자, 다시 만나다</h3>
+        <p>t분포 편에서는 유골 7구로 평균 키를 추정할 때 흩어짐으로 만든 '자'가 매번 길어졌다 짧아졌다 해서, 그물이 생각보다 자주 빗나갔어요. 그때 자의 흔들림은 고쳐야 할 골칫거리였습니다.</p>
+        <p style="margin:0">이번 편에서는 바로 그 흔들림이 주인공이에요. 흩어짐 자체를 비교하려면, 흩어짐이 얼마나 흔들리는지부터 알아야 하니까요. <a href="https://claude.ai/artifact/59JQXqi5BwbBx8zxwzwDcS">t분포 편 보기</a></p>
+      </div>
+    </div>
+    <div class="fig">
+      <div class="row">
+        <button class="btn" type="button" id="n3a" aria-pressed="true">10건</button>
+        <button class="btn" type="button" id="n3b" aria-pressed="false">40건</button>
+        <button class="btn sec" type="button" id="m3r">새로 1,000번</button>
+      </div>
+      <div class="figt" id="t3">판결 10건 묶음 1,000개에서 잰 표준편차</div>
+      <div class="bk" id="bk3"><svg class="ov" aria-hidden="true"></svg></div><div class="axis sax"></div>
+      <div class="stats"><div><span>가운데 95% 범위</span><b id="r3">–</b></div><div><span>6개월 이하</span><b id="q3">–</b></div></div>
+      <div class="chips"><span><i class="sw"></i>묶음 하나의 표준편차</span><span style="color:var(--acc)">실선 = 참 흩어짐 8개월</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="s4">
+  <div class="w two">
+    <div>
+      <div class="step">4단계 · 왜 빼지 않고 나눌까</div>
+      <h2>차이는 원래 흩어짐 크기에 끌려다니고, 비율은 그렇지 않습니다</h2>
+      <p>평균을 비교할 때는 뺐어요(63점 − 57점). 그런데 흩어짐은 왜 나눌까요? 오른쪽에서 직접 비교해 봅시다.</p>
+      <p>「차이로 보기」를 켠 채로 세계의 참 흩어짐을 4개월, 8개월, 16개월로 바꿔 보세요. 판결이 원래 많이 흩어진 세계일수록 두 표준편차의 <b>차이</b>도 넓게 흔들려서, 같은 "3개월 차이"가 어떤 세계에서는 드물고 어떤 세계에서는 흔합니다. 차이로 판정하려면 세계마다 다른 잣대가 필요해요.</p>
+      <p>이제 「비율로 보기」로 바꿔 같은 일을 해 보세요. 4개월, 8개월, 16개월 세계 모두 <b>똑같은 모양의 산</b>이 나옵니다. 흩어짐이 큰 세계에서는 두 표준편차가 함께 커지니, 나누면 크기가 지워지거든요. 개월로 재든 일로 재든 같은 값이 나오는 것도 덕분이에요.</p>
+      <p class="say">비율의 산은 판결 수만 같으면 <mark>어느 세계에서나 하나</mark>입니다. 그래서 표 하나, 곡선 하나로 판정할 수 있어요.</p>
+    </div>
+    <div class="fig">
+      <div class="row">
+        <button class="btn" type="button" id="m4a" aria-pressed="true">차이로 보기</button>
+        <button class="btn" type="button" id="m4b" aria-pressed="false">비율로 보기</button>
+      </div>
+      <div class="row" id="w4" style="margin-top:-4px"></div>
+      <div class="figt" id="t4">표준편차의 차이 (도입 전 − 도입 후, 개월)</div>
+      <div class="bk" id="bk4"><svg class="ov" aria-hidden="true"></svg></div><div class="axis" id="ax4"></div>
+      <div class="stats"><div><span>가운데 95% 범위</span><b id="r4">–</b></div></div>
+      <p class="sm" style="margin:0">판결 10건씩, 평균 30개월(16개월 세계는 평균 60개월). 0개월 아래는 자릅니다.</p>
+    </div>
+  </div>
+</section>
+
+<section id="s5" class="alt">
+  <div class="w two">
+    <div>
+      <div class="step">5단계 · 제곱해서 나누면 F</div>
+      <h2>분산의 비율, 그 흔들림의 모양이 F분포입니다</h2>
+      <p>통계학에서는 표준편차를 한 번 <b>제곱한 값(분산)</b>으로 나눕니다. 표준편차 9개월과 6개월이면 분산은 81과 36, 나누면 <b>2.25</b>예요. 표준편차 비율 1.5를 제곱한 값과 같습니다.</p>
+      <div class="stats"><div><span>도입 전 분산 ÷ 도입 후 분산</span><b class="big">F = 2.25</b></div></div>
+      <p>왜 굳이 제곱할까요? 분산은 <a href="https://claude.ai/artifact/RQ2dzzG6N4WqubvmTLoEAm">카이제곱 편</a>에서 본 "제곱해서 더하기"와 같은 계산이라, 그 흔들림을 카이제곱 분포로 그릴 수 있어요. 카이제곱 두 개의 비율이니 모양도 공식 하나로 그려집니다. 그 곡선이 <b>F분포</b>예요.</p>
+      <p>「F곡선 겹치기」를 눌러 보세요. 2단계에서 뽑은 1,000번을 분산의 비로 다시 쌓은 벽돌 위에 곡선이 거의 겹칩니다.</p>
+      <p>모양을 보면 두 가지가 눈에 띄어요. 1 근처에 가장 많이 몰리고(흩어짐이 같으니까), <b>오른쪽 꼬리가 깁니다</b>. 나눗셈이라 0 아래로는 못 내려가지만 위로는 얼마든지 커질 수 있거든요.</p>
+      <p class="say">F = 2.25는 산의 <mark>오른쪽 비탈 중턱</mark>쯤입니다. 드물다고 하기엔 벽돌이 꽤 남아 있죠.</p>
+    </div>
+    <div class="fig">
+      <div class="row"><button class="btn sec" type="button" id="c5" aria-pressed="false">F곡선 겹치기</button></div>
+      <div class="figt">2단계의 1,000번을 분산의 비로 다시 쌓기 (도입 전 ÷ 도입 후)</div>
+      <div class="bk" id="bk5"><svg class="ov" aria-hidden="true"></svg></div><div class="axis fax"></div>
+      <div class="chips"><span><i class="sw"></i>한 번 뽑기</span><span>점선 곡선 = F분포 (10건, 10건)</span><span>굵은 점선 = 실제 2.25</span></div>
+      <p class="sm" style="margin:10px 0 0">8을 넘는 값은 맨 오른쪽 칸에 함께 쌓았어요.</p>
+    </div>
+  </div>
+</section>
+
+<section id="s6">
+  <div class="w two">
+    <div>
+      <div class="step">6단계 · 양쪽 꼬리로 판정하기</div>
+      <h2>2.25배 이상 벌어질 확률은 1,000번 중 약 240번</h2>
+      <p>처음 질문은 "어느 쪽이든 흩어짐이 달라졌나"였어요. 기준표가 오히려 들쭉날쭉함을 키웠을 수도 있으니까요. 그래서 꼬리를 두 쪽 다 셉니다.</p>
+      <p>오른쪽 꼬리는 F가 2.25 이상인 경우, 왼쪽 꼬리는 반대로 도입 후가 2.25배 더 흩어진 경우, 곧 F가 <b>1 ÷ 2.25 ≈ 0.44 이하</b>인 경우예요. 「양쪽 꼬리 칠하기」를 눌러 보세요.</p>
+      <p>F분포는 좌우 대칭이 아니라서 두 꼬리의 <b>폭</b>은 달라 보여요. 왼쪽 꼬리는 0~0.44에 좁게 몰리고, 오른쪽은 2.25부터 길게 늘어집니다. 하지만 두 묶음의 판결 수가 같으면 두 꼬리의 <b>넓이</b>는 같아요. 위아래를 뒤집어 나눴을 뿐이니까요. 그래서 실제로는 큰 쪽을 위에 두고 오른쪽 꼬리 넓이를 두 배 합니다.</p>
+      <div class="stats">
+        <div><span>뽑은 1,000번 중 꼬리 벽돌</span><b id="s6a">–</b></div>
+        <div><span>F곡선 양쪽 꼬리 (1,000번 기준)</span><b class="big">약 244번</b></div>
+      </div>
+      <p>p값은 약 0.24입니다. 흔히 쓰는 5% 기준(1,000번 중 50번)보다 훨씬 커요. 판정은 <b>"우연으로 충분히 설명된다, 귀무가설을 기각하지 못한다"</b>입니다. 계산은 수식 상자에 있어요.</p>
+      <p class="say">법원의 발표는 아직 이릅니다. 다만 "효과가 없다"가 아니라 <mark>"10건씩으로는 가를 수 없다"</mark>예요.</p>
+    </div>
+    <div class="fig">
+      <div class="row"><button class="btn" type="button" id="p6" aria-pressed="false">양쪽 꼬리 칠하기</button></div>
+      <div class="figt">2단계의 1,000번, 분산의 비</div>
+      <div class="bk" id="bk6"><svg class="ov" aria-hidden="true"></svg></div><div class="axis fax"></div>
+      <div class="chips"><span><i class="sw"></i>2.25배보다 덜 벌어짐</span><span><i class="sw t"></i>어느 쪽이든 2.25배 이상 (꼬리)</span></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.chiprow{display:flex;flex-wrap:wrap;gap:8px}
+.chiprow .btn{min-width:56px;padding:6px 12px}
+#cv7{width:100%;height:210px;display:block}
+#cv7 .ar{fill:var(--soft)}#cv7 .tl{fill:var(--acc)}#cv7 .ln{fill:none;stroke:var(--ink);stroke-width:2}#cv7 .ob{stroke:var(--ink);stroke-width:2.5;stroke-dasharray:6 4}#cv7 .cr{stroke:var(--acc);stroke-width:2.5}#cv7 .ax{stroke:var(--line);stroke-width:2}
+#cv7 text{fill:var(--sub);font-size:14px}#cv7 .lb{fill:var(--ink);font-weight:700;paint-order:stroke;stroke:var(--card);stroke-width:4px}
+.verdict{font-weight:900;font-size:19px;margin:8px 0 0}
+</style>
+<section id="s7" class="alt">
+  <div class="w two">
+    <div>
+      <div class="step">7단계 · 판결 수가 모양을 정한다</div>
+      <h2>같은 2.25배도, 판결이 많으면 우연이 아니게 됩니다</h2>
+      <p>F분포의 모양은 두 묶음의 판결 수가 정해요. 위에 놓은 묶음과 아래에 놓은 묶음, 숫자가 <b>두 개</b> 필요합니다. 이것을 <b>분자 자유도</b>와 <b>분모 자유도</b>라고 부르고, 각각 판결 수에서 1을 뺀 값이에요(10건이면 9).</p>
+      <p>오른쪽 칩으로 두 묶음의 판결 수를 함께 바꿔 보세요. 판결이 많아질수록 각 표준편차가 덜 흔들리니, 산이 <b>1 근처로 좁아집니다</b>. 그러면 같은 2.25도 꼬리 깊숙이 놓이게 돼요.</p>
+      <p>10건씩일 때 5% 기준선은 F 약 4.03, 표준편차로는 <b>2배</b> 넘게 벌어져야 넘습니다. 30건씩이면 2.25가 기준선(약 2.10)을 넘어 1,000번 중 약 33번, 100건씩이면 1,000번 중 1번도 안 돼요.</p>
+      <p class="say">흩어짐을 비교하려면 <mark>평균을 비교할 때보다 훨씬 많은 자료</mark>가 필요합니다. 10건씩 모은 법원의 숫자로는 큰 차이만 잡을 수 있어요.</p>
+    </div>
+    <div class="fig">
+      <div class="ctl" style="margin-bottom:12px"><div class="figt">한 묶음의 판결 수 (도입 전·후 같게) <b id="n7v" style="color:var(--acc);font-size:22px">10건</b></div><div class="chiprow" id="n7"></div></div>
+      <div class="figt">기준표 효과가 없다면 나올 분산의 비 (F곡선)</div>
+      <svg id="cv7" aria-hidden="true"></svg>
+      <div class="stats" style="margin-bottom:0">
+        <div><span>5% 기준선 (F / 표준편차로)</span><b id="o7a">–</b></div>
+        <div><span>2.25 이상 벌어질 확률 (양쪽)</span><b class="big" id="o7b">–</b></div>
+      </div>
+      <p class="verdict" id="o7c"></p>
+      <div class="chips"><span><i class="sw t"></i>2.25배 이상 (양쪽 꼬리)</span><span style="color:var(--acc)">실선 = 5% 기준선</span></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.grid3{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.grid3{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.grid3 h3{font-size:19px}
+</style>
+<section id="s8">
+  <div class="w">
+    <div class="step">8단계 · F검정을 써도 될까</div>
+    <h2>F검정은 자료의 모양에 아주 예민합니다</h2>
+    <p>F검정은 숫자만 넣으면 언제나 계산됩니다. 하지만 두 가지를 먼저 확인해야 해요. 하나, 두 묶음이 <b>같은 종류의 사건</b>을 담았는가(그래야 차이를 기준표 덕이라고 말할 수 있어요). 둘, 값이 <b>종 모양 근처</b>로 흩어졌는가. 평균을 비교하는 t검정은 모양이 조금 어긋나도 버티지만, 흩어짐을 비교하는 F검정은 그렇지 않아요. 아래 세 사례를 판정해 보세요. 사례 속 숫자도 설명용 가상 수치입니다.</p>
+    <div class="grid3">
+      <div class="card">
+        <h3>같은 법원에 무작위로 배당된 같은 죄목 사건, 기준표 도입 전·후 40건씩. 형량은 10~50개월에 종 모양으로 퍼짐.</h3>
+        <div class="choice" data-q><button type="button" data-ok="1">써도 된다</button><button type="button">계산은 되지만 원인은 말할 수 없다</button><button type="button">그대로 쓰면 위험하다</button></div>
+        <div class="ex" hidden><p><b class="vd"></b>같은 종류의 사건이 무작위로 배당되었고, 값도 극단 없이 종 모양으로 퍼져 있어요. 40건씩이면 3단계에서 본 것처럼 표준편차도 꽤 정확히 잡힙니다. F검정이 잘 맞는 자료예요. 다만 도입 전후 사이에 다른 제도 변화가 없었는지는 함께 살펴야 합니다.</p></div>
+      </div>
+      <div class="card">
+        <h3>두 법원의 벌금액 비교, 10건씩. 대부분 50만~200만 원인데, 가끔 수천만 원짜리가 섞임.</h3>
+        <div class="choice" data-q><button type="button">써도 된다</button><button type="button">계산은 되지만 원인은 말할 수 없다</button><button type="button" data-ok="1">그대로 쓰면 위험하다</button></div>
+        <div class="ex" hidden><p><b class="vd"></b>한쪽으로 꼬리가 긴 자료에서는 큰 값 한두 건이 표준편차를 크게 흔들어요. 페이지와 같은 방식으로, 흩어짐이 <b>똑같은</b> 두 법원의 벌금을 이런 모양(로그정규분포)으로 10건씩 뽑아 5% 기준 F검정을 해 보면, '다르다'는 판정이 1,000번 중 50번이 아니라 <b>약 400번</b> 나옵니다. 30건씩으로 늘려도 약 520번으로 오히려 늘어요. 이런 자료는 로그를 씌우거나, 모양에 덜 예민한 다른 방법을 써야 합니다.</p></div>
+      </div>
+      <div class="card">
+        <h3>도입 전 10건은 단순 음주운전, 도입 후 10건은 음주운전 사고와 뺑소니가 섞임. 도입 후 흩어짐이 더 큼.</h3>
+        <div class="choice" data-q><button type="button">써도 된다</button><button type="button" data-ok="1">계산은 되지만 원인은 말할 수 없다</button><button type="button">그대로 쓰면 위험하다</button></div>
+        <div class="ex" hidden><p><b class="vd"></b>F값과 p값은 계산됩니다. 하지만 도입 후 묶음에는 원래 형량 폭이 넓은 사건들이 섞여 있어요. 흩어짐이 커진 이유가 기준표인지 사건 구성인지 가를 수 없습니다. 기준표 효과를 말하려면 같은 종류의 사건끼리 비교해야 해요.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.mini{position:relative;height:150px;margin-top:8px}
+</style>
+<section id="s9" class="alt">
+  <div class="w">
+    <div class="step">9단계 · 흔한 오해</div>
+    <h2>맞는 말일까요?</h2>
+    <p>흩어짐에 대한 판정은 평균보다 낯설어서 더 자주 거꾸로 읽힙니다. 카드마다 먼저 답해 보고 해설을 확인하세요.</p>
+    <div class="grid3">
+      <div class="card">
+        <h3>"p값이 0.24로 크니, 기준표 전후 형량의 들쭉날쭉함은 같다."</h3>
+        <div class="choice" data-q><button type="button">맞는 말이다</button><button type="button" data-ok="1">아니다</button></div>
+        <div class="ex" hidden>
+          <p><b class="vd"></b>판정은 "기각하지 못한다"였지 "같다"가 아니었어요. 7단계에서 10건씩이면 표준편차가 2배 넘게 벌어져야 기준선을 넘었죠.</p>
+          <p>페이지와 같은 방식으로, 기준표가 <b>진짜로</b> 흩어짐을 9개월에서 6개월로 줄인 세계를 만들어 10건씩 F검정을 해 보면, 5% 기준으로 잡아내는 경우가 1,000번 중 <b>약 200번</b>뿐입니다. 30건씩이어도 약 570번이에요. 작은 자료의 "유의하지 않음"은 대개 <mark>증거가 모자란다</mark>는 뜻입니다.</p>
+        </div>
+      </div>
+      <div class="card">
+        <h3>"들쭉날쭉함이 줄었으니, 기준표 덕분에 형량이 가벼워졌다."</h3>
+        <div class="choice" data-q><button type="button">맞는 말이다</button><button type="button" data-ok="1">아니다</button></div>
+        <div class="ex" hidden>
+          <p><b class="vd"></b>F는 흩어짐만 봅니다. 아래 버튼으로 1단계의 도입 후 판결 10건을 <b>모두 12개월씩 무겁게</b> 옮겨 보세요.</p>
+          <div class="row"><button class="btn sec" type="button" id="sh9" aria-pressed="false">도입 후 모두 +12개월</button></div>
+          <div class="board mini" id="db9" aria-label="도입 후 판결을 옮겨 본 점 그림"></div><div class="axis"></div>
+          <p style="margin-top:10px">평균은 30개월에서 42개월로 무거워졌지만, 색 띠의 폭(표준편차 6개월)과 F 2.25는 <b>그대로</b>예요. 흩어짐이 줄었다는 것은 <mark>판결끼리 더 비슷해졌다</mark>는 뜻일 뿐, 가벼워졌는지 무거워졌는지는 평균을 따로 봐야 합니다.</p>
+        </div>
+      </div>
+      <div class="card">
+        <h3>"100건씩 모았더니 p값이 0.0001로 아주 작다. 기준표 효과가 엄청나게 크다는 뜻이다."</h3>
+        <div class="choice" data-q><button type="button">맞는 말이다</button><button type="button" data-ok="1">아니다</button></div>
+        <div class="ex" hidden>
+          <p><b class="vd"></b>7단계에서 칩을 100건으로 바꿔도 실제 값은 여전히 F = 2.25, 표준편차로 1.5배예요. 바뀐 것은 판결 수이고, 그 덕에 "우연이 아니다"를 더 확신하게 됐을 뿐입니다.</p>
+          <p>p값은 <b>우연으로 설명되는지</b>를, F값(또는 표준편차 비율)은 <b>얼마나 달라졌는지</b>를 말해요. 1,000건씩 모으면 표준편차 6.0개월과 6.5개월의 작은 차이도 1,000번 중 약 11번으로 유의하게 나옵니다. 두 질문은 <mark>따로 읽어야</mark> 해요.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.sum{display:grid;gap:12px;margin:0;padding-left:1.3em}
+.cases{display:grid;gap:20px;grid-template-columns:minmax(0,1fr);margin-top:24px}
+@media(min-width:900px){.cases{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.src{font-size:14px;color:var(--sub);margin:0}
+details.card{margin-top:28px}
+details summary{cursor:pointer;font-weight:900;font-size:21px;min-height:44px;display:flex;align-items:center}
+.fx{display:grid;gap:14px;margin-top:14px}
+.fx div{border:2px solid var(--line);border-radius:14px;padding:12px 14px}
+.fx .k{font-size:15px;color:var(--sub);margin-bottom:6px}
+.fx .m{font-size:19px;line-height:2;font-family:"Times New Roman",serif;overflow-x:auto}
+.fx button{font:inherit;font-style:italic;min-width:44px;min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;padding:0 8px}
+.fx button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on)}
+#fxo{border-left:5px solid var(--acc);padding:6px 0 6px 14px;margin-top:14px;font-size:16px}
+.next{margin-top:20px;border-color:var(--acc)}
+footer{border-top:2px solid var(--line);padding:28px 0 40px;font-size:14px;color:var(--sub)}
+</style>
+<section id="s10">
+  <div class="w">
+    <div class="step">10단계 · 정리</div>
+    <h2>F는 "흩어짐을, 흩어짐으로 나눈다"</h2>
+    <div class="card">
+      <ol class="sum">
+        <li>흩어짐은 평균보다 훨씬 많이 흔들립니다. 참 흩어짐이 8개월이어도 10건으로 재면 4개월대에서 11개월대까지 나와요.</li>
+        <li>흩어짐은 빼지 않고 <b>나눠서</b> 비교합니다. 나누면 원래 흩어짐의 크기와 단위가 지워져, 판결 수만 같으면 어느 세계에서나 같은 산이 나와요.</li>
+        <li><b>F = 분산 ÷ 분산.</b> 흩어짐이 같다면 1 근처에 몰리고 오른쪽 꼬리가 긴 F분포를 따릅니다. 모양은 두 묶음의 자료 수(자유도 두 개)가 정해요.</li>
+        <li>"어느 쪽이든 달라졌나"를 물으면 양쪽 꼬리를 셉니다. 9개월 대 6개월(F 2.25)은 10건씩이면 1,000번 중 약 244번, <mark>기각하지 못합니다</mark>.</li>
+        <li>F검정은 같은 종류의 자료끼리, 종 모양에 가까운 값에만 씁니다. 꼬리가 긴 자료에서는 거짓 경보가 쏟아져요.</li>
+        <li>p값과 흩어짐의 크기는 따로 읽고, 흩어짐이 줄었다는 것과 평균이 달라졌다는 것도 따로 확인합니다.</li>
+      </ol>
+    </div>
+    <div class="cases">
+      <div class="card">
+        <span class="tag">실제 사례 · 미국 연방 양형 가이드라인</span>
+        <h3>기준표가 판사 사이의 들쭉날쭉함을 줄였을까</h3>
+        <p>미국 연방법원은 1987년 말부터 양형 가이드라인을 시행했습니다. 연구자들은 사건이 판사에게 사실상 무작위로 배당된다는 점을 이용해, 비슷한 사건을 맡은 판사들 사이에 평균 형량이 얼마나 흩어져 있는지를 가이드라인 전후로 비교했어요.</p>
+        <p>그 결과, 전형적인 두 판사의 평균 형량 차이는 가이드라인 전(1986~87년) 약 17%(4.9개월)에서 시행 초기(1988~93년) 약 11%(3.9개월)로 줄었습니다. 이번 편처럼 평균이 아니라 <b>흩어짐</b>을 비교해 제도의 효과를 잰 사례예요.</p>
+        <p class="src">출처: James M. Anderson, Jeffrey R. Kling, Kate Stith, "Measuring Interjudge Sentencing Disparity: Before and After the Federal Sentencing Guidelines," <i>Journal of Law and Economics</i> 42(S1), 1999, pp. 271–307.</p>
+      </div>
+      <div class="card">
+        <span class="tag">이름의 유래 · 왜 F일까</span>
+        <h3>피셔의 F</h3>
+        <p>분산을 나눠 비교하는 생각은 영국의 통계학자 로널드 피셔가 1920년대 농업 실험을 분석하며 발전시켰습니다. 1934년 미국 아이오와 주립대의 조지 스네데커가 이 분포의 표를 만들어 널리 쓰이게 하면서, 피셔를 기려 <b>F</b>라는 이름을 붙였어요.</p>
+        <p class="src">출처: David Nelson, <i>The Penguin Dictionary of Mathematics</i>, 4th ed., 2008, "F-distribution". George W. Snedecor, <i>Calculation and Interpretation of Analysis of Variance and Covariance</i>, 1934.</p>
+      </div>
+    </div>
+    <div class="card next" id="nextc">
+      <span class="tag">다음 편 · F분포 ②</span>
+      <h3>평균 여럿을 한 번에 비교하는데, 왜 흩어짐을 나눌까</h3>
+      <p style="margin:0">근무 방식 세 가지를 시범 운영한 회사가 만족도 평균 58·64·70점을 받았습니다. 세 평균이 정말 다른지 가리려고 t검정을 세 번 하면 무엇이 문제일까요? 다음 편에서는 이번 편의 F를 그대로 들고 가, <b>평균들의 흩어짐 ÷ 사람들의 흩어짐</b>으로 셋 이상의 평균을 한 번에 판정합니다(분산분석). <a href="https://claude.ai/artifact/YbPTzqtecbHGmvgxxfFPAw">F분포 ② 보기</a></p>
+    </div>
+
+    <details class="card">
+      <summary>수식으로 번역하면</summary>
+      <p class="sm">기호를 누르면 본문의 어느 숫자인지 알려 드려요. 숫자는 본문과 같은 설명용 가상 수치입니다.</p>
+      <div class="fx">
+        <div><div class="k">1단계 · 두 묶음의 표준편차 (판결 10건씩, 평균 모두 30개월)</div>
+          <div class="m"><button type="button" data-x="s">s</button> = √( Σ(<button type="button" data-x="x">x</button> − <button type="button" data-x="xb">x̄</button>)² ÷ (<button type="button" data-x="n">n</button> − 1) )<br>도입 전: √(728 ÷ 9) ≈ √80.9 ≈ 8.99 ≈ 9개월<br>도입 후: √(324 ÷ 9) = √36 = 6개월</div></div>
+        <div><div class="k">5단계 · 분산의 비</div>
+          <div class="m"><button type="button" data-x="F">F</button> = <button type="button" data-x="s">s</button><sub>전</sub>² ÷ <button type="button" data-x="s">s</button><sub>후</sub>² = 80.9 ÷ 36 ≈ 2.25 ( = 1.5² )</div></div>
+        <div><div class="k">6단계 · 양쪽 꼬리 (자유도 9와 9)</div>
+          <div class="m"><button type="button" data-x="p">p</button> = 2 × P(<button type="button" data-x="Fd">F<sub>9, 9</sub></button> ≥ 2.25) ≈ 2 × 0.122 ≈ 0.244 → 1,000번 중 약 244번<br>왼쪽 꼬리: P(F<sub>9, 9</sub> ≤ 1 ÷ 2.25 ≈ 0.44) = P(F<sub>9, 9</sub> ≥ 2.25)</div></div>
+        <div><div class="k">7단계 · 판결 수를 바꾸면 (양쪽 5% 기준선)</div>
+          <div class="m">10건씩: 기준선 F<sub>9, 9</sub> ≈ 4.03 → 표준편차로 √4.03 ≈ 2.01배<br>30건씩: 기준선 F<sub>29, 29</sub> ≈ 2.10, <button type="button" data-x="p">p</button> = 2 × P(F<sub>29, 29</sub> ≥ 2.25) ≈ 0.033<br>100건씩: <button type="button" data-x="p">p</button> = 2 × P(F<sub>99, 99</sub> ≥ 2.25) ≈ 0.0001</div></div>
+      </div>
+      <div id="fxo" aria-live="polite">기호를 눌러 보세요.</div>
+    </details>
+  </div>
+</section>
+
+<footer>
+  <div class="w">이 페이지의 판결 형량, 법원 사례, 모의실험 세계는 모두 설명용 가상 수치입니다. 모의실험 세계는 형량 평균 30개월, 표준편차 8개월이고(4단계의 16개월 세계는 평균 60개월), 0개월 아래는 자릅니다. 실제 사례 카드의 숫자만 출처가 있는 실제 연구입니다.<br>문과를 위한 확률·통계 · 17. F분포 ① 흩어짐은 나눗셈으로 비교한다</div>
+</footer>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const BEF=[14,20,25,27,28,31,36,38,38,43],AFT=[19,24,26,28,30,32,33,33,35,40];
+const mean=a=>a.reduce((s,x)=>s+x,0)/a.length;
+const sdv=a=>{const m=mean(a);return Math.sqrt(a.reduce((s,x)=>s+(x-m)**2,0)/(a.length-1))};
+const OBS_R=sdv(BEF)/sdv(AFT),OBS_F=OBS_R*OBS_R;
+/* 수학 */
+function lg(x){const c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,.1208650973866179e-2,-.5395239384953e-5];let y=x,t=x+5.5;t-=(x+.5)*Math.log(t);let s=1.000000000190015;for(const v of c)s+=v/++y;return -t+Math.log(2.5066282746310005*s/x)}
+function bcf(a,b,x){const F=1e-30;let qab=a+b,qap=a+1,qam=a-1,c=1,d=1-qab*x/qap;if(Math.abs(d)<F)d=F;d=1/d;let h=d;for(let m=1;m<=300;m++){const m2=2*m;let aa=m*(b-m)*x/((qam+m2)*(a+m2));d=1+aa*d;if(Math.abs(d)<F)d=F;c=1+aa/c;if(Math.abs(c)<F)c=F;d=1/d;h*=d*c;aa=-(a+m)*(qab+m)*x/((a+m2)*(qap+m2));d=1+aa*d;if(Math.abs(d)<F)d=F;c=1+aa/c;if(Math.abs(c)<F)c=F;d=1/d;const de=d*c;h*=de;if(Math.abs(de-1)<3e-12)break}return h}
+function ib(x,a,b){if(x<=0)return 0;if(x>=1)return 1;const bt=Math.exp(lg(a+b)-lg(a)-lg(b)+a*Math.log(x)+b*Math.log(1-x));return x<(a+1)/(a+b+2)?bt*bcf(a,b,x)/a:1-bt*bcf(b,a,1-x)/b}
+const fsf=(x,a,b)=>x<=0?1:ib(b/(b+a*x),b/2,a/2);
+const fpdf=(x,a,b)=>x<=0?0:Math.exp(lg((a+b)/2)-lg(a/2)-lg(b/2)+a/2*Math.log(a/b)+(a/2-1)*Math.log(x)-(a+b)/2*Math.log(1+a*x/b));
+const fq=(p,a,b)=>{let lo=0,hi=200;for(let i=0;i<80;i++){const m=(lo+hi)/2;fsf(m,a,b)>p?lo=m:hi=m}return (lo+hi)/2};
+let spare=null;function rn(){if(spare!==null){const s=spare;spare=null;return s}let u=0;while(!u)u=Math.random();const v=Math.random(),r=Math.sqrt(-2*Math.log(u));spare=r*Math.sin(2*Math.PI*v);return r*Math.cos(2*Math.PI*v)}
+const draw=(n,m,s)=>Array.from({length:n},()=>Math.max(0,m+s*rn()));
+const K=n=>n.toLocaleString('ko-KR');
+const per=p=>{const v=p*1000;return v<.1?'0.1번 미만':v<1?'약 '+v.toFixed(1)+'번':'약 '+K(Math.round(v))+'번'};
+const pct=(a,q)=>{const b=[...a].sort((x,y)=>x-y);return b[Math.min(b.length-1,Math.floor(q*b.length))]};
+
+/* 축 */
+const axisHTML=(lo,hi,ticks,f)=>ticks.map(v=>`<span style="left:${(v-lo)/(hi-lo)*100}%">${f(v)}</span>`).join('');
+for(const ax of $$('.board+.axis'))ax.innerHTML=axisHTML(0,60,[0,10,20,30,40,50,60],v=>v+'개월');
+for(const ax of $$('.rax'))ax.innerHTML=axisHTML(0,3,[0,.5,1,1.5,2,2.5,3],v=>v===1?'1배':String(v));
+for(const ax of $$('.sax'))ax.innerHTML=axisHTML(0,16,[0,4,8,12,16],v=>v+'개월');
+for(const ax of $$('.fax'))ax.innerHTML=axisHTML(0,8,[0,1,2,3,4,5,6,7,8],v=>v===8?'8+':String(v));
+
+/* 점 그림 */
+function mkBoard(el){el.innerHTML='<span class="lab" style="top:0">도입 전</span><span class="lab" style="top:80px">도입 후</span><i class="bd"></i><i class="bd s"></i>'+Array.from({length:20},(_,k)=>`<i class="d ${k<10?'c':'s'}"></i>`).join('');return el}
+function placeBoard(el,A,B,labels,Y=[48,128]){
+  const dots=[...el.querySelectorAll('.d')],lab=el.querySelectorAll('.lab'),bd=el.querySelectorAll('.bd');
+  lab[0].textContent=labels[0];lab[1].textContent=labels[1];lab[1].style.top=(Y[1]-48)+'px';
+  [A,B].forEach((arr,r)=>{const idx=arr.map((v,i)=>i).sort((p,q)=>arr[p]-arr[q]);const last=[];
+    for(const i of idx){const v=Math.min(60,arr[i]);let lv=0;while(last[lv]!==undefined&&v-last[lv]<2.4)lv++;last[lv]=v;
+      const d=dots[r*10+i];d.style.left=(v/60*100)+'%';d.style.top=(Y[r]+(lv%2?1:-1)*Math.ceil(lv/2)*11)+'px'}
+    const m=mean(arr),s=sdv(arr);bd[r].style.left=(Math.max(0,m-s)/60*100)+'%';bd[r].style.width=((Math.min(60,m+s)-Math.max(0,m-s))/60*100)+'%';bd[r].style.top=Y[r]+'px'})}
+const f1=s=>s.toFixed(1);
+placeBoard(mkBoard($('#db1')),BEF,AFT,[`도입 전 · 표준편차 ${f1(sdv(BEF))}개월`,`도입 후 · 표준편차 ${f1(sdv(AFT))}개월`]);
+const db2=mkBoard($('#db2'));placeBoard(db2,BEF,AFT,['도입 전 (실제)','도입 후 (실제)']);
+const db9=mkBoard($('#db9'));let sh9=false;
+const draw9=()=>{const B=AFT.map(v=>v+(sh9?12:0));placeBoard(db9,BEF,B,[`도입 전 · 평균 30 · 표준편차 9.0`,`도입 후 · 평균 ${sh9?42:30} · 표준편차 6.0`],[44,114]);$('#sh9').setAttribute('aria-pressed',sh9)};
+$('#sh9').onclick=()=>{sh9=!sh9;draw9()};
+
+/* 벽돌 */
+function bricks(el,vals,o){
+  const {lo,hi,nb}=o,bw=(hi-lo)/nb,cols=Array.from({length:nb},()=>[]);
+  vals.forEach((v,i)=>{cols[Math.max(0,Math.min(nb-1,Math.floor((v-lo)/bw)))].push(i)});
+  const mx=Math.max(1,...cols.map(c=>c.length)),H=Math.min(8,200/Math.max(mx,25));
+  let w=el.querySelector('.cols');if(!w){w=document.createElement('div');el.prepend(w)}
+  w.className='cols'+(H<4?' thin':'');
+  w.innerHTML=cols.map(c=>'<div>'+c.map(i=>`<i class="${o.cls?o.cls(vals[i],i):''}" style="height:${H}px"></i>`).join('')+'</div>').join('');
+  let e=el.querySelector('.empty');if(!vals.length){if(!e){e=document.createElement('div');e.className='empty';el.append(e)}e.textContent=o.empty||''}else if(e)e.remove();
+  const svg=el.querySelector('svg.ov'),W=el.clientWidth,Hh=el.clientHeight+24;if(!W)return;svg.setAttribute('viewBox',`0 0 ${W} ${Hh}`);
+  const X=v=>(v-lo)/(hi-lo)*W;let s='';
+  if(o.curve&&vals.length){let d='';for(let i=0;i<=240;i++){const v=lo+(hi-lo)*i/240+1e-6,y=Hh-vals.length*o.curve(v)*bw*H;d+=(i?'L':'M')+X(v).toFixed(1)+' '+Math.max(0,y).toFixed(1)}s+=`<path class="cv" d="${d}"/>`}
+  for(const L of o.lines||[]){const x=X(L.v);s+=`<line class="${L.c||'obs'}" x1="${x}" x2="${x}" y1="22" y2="${Hh}"/>`;if(L.t)s+=`<text x="${Math.min(x+6,W-80)}" y="16">${L.t}</text>`}
+  svg.innerHTML=s}
+
+/* 2·5·6단계: 같은 세계에서 뽑기 */
+const P=[];let lastIdx=-1;
+function one(){const A=draw(10,30,8),B=draw(10,30,8);return{A,B,r:sdv(A)/sdv(B)}}
+const isTailR=r=>r>=OBS_R-1e-9||r<=1/OBS_R+1e-9;
+function pull(n,show){let o;for(let i=0;i<n;i++){o=one();P.push(o.r)}lastIdx=P.length-1;if(show&&o)placeBoard(db2,o.A,o.B,[`도입 전 묶음 · 표준편차 ${f1(sdv(o.A))}개월`,`도입 후 묶음 · 표준편차 ${f1(sdv(o.B))}개월`]);drawAll()}
+const st5={curve:false},st6={tail:false};
+function drawAll(){
+  const n=P.length,k=P.filter(isTailR).length;
+  $('#s2n').textContent=K(n)+'번';$('#s2k').textContent=K(k)+'번';$('#s2d').textContent=n?P[n-1].toFixed(2)+'배':'–';
+  bricks($('#bk2'),P,{lo:0,hi:3,nb:40,cls:(v,i)=>i===lastIdx?'nw':'',lines:[{v:1.5,t:'1.5배'},{v:1/1.5}],empty:'「한 번 뽑기」를 눌러 보세요.'});
+  const Fv=P.map(r=>r*r);
+  bricks($('#bk5'),Fv,{lo:0,hi:8,nb:40,curve:st5.curve?(x=>fpdf(x,9,9)):null,lines:[{v:OBS_F,t:'실제 2.25'}],empty:'2단계에서 뽑으면 여기에도 쌓입니다.'});
+  bricks($('#bk6'),Fv,{lo:0,hi:8,nb:40,cls:v=>st6.tail&&isTailR(Math.sqrt(v))?'tl':'',lines:[{v:OBS_F,t:'2.25'},{v:1/OBS_F,t:'0.44'}],empty:'2단계에서 뽑으면 여기에도 쌓입니다.'});
+  $('#s6a').textContent=st6.tail&&n?`${K(k)}번 / ${K(n)}번`:'–';
+}
+$('#sh1').onclick=()=>pull(1,true);$('#sh100').onclick=()=>pull(100,true);
+$('#sh1k').onclick=()=>{const need=1000-P.length;pull(need>0?need:1000,true)};
+const fill=()=>{if(P.length<1000)pull(1000-P.length,false)};
+$('#c5').onclick=()=>{fill();st5.curve=!st5.curve;$('#c5').setAttribute('aria-pressed',st5.curve);drawAll()};
+$('#p6').onclick=()=>{fill();st6.tail=!st6.tail;$('#p6').setAttribute('aria-pressed',st6.tail);drawAll()};
+
+/* 3단계 */
+let n3=10,S3=[];
+const sim3=()=>{S3=Array.from({length:1000},()=>sdv(draw(n3,30,8)))};
+function draw3(){bricks($('#bk3'),S3,{lo:0,hi:16,nb:32,lines:[{v:8,c:'tru',t:'참 8개월'}]});
+  $('#t3').textContent=`판결 ${n3}건 묶음 1,000개에서 잰 표준편차`;
+  $('#r3').textContent=`${f1(pct(S3,.025))} ~ ${f1(pct(S3,.975))}개월`;$('#q3').textContent=K(S3.filter(s=>s<=6).length)+'번';
+  $('#n3a').setAttribute('aria-pressed',n3===10);$('#n3b').setAttribute('aria-pressed',n3===40)}
+$('#n3a').onclick=()=>{n3=10;sim3();draw3()};$('#n3b').onclick=()=>{n3=40;sim3();draw3()};$('#m3r').onclick=()=>{sim3();draw3()};
+
+/* 4단계 */
+let m4=0,w4=8,S4=null;
+$('#w4').innerHTML=[4,8,16].map(v=>`<button type="button" class="btn sec" data-w="${v}" aria-pressed="${v===8}">참 흩어짐 ${v}개월</button>`).join('');
+function sim4(){const mu=w4===16?60:30;const d=[],r=[];for(let i=0;i<1000;i++){const a=sdv(draw(10,mu,w4)),b=sdv(draw(10,mu,w4));d.push(a-b);r.push(a/b)}S4={d,r}}
+function draw4(){
+  const v=m4?S4.r:S4.d;
+  if(m4){bricks($('#bk4'),v,{lo:0,hi:3,nb:40,lines:[{v:1.5,t:'1.5배'}]});$('#ax4').innerHTML=axisHTML(0,3,[0,.5,1,1.5,2,2.5,3],x=>x===1?'1배':String(x))}
+  else{bricks($('#bk4'),v,{lo:-12,hi:12,nb:48,lines:[{v:3,t:'3개월'}]});$('#ax4').innerHTML=axisHTML(-12,12,[-12,-6,0,6,12],x=>x===0?'0':(x>0?'+':'−')+Math.abs(x))}
+  $('#t4').textContent=m4?'표준편차의 비율 (도입 전 ÷ 도입 후)':'표준편차의 차이 (도입 전 − 도입 후, 개월)';
+  $('#r4').textContent=m4?`${pct(v,.025).toFixed(2)} ~ ${pct(v,.975).toFixed(2)}배`:`${pct(v,.025).toFixed(1)} ~ +${pct(v,.975).toFixed(1)}개월`;
+  $('#m4a').setAttribute('aria-pressed',!m4);$('#m4b').setAttribute('aria-pressed',!!m4);
+  for(const b of $$('#w4 [data-w]'))b.setAttribute('aria-pressed',+b.dataset.w===w4)}
+$('#m4a').onclick=()=>{m4=0;draw4()};$('#m4b').onclick=()=>{m4=1;draw4()};
+$('#w4').onclick=e=>{const b=e.target.closest('[data-w]');if(!b)return;w4=+b.dataset.w;sim4();draw4()};
+
+/* 7단계 */
+const NS=[5,10,30,100];let n7=10;
+$('#n7').innerHTML=NS.map(n=>`<button type="button" class="btn sec" data-n="${n}" aria-pressed="${n===10}">${n}건</button>`).join('');
+function draw7(){
+  const d=n7-1,cr=fq(.025,d,d),p=Math.min(1,2*fsf(OBS_F,d,d));
+  $('#n7v').textContent=n7+'건';$('#o7a').textContent=`${cr.toFixed(2)} / ${Math.sqrt(cr).toFixed(2)}배`;$('#o7b').textContent=per(p);
+  $('#o7c').textContent=p<.05?'5% 기준: 우연으로 보기 어렵다 (귀무가설 기각)':'5% 기준: 우연일 수 있다 (기각하지 못함)';$('#o7c').style.color=p<.05?'var(--acc)':'var(--ink)';
+  const sv=$('#cv7'),W=sv.clientWidth||600,CH=210,base=176,hi=5,xc=x=>12+x/hi*(W-24);
+  let pk=0;for(let i=1;i<=500;i++)pk=Math.max(pk,fpdf(i/100,d,d));
+  const yy=x=>base-fpdf(x,d,d)/pk*140;
+  const area=(a,b)=>{let s=`M${xc(a)} ${base}`;for(let i=0;i<=160;i++){const x=a+(b-a)*i/160+1e-6;s+=`L${xc(x).toFixed(1)} ${yy(x).toFixed(1)}`}return s+`L${xc(b)} ${base}Z`};
+  let c=`<path class="ar" d="${area(0,hi)}"/><path class="tl" d="${area(OBS_F,hi)}"/><path class="tl" d="${area(0,1/OBS_F)}"/>`;
+  let ln='';for(let i=0;i<=400;i++){const x=i/400*hi+1e-6;ln+=(i?'L':'M')+xc(x).toFixed(1)+' '+yy(x).toFixed(1)}
+  c+=`<path class="ln" d="${ln}"/><line class="ax" x1="12" x2="${W-12}" y1="${base}" y2="${base}"/>`;
+  if(cr<hi)c+=`<line class="cr" x1="${xc(cr)}" x2="${xc(cr)}" y1="40" y2="${base}"/><text class="lb" x="${Math.min(xc(cr)+5,W-90)}" y="54" style="fill:var(--acc)">5% 선</text>`;
+  else c+=`<text class="lb" x="${W-150}" y="54" style="fill:var(--acc)">5% 선 → ${cr.toFixed(1)}</text>`;
+  c+=`<line class="ob" x1="${xc(OBS_F)}" x2="${xc(OBS_F)}" y1="18" y2="${base}"/><text class="lb" x="${xc(OBS_F)+5}" y="22">실제 2.25</text>`;
+  for(const v of[0,1,2,3,4,5])c+=`<text x="${xc(v)}" y="${CH-8}" text-anchor="middle">${v}</text>`;
+  sv.setAttribute('viewBox',`0 0 ${W} ${CH}`);sv.innerHTML=c;
+  for(const b of $$('#n7 [data-n]'))b.setAttribute('aria-pressed',+b.dataset.n===n7)}
+$('#n7').onclick=e=>{const b=e.target.closest('[data-n]');if(!b)return;n7=+b.dataset.n;draw7()};
+
+/* 확인 문제·오해 카드 */
+for(const q of $$('[data-q]'))q.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  for(const x of q.children)x.className='';const ok=!!b.dataset.ok;b.className=ok?'ok':'no';
+  const ex=q.nextElementSibling;ex.hidden=false;
+  if(q.id==='pred'){ex.querySelector('.ft').textContent=b.dataset.fb;if(!ok)for(const x of q.children)if(x.dataset.ok)x.className='ok';return}
+  const vd=ex.querySelector('.vd');vd.className='vd '+(ok?'y':'n');vd.textContent=ok?'맞아요.':'다시 볼까요?';
+  if(!ok)for(const x of q.children)if(x.dataset.ok)x.className='ok';
+  if(ex.querySelector('#db9'))draw9()});
+
+/* 수식 상자 */
+const FX={s:'s는 판결 묶음의 표준편차(흩어짐)예요. 도입 전 약 9개월, 도입 후 6개월로, 1단계 그림의 색 띠 반쪽 폭입니다.',
+x:'x는 판결 한 건의 형량(개월)이에요. 1단계 점 그림의 점 하나입니다.',
+xb:'x̄는 묶음의 평균 형량이에요. 도입 전·후 모두 30개월입니다.',
+n:'n은 묶음의 판결 수예요. 본문에서는 10건씩입니다.',
+F:'F는 분산의 비예요. 5단계의 2.25, 벽돌 그림의 굵은 점선 자리입니다.',
+Fd:'F₉,₉는 판결 10건씩일 때의 F분포예요. 5단계에서 벽돌 위에 겹친 점선 곡선입니다. 9는 10건에서 1을 뺀 자유도예요.',
+p:'p는 흩어짐이 같다면 지금만큼 이상 벌어질 확률, 곧 양쪽 꼬리의 넓이예요. 6단계에서 약 0.244(1,000번 중 약 244번)였습니다.'};
+for(const b of $$('.fx button'))b.onclick=()=>{for(const x of $$('.fx button'))x.setAttribute('aria-pressed',x.dataset.x===b.dataset.x);$('#fxo').textContent=FX[b.dataset.x]};
+
+/* 그리기 */
+sim3();sim4();drawAll();draw3();draw4();draw7();draw9();
+const ro=new ResizeObserver(()=>{drawAll();draw3();draw4();draw7()});ro.observe($('#bk2'));ro.observe($('#cv7'));
+
+/* 같은 조건으로 10만 번 */
+setTimeout(()=>{let k=0;const R=100000;for(let r=0;r<R;r++){if(isTailR(sdv(draw(10,30,8))/sdv(draw(10,30,8))))k++}
+  $('#s2b').textContent=`페이지가 같은 조건으로 10만 번 뽑아 1,000번 기준으로 환산하면: 어느 쪽이든 1.5배 이상 벌어진 경우 ${per(k/R)}.`},500);
+}
+</script>
+</body>
+</html>

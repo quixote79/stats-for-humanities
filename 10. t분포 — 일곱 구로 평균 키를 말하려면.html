@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>10. t분포 — 일곱 구로 평균 키를 말하려면</title>
+<meta name="claude:search" content="t분포를 문과 성인 눈높이로 풀어 주는 인터랙티브 학습 페이지입니다. 유적에서 나온 유골 7구로 그 시대 평균 키를 추정하는 상황에서, 참값을 아는 가상 세계에 범위(그물)를 100번 던져 정규분포 방식이 왜 95%를 못 잡는지 직접 확인합니다. 흔들리는 자, 두꺼운 꼬리, 표본 수 슬라이더, 칸 수 슬라이더로 그물을 고치고 흔한 오해 카드와 확인 문제로 정리합니다. 통계 입문 강의, 스튜던트 t분포 인터랙티브 교재에 해당합니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121419);--ink:light-dark(#171a22,#eef0f5);--sub:light-dark(#5b6273,#a5acbc);--line:light-dark(#dfe2ea,#2c313e);--card:light-dark(#ffffff,#1a1d25);--acc:light-dark(#8a3fd1,#b98cff);--pair:#e8a317;--hl:#ffd54a;--ok:light-dark(#2a8a57,#4cc27e);--tint:light-dark(color-mix(in srgb,#8a3fd1 6%,#fff),color-mix(in srgb,#b98cff 8%,#121419));--band:light-dark(#8a3fd1,#5a2596);--on:light-dark(#fff,#171a22);--soft:light-dark(#c9cdd8,#4a5163)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all;overflow-x:clip}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+.w{max-width:1120px;margin:0 auto;padding:0 18px}
+section{padding:60px 0}section.alt{background:var(--tint)}
+h1,h2,h3{font-weight:900;line-height:1.2;margin:0 0 .5em}
+h2{font-size:clamp(27px,4.6vw,40px)}h3{font-size:21px;line-height:1.4}
+p{max-width:40em;margin:0 0 1em}small,.sm{font-size:14px;color:var(--sub)}
+.step{color:var(--acc);font-size:15px;font-weight:700;margin-bottom:6px}
+mark{background:linear-gradient(transparent 60%,var(--hl) 60%);color:inherit}
+.say{border-left:5px solid var(--acc);padding:6px 0 6px 16px;margin:18px 0;font-weight:500;max-width:40em}
+.card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:20px}
+.btn{min-height:44px;border-radius:12px;padding:6px 18px;font:inherit;font-size:16px;font-weight:700;border:2px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+.btn.sec{background:transparent;color:var(--ink)}
+.btn[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}
+.big{font-size:clamp(46px,8vw,56px);font-weight:900;color:var(--acc);line-height:1}
+.two{display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}}
+.choice{display:grid;gap:10px;margin:12px 0}
+.choice button{text-align:left;min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:16px;padding:10px 14px;cursor:pointer}
+.choice button.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card))}
+.choice button.no{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--card))}
+.fb{margin-top:10px}.fb:empty{display:none}
+input[type=range]{width:100%;height:44px;accent-color:var(--acc);margin:0}
+.lab{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-weight:700}
+.lab output{font-size:26px;font-weight:900;color:var(--acc)}
+.stats{display:flex;flex-wrap:wrap;gap:18px 28px;margin:14px 0}
+.stats div{display:grid}.stats span{font-size:14px;color:var(--sub)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;font-size:14px}
+.chips span{border:2px solid var(--line);border-radius:999px;padding:3px 12px;display:inline-flex;align-items:center;gap:6px}
+.dot{width:12px;height:12px;border-radius:3px;display:inline-block}
+.fig{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:16px 18px}
+.figt{font-weight:700;font-size:15px;margin-bottom:6px}
+a{color:var(--acc);font-weight:700}
+:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--band);color:#fff;padding:48px 0 56px}
+.hero .w{display:grid;gap:28px;grid-template-columns:minmax(0,1fr);align-items:center}
+@media(min-width:860px){.hero .w{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.hero h1{font-size:clamp(34px,5.4vw,54px)}
+.kick{font-size:15px;font-weight:700;opacity:.85;margin-bottom:10px}
+.hero p{font-size:18px}
+.hero .card{color:var(--ink)}
+.report{border:2px solid var(--line);border-radius:14px;padding:14px 16px;margin:6px 0 14px}
+.report strong{display:block;font-size:19px;line-height:1.45}
+.bones{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.bones span{border:2px solid var(--line);border-radius:999px;padding:1px 10px;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+</style>
+<header class="hero" id="top">
+  <div class="w">
+    <div>
+      <div class="kick">문과를 위한 확률·통계</div>
+      <h1>t분포<br>일곱 구로 평균 키를 말하려면</h1>
+      <p>한 유적에서 성인 유골이 일곱 구 나왔습니다. 고고학자는 이 일곱 구로 "그 시대 사람들의 평균 키"를 말해야 해요. 더 파낼 땅은 없습니다.</p>
+      <p>표본이 이렇게 작을 때, 우리가 알던 방식의 범위는 믿을 만할까요? 오늘은 직접 발굴을 100번 해 보면서 확인합니다. 약 28분 걸려요.</p>
+    </div>
+    <div class="card" aria-labelledby="predQ">
+      <div class="step">1단계 · 예측</div>
+      <div class="report">
+        <span class="sm">발굴 보고</span>
+        <strong>성인 유골 7구, 평균 키 163cm, 흩어짐 약 6cm</strong>
+        <div class="bones" aria-label="유골 7구의 키"><span>155</span><span>157</span><span>160</span><span>163</span><span>166</span><span>169</span><span>171</span></div>
+        <span class="sm">정규분포 방식으로 만든 95% 범위: <b>158.6~167.4cm</b> · 설명용 가상 수치입니다.</span>
+      </div>
+      <h3 id="predQ">이 방식으로 범위를 만들면, 100번 중 몇 번이나 진짜 평균 키를 품을까요?</h3>
+      <div class="choice" id="pred">
+        <button type="button" data-v="95">약 95번. 95% 범위니까</button>
+        <button type="button" data-v="90">약 90번. 조금 모자랄 것 같다</button>
+        <button type="button" data-v="80">약 80번. 한참 모자랄 것 같다</button>
+      </div>
+      <div class="fb sm" id="predFb" aria-live="polite"></div>
+    </div>
+  </div>
+</header>
+
+<style>
+nav.top{background:var(--bg);border-bottom:2px solid var(--line);z-index:5}
+@media(min-width:900px){nav.top{position:sticky;top:0}}
+nav.top .w{display:flex;gap:6px;overflow-x:auto;padding-top:8px;padding-bottom:8px}
+nav.top a{flex:none;color:var(--ink);text-decoration:none;font-size:15px;font-weight:700;padding:10px 12px;border-radius:10px;min-height:44px;display:flex;align-items:center}
+nav.top a:hover{background:var(--tint)}
+</style>
+<nav class="top" aria-label="단계">
+  <div class="w">
+    <a href="#top">1 예측</a><a href="#s2">2 발굴하기</a><a href="#s3">3 흔들리는 자</a><a href="#s4">4 두꺼운 꼬리</a><a href="#s5">5 유골 수</a><a href="#s6">6 그물 고치기</a><a href="#s7">7 써도 될까</a><a href="#s8">8 흔한 오해</a><a href="#s9">9 정리</a>
+  </div>
+</nav>
+
+<style>
+.plot{position:relative;height:420px;padding-top:30px;border-bottom:2px solid var(--line);cursor:pointer}
+.rows{display:flex;flex-direction:column}
+.r{height:3.9px;position:relative}
+.r i{position:absolute;top:1px;height:2px;background:var(--ok);border-radius:2px}
+.r b{position:absolute;top:0;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--ink)}
+.r.m i{top:0;height:4px;background:var(--acc)}
+.r.sel{background:color-mix(in srgb,var(--hl) 55%,transparent)}
+.tl{position:absolute;top:0;bottom:0;width:0;border-left:2px solid var(--ink)}
+.tl span{position:absolute;top:2px;left:6px;white-space:nowrap;font-size:14px;font-weight:700;background:var(--card);padding:0 4px;border-radius:4px}
+.axis{position:relative;height:26px;font-size:14px;color:var(--sub)}
+.axis span{position:absolute;transform:translateX(-50%);top:4px}
+.dig{position:relative;height:96px;margin-top:6px}
+.dig .ax{position:absolute;left:0;right:0;top:46px;border-top:2px solid var(--line)}
+.dig .p{position:absolute;top:36px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--card);border:3px solid var(--ink)}
+.dig .bar{position:absolute;top:66px;height:12px;border-radius:7px;background:var(--ok)}
+.dig.miss .bar{background:var(--acc);height:16px;top:64px}
+.dig .mu{position:absolute;top:58px;width:4px;height:28px;margin-left:-2px;background:var(--ink);border-radius:2px}
+.dig .tv{position:absolute;top:0;bottom:0;border-left:2px dashed var(--sub)}
+.dig .tv span{position:absolute;top:0;left:5px;font-size:14px;color:var(--sub);white-space:nowrap}
+.dig .empty{position:absolute;inset:0;display:grid;place-items:center;color:var(--sub);font-size:15px;font-weight:700}
+.digtxt{font-size:15px;min-height:52px;margin:4px 0 14px}
+.link{display:grid;gap:14px;grid-template-columns:minmax(0,1fr);align-items:center;margin-top:22px}
+@media(min-width:620px){.link{grid-template-columns:120px minmax(0,1fr)}}
+.mini{display:flex;flex-direction:column;gap:7px}
+.mini div{height:5px;border-radius:3px;background:var(--ok)}
+.mini div.m{height:8px;background:var(--acc)}
+</style>
+<section id="s2">
+  <div class="w two">
+    <div>
+      <div class="step">2단계 · 직접 발굴해 보기</div>
+      <h2>참값을 아는 땅에서 일곱 구씩 파 봅시다</h2>
+      <p>현실에서는 그 시대의 진짜 평균 키를 아무도 모릅니다. 그래서 반칙을 하나 쓸게요. <mark>진짜 평균 키가 165cm, 사람마다의 흩어짐이 6cm라고 정해 둔 가상의 땅</mark>을 만들고, 거기서 일곱 구씩 파냅니다.</p>
+      <p>파낼 때마다 일곱 구의 평균과 흩어짐을 잽니다. 그다음 평균을 가운데 두고, 양옆으로 <b>자 1.96칸</b>씩 벌린 범위를 만들어요. 자 한 칸은 "흩어짐 ÷ √7"이고, 1단계 보고서라면 약 2.27cm입니다. 계산은 맨 끝 수식 상자에 있어요.</p>
+      <p>이 범위를 <b>그물</b>이라고 부를게요. 그물이 165cm를 덮으면 <b style="color:var(--ok)">잡은 그물</b>(초록, 가는 막대), 덮지 못하면 <b style="color:var(--acc)">놓친 그물</b>(자주, 굵은 막대)입니다. 자, 직접 파 볼까요?</p>
+      <div class="row">
+        <button class="btn" type="button" id="d1">1번 발굴</button>
+        <button class="btn" type="button" id="d10">10번</button>
+        <button class="btn" type="button" id="d100">100번</button>
+        <button class="btn sec" type="button" id="dclr">다시</button>
+      </div>
+      <div class="stats">
+        <div><span>발굴 횟수</span><b class="big" id="nT" style="color:var(--ink)">0</b></div>
+        <div><span>놓친 그물</span><b class="big" id="nM">0</b></div>
+      </div>
+      <p id="s2msg" class="say" hidden></p>
+      <div class="card link">
+        <div class="mini" aria-hidden="true"><div style="width:80%;margin-left:5%"></div><div class="m" style="width:60%;margin-left:40%"></div><div style="width:70%;margin-left:15%"></div><div style="width:75%;margin-left:10%"></div></div>
+        <div><b>신뢰구간 편에서 만난 그물</b><br><span class="sm">신뢰구간 편에서는 600명에게 독서 여부를 물어 비율(43%)로 그물을 짰습니다. 그때는 흩어짐이 조사 결과에서 바로 계산됐고, 표본도 넉넉해서 자가 거의 흔들리지 않았어요. 오늘은 <b>키의 평균</b>이라 흩어짐을 일곱 구에서 따로 재야 합니다. 바로 거기서 문제가 생겨요. 앞 편을 안 읽으셨어도 괜찮습니다. "그물을 100번 던지면 몇 번 잡나"만 따라오시면 돼요. <a href="https://claude.ai/artifact/SUkZvfUrs6tscfBMdGFFqP">신뢰구간 보기</a></span></div>
+      </div>
+    </div>
+    <div class="fig">
+      <div class="figt">방금 파낸 일곱 구 (점 = 유골 한 구의 키)</div>
+      <div class="dig" id="dig2"></div><div class="axis" id="ad2"></div>
+      <p class="digtxt" id="dt2" aria-live="polite"></p>
+      <div class="figt">던진 그물 (한 줄 = 발굴 한 번, 점 = 일곱 구의 평균)</div>
+      <div class="plot" id="p2" style="cursor:default"></div><div class="axis" id="a2"></div>
+      <div class="chips"><span><i class="dot" style="background:var(--ok)"></i>잡은 그물 <b id="c2a">0</b></span><span><i class="dot" style="background:var(--acc)"></i>놓친 그물 <b id="c2b">0</b></span></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.hist{display:flex;align-items:flex-end;gap:2px;height:150px;border-bottom:2px solid var(--line);position:relative;margin-top:8px}
+.hist .col{flex:1;display:flex;flex-direction:column-reverse;height:100%}
+.hist .col i{display:block;background:var(--ok)}
+.hist .col i.m{background:var(--acc)}
+.hist .six{position:absolute;top:0;bottom:0;border-left:2px dashed var(--ink)}
+.hist .six span{position:absolute;top:0;left:5px;font-size:14px;font-weight:700;white-space:nowrap;background:var(--card);padding:0 4px;border-radius:4px}
+.sortlab{display:flex;justify-content:space-between;font-size:14px;color:var(--sub);margin-bottom:-24px;position:relative;z-index:1}
+</style>
+<section id="s3" class="alt">
+  <div class="w two">
+    <div>
+      <div class="step">3단계 · 왜 덜 맞을까: 자가 흔들린다</div>
+      <h2>일곱 구로 잰 자는 길었다 짧았다 합니다</h2>
+      <p>진짜 흩어짐은 6cm로 정해 두었죠. 그런데 일곱 구만으로 재면 어떤 발굴에서는 3cm, 어떤 발굴에서는 9cm가 나옵니다. 오른쪽 아래 막대가 100번 발굴에서 잰 흩어짐이에요.</p>
+      <p>게다가 짧게 재는 쪽이 더 잦습니다. 1만 번을 돌려 1,000번 기준으로 환산하면, <mark>1,000번 중 약 590번은 6cm보다 짧게</mark> 잽니다. 자가 짧으면 그물도 좁아지고, 좁은 그물은 165cm를 놓치기 쉽죠.</p>
+      <p>정말 그런지 확인해 볼까요? 그물을 <b>자 길이 순</b>으로 다시 늘어놓아 보세요. 놓친 그물 줄을 누르면 그 발굴의 일곱 구가 열립니다.</p>
+      <div class="row" role="group" aria-label="그물 정렬">
+        <button class="btn sec" type="button" id="so0" aria-pressed="true">발굴 순</button>
+        <button class="btn sec" type="button" id="so1" aria-pressed="false">자 길이 순</button>
+        <button class="btn" type="button" id="openM">놓친 그물 하나 열기</button>
+      </div>
+      <p class="say" id="s3say">자 길이 순으로 늘어놓으면, 놓친 그물(자주)이 <b>자가 짧은 위쪽</b>에 몰립니다. 그물을 빗나가게 만든 범인은 대개 평균이 아니라 <mark>짧게 잰 자</mark>예요.</p>
+    </div>
+    <div class="fig">
+      <div class="figt">열어 본 발굴</div>
+      <div class="dig" id="dig3"></div><div class="axis" id="ad3"></div>
+      <p class="digtxt" id="dt3" aria-live="polite">그물 줄을 누르거나 "놓친 그물 하나 열기"를 눌러 보세요.</p>
+      <div class="figt">그물 100개 <span class="sm">(2단계에서 100번 파면 그 결과로 바뀝니다)</span></div>
+      <div class="sortlab" id="sl3" hidden><span>↑ 자가 짧은 발굴</span><span>자가 긴 발굴 ↓</span></div>
+      <div class="plot" id="p3" role="img" aria-label="그물 100개, 누르면 해당 발굴이 열림"></div><div class="axis" id="a3"></div>
+      <div class="figt" style="margin-top:16px">일곱 구로 잰 흩어짐 (1cm 간격)</div>
+      <div class="hist" id="h3"></div><div class="axis" id="ah3"></div>
+      <div class="chips"><span><i class="dot" style="background:var(--ok)"></i>잡은 그물 <b id="c3a"></b></span><span><i class="dot" style="background:var(--acc)"></i>놓친 그물 <b id="c3b"></b></span></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.bricks{position:relative;height:240px;border-bottom:2px solid var(--line);margin-top:8px}
+.bricks .cols{position:absolute;inset:0;display:flex;align-items:flex-end;gap:1px}
+.bricks .cols i{flex:1;background:var(--soft);display:block}
+.bricks .cols i.out{background:var(--acc)}
+.bricks svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.bricks .cut{position:absolute;top:0;bottom:0;border-left:2px dashed var(--ink)}
+</style>
+<section id="s4">
+  <div class="w two">
+    <div>
+      <div class="step">4단계 · 흔들리는 자로 재면 꼬리가 두꺼워진다</div>
+      <h2>"자로 몇 칸"을 쌓으면 다른 모양이 나옵니다</h2>
+      <p>발굴마다 질문 하나를 던져 봅시다. "이번 평균은 165cm에서 <b>자로 몇 칸</b> 떨어졌나?" 1만 번 발굴한 답을 벽돌처럼 쌓은 것이 오른쪽 그림입니다. 자주색 벽돌은 ±1.96칸 밖, 즉 그물이 놓친 발굴이에요.</p>
+      <p>먼저 <b>진짜 자</b>(6cm로 만든 자)로 재 보세요. 신의 눈으로 진짜 흩어짐을 아는 경우죠. 그다음 <b>발굴에서 잰 자</b>로 바꿔 보세요. 현실의 고고학자가 쓸 수 있는 자는 이것뿐입니다.</p>
+      <div class="row" role="group" aria-label="어떤 자로 잴까">
+        <button class="btn sec" type="button" id="r4a" aria-pressed="false">진짜 자로</button>
+        <button class="btn sec" type="button" id="r4b" aria-pressed="true">발굴에서 잰 자로</button>
+      </div>
+      <div class="row"><button class="btn sec" type="button" id="nc4" aria-pressed="false">정규 곡선 겹치기</button></div>
+      <div class="stats">
+        <div><span>±1.96칸 밖 (1,000번 중)</span><b class="big" id="o4"></b></div>
+      </div>
+      <p class="sm">1만 번을 돌려 1,000번 기준으로 환산했습니다. ±5칸보다 먼 발굴은 양 끝 칸에 모아 두었어요.</p>
+      <p class="say">진짜 자로 재면 벽돌이 정규 곡선을 그대로 따릅니다. 발굴에서 잰 자로 재면 <mark>가운데는 낮고 양쪽 꼬리는 두꺼워져요.</mark> 짧게 잰 자 때문에 "몇 칸"이 부풀려지는 발굴이 섞이기 때문입니다. 이 모양에 붙은 이름이 바로 <b>t분포</b>입니다.</p>
+    </div>
+    <div class="fig">
+      <div class="figt">평균이 165cm에서 자로 몇 칸? (1만 번 발굴)</div>
+      <div class="bricks" id="b4"></div><div class="axis" id="a4"></div>
+      <div class="chips"><span><i class="dot" style="background:var(--soft)"></i>±1.96칸 안 (잡음)</span><span><i class="dot" style="background:var(--acc)"></i>±1.96칸 밖 (놓침)</span><span id="ch4" hidden><i class="dot" style="background:var(--ink);height:3px"></i>정규 곡선</span></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.curves{position:relative;height:230px;border-bottom:2px solid var(--line);margin-top:8px}
+.curves svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+</style>
+<section id="s5" class="alt">
+  <div class="w two">
+    <div>
+      <div class="step">5단계 · 유골 수를 바꿔 보기</div>
+      <h2>유골이 많을수록 정규분포를 닮아 갑니다</h2>
+      <p>일곱 구가 아니라 두 구뿐이라면? 서른 구라면? 슬라이더로 유골 수를 바꿔 보세요. 자주색 곡선이 그 유골 수의 t분포, 검은 점선이 정규분포입니다.</p>
+      <div class="lab"><label for="n5">유골 수</label><output id="n5o"></output></div>
+      <input type="range" id="n5" min="2" max="30" step="1" value="7">
+      <div class="stats">
+        <div><span>1.96칸 그물이 잡는 횟수 (100번 중)</span><b class="big" id="cv5"></b></div>
+        <div><span>95번을 잡으려면</span><b class="big" id="k5"></b></div>
+      </div>
+      <p>두 구면 1.96칸 그물이 100번 중 70번밖에 못 잡고, 95번을 잡으려면 무려 12.7칸을 벌려야 합니다. 서른 구면 94번을 잡고, 2.05칸이면 충분해요. 유골이 늘수록 자가 덜 흔들리니까요.</p>
+      <p class="say">t분포는 하나가 아니라 <b>유골 수마다 하나씩</b> 있습니다. 보통 "자유도"라는 이름표로 구별하는데, <mark>자유도 = 유골 수 − 1</mark>이에요. 흩어짐을 잴 때 평균을 기준으로 삼느라 같은 일곱 구를 한 번 이미 써 버렸기 때문에 하나를 뺀다고 생각하면 됩니다. 일곱 구라면 자유도 6입니다.</p>
+    </div>
+    <div class="fig">
+      <div class="figt">t분포와 정규분포 (가로: 자로 몇 칸)</div>
+      <div class="curves" id="cu5"></div><div class="axis" id="a5"></div>
+      <div class="chips"><span><i class="dot" style="background:var(--acc);height:4px"></i>t분포 (유골 <b id="n5c"></b>구)</span><span><i class="dot" style="background:var(--ink);height:3px"></i>정규분포</span></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.found{display:none;margin-top:8px}.found.on{display:block}
+.kmarks{position:relative;height:22px;font-size:14px;color:var(--sub)}
+.kmarks span{position:absolute;transform:translateX(-50%)}
+</style>
+<section id="s6">
+  <div class="w two">
+    <div>
+      <div class="step">6단계 · 그물 고치기</div>
+      <h2>몇 칸을 벌리면 다시 95번을 잡을까요?</h2>
+      <p>문제를 알았으니 고쳐 봅시다. 자는 흔들릴 수밖에 없으니, <b>그물을 더 넓게</b> 벌리면 됩니다. 얼마나 넓혀야 할지 칸 수 슬라이더로 직접 찾아보세요. 목표는 100번 중 95번입니다.</p>
+      <div class="lab"><label for="k6">자 몇 칸씩 벌릴까</label><output id="k6o"></output></div>
+      <input type="range" id="k6" min="1.5" max="3.5" step="0.01" value="1.96">
+      <div class="kmarks" aria-hidden="true"><span style="left:0%">1.5</span><span style="left:23%">1.96</span><span style="left:47.4%">2.45</span><span style="left:100%">3.5</span></div>
+      <div class="stats">
+        <div><span>잡는 횟수 (100번 중)</span><b class="big" id="h6"></b></div>
+        <div><span>1단계 보고서의 그물</span><b class="big" id="w6" style="font-size:clamp(30px,5vw,40px)"></b></div>
+      </div>
+      <p class="sm">칸을 조금만 바꿔도 결과가 우연히 들쭉날쭉하지 않도록, 1만 번을 돌려 100번 기준으로 환산했습니다. 그림에는 그중 100줄만 보여 드려요.</p>
+      <p class="say found" id="f6">찾았어요. <b>약 2.45칸</b>입니다. 일곱 구일 때 t분포가 알려 주는 값(2.447칸)이 바로 이것이에요. 1단계 보고서의 그물은 158.6~167.4cm에서 <mark>157.5~168.5cm</mark>로 넓어집니다. 폭이 ±4.4cm에서 ±5.5cm로 늘어난 셈이죠. 작은 표본의 대가입니다.</p>
+      <p class="say">t분포가 하는 일은 결국 이것 하나입니다. <mark>자가 흔들리는 만큼, 몇 칸 더 벌려야 하는지 알려 준다.</mark></p>
+    </div>
+    <div class="fig">
+      <div class="figt">같은 발굴 100번, 칸 수만 바꾼 그물</div>
+      <div class="plot" id="p6" style="cursor:default"></div><div class="axis" id="a6"></div>
+      <div class="chips"><span><i class="dot" style="background:var(--ok)"></i>잡은 그물 <b id="c6a"></b></span><span><i class="dot" style="background:var(--acc)"></i>놓친 그물 <b id="c6b"></b></span></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.checks{display:grid;gap:10px;margin:14px 0 22px;padding:0;list-style:none;counter-reset:c}
+.checks li{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 16px;font-weight:500}
+.checks b{color:var(--acc)}
+.sits{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.sits{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.sits h3{font-size:18px}
+.yn{display:flex;gap:10px;margin:10px 0}
+.yn button{flex:1;padding:6px 10px}
+.ans{display:none}.open .ans{display:block}
+.giant{margin-top:22px}
+.gnum{display:flex;flex-wrap:wrap;gap:14px 28px;margin:10px 0}
+.gnum div{display:grid}.gnum span{font-size:14px;color:var(--sub)}.gnum b{font-size:28px;font-weight:900;color:var(--acc)}
+</style>
+<section id="s7" class="alt">
+  <div class="w">
+    <div class="step">7단계 · t분포를 써도 될까?</div>
+    <h2>세 가지를 확인하세요</h2>
+    <p>오늘 만든 그물이 제대로 작동하려면 조건이 있습니다. 아래 세 가지가 모두 "예"일 때 t분포로 그물을 짭니다.</p>
+    <ul class="checks">
+      <li><b>평균</b>을 추정하는가? (키, 시간, 점수처럼 재는 값의 평균)</li>
+      <li><b>진짜 흩어짐을 몰라서</b> 표본에서 재야 하는가?</li>
+      <li>원래 값이 대략 <b>종 모양</b>으로 흩어져 있는가? (표본이 작을수록 이 조건이 중요합니다)</li>
+    </ul>
+    <div class="sits">
+      <div class="card" data-ans="yes">
+        <h3>다른 유적에서 나온 넓적다리뼈 9개로, 그 집단의 평균 뼈 길이를 추정한다.</h3>
+        <div class="yn"><button class="btn sec" type="button" data-v="yes">t분포가 맞다</button><button class="btn sec" type="button" data-v="no">아니다</button></div>
+        <div class="ans"><p class="fb"></p><p>재는 값의 평균이고, 진짜 흩어짐은 모르며, 뼈 길이는 키처럼 대략 종 모양입니다. 세 조건이 모두 맞아요. 아홉 개라면 자유도 8짜리 t분포를 씁니다.</p></div>
+      </div>
+      <div class="card" data-ans="no">
+        <h3>한 마을 8가구의 월 소득으로 평균 소득을 추정한다. 그중 한 가구는 다른 가구의 열 배를 번다.</h3>
+        <div class="yn"><button class="btn sec" type="button" data-v="yes">t분포가 맞다</button><button class="btn sec" type="button" data-v="no">아니다</button></div>
+        <div class="ans"><p class="fb"></p><p>소득은 종 모양이 아니라 한쪽으로 길게 치우쳐 있습니다. 표본이 여덟 개뿐이면 그 치우침이 그대로 그물을 흔들어요. 이럴 땐 t분포 그물을 그대로 믿기보다 중앙값을 보거나 다른 방법을 써야 합니다.</p></div>
+      </div>
+      <div class="card" data-ans="no">
+        <h3>수십 년 측정으로 흩어짐이 6cm라고 정확히 알려진 집단에서 7명을 재어 평균 키를 추정한다.</h3>
+        <div class="yn"><button class="btn sec" type="button" data-v="yes">t분포가 맞다</button><button class="btn sec" type="button" data-v="no">아니다</button></div>
+        <div class="ans"><p class="fb"></p><p>두 번째 조건이 아니에요. 진짜 흩어짐을 알면 자가 흔들리지 않습니다. 4단계에서 "진짜 자로" 쟀을 때처럼 벽돌이 정규 곡선을 따르니, 1.96칸 그물로 충분해요. t분포는 자를 표본에서 잴 때 필요한 도구입니다.</p></div>
+      </div>
+    </div>
+
+    <div class="card giant">
+      <h3>거인 유골이 끼어 있다면?</h3>
+      <p>1단계 보고서의 일곱 구 중 가장 큰 171cm 유골이 사실 190cm였다면 어떻게 될까요? 버튼을 눌러 바꿔 보세요.</p>
+      <div class="row" role="group" aria-label="가장 큰 유골의 키">
+        <button class="btn sec" type="button" id="g0" aria-pressed="true">171cm</button>
+        <button class="btn sec" type="button" id="g1" aria-pressed="false">190cm</button>
+      </div>
+      <div class="gnum">
+        <div><span>평균</span><b id="gm"></b></div>
+        <div><span>흩어짐</span><b id="gs"></b></div>
+        <div><span>t분포 그물 (2.45칸)</span><b id="gw"></b></div>
+      </div>
+      <p class="say" style="margin-bottom:0">유골 한 구가 평균을 2.7cm 끌어올리고, 그물 폭을 두 배로 넓혔습니다. <mark>표본이 작을수록 값 하나가 무겁습니다.</mark> 이런 값을 보면 계산부터 하지 말고, 기록 실수인지, 다른 집단의 유골이 섞인 건 아닌지 먼저 살펴야 해요.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+.myths{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.myths{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.myths .card h3{font-size:19px}
+</style>
+<section id="s8">
+  <div class="w">
+    <div class="step">8단계 · 흔한 오해</div>
+    <h2>맞는 말일까요?</h2>
+    <p>t분포는 통계 수업에서 공식으로만 지나가기 쉬워서 오해가 많습니다. 카드마다 먼저 답해 보고, 해설을 확인해 보세요.</p>
+    <div class="myths">
+      <div class="card" data-ans="no">
+        <h3>"표본이 30개를 넘으면 t분포는 틀리고, 정규분포로 바꿔야 한다."</h3>
+        <div class="yn"><button class="btn sec" type="button" data-v="yes">맞다</button><button class="btn sec" type="button" data-v="no">아니다</button></div>
+        <div class="ans"><p class="fb"></p><p>흩어짐을 표본에서 잰다면 t분포는 몇 개든 늘 맞습니다. 5단계에서 서른 구일 때 t분포는 2.05칸, 정규분포는 1.96칸이었죠. 차이가 작아져서 어느 쪽을 써도 비슷해질 뿐이에요. "30개"는 그 차이가 작아지는 지점을 가리키는 <mark>관례적인 눈대중</mark>이지, t분포가 틀려지는 경계가 아닙니다.</p></div>
+      </div>
+      <div class="card" data-ans="no">
+        <h3>"t분포를 쓰면 일곱 구로도 스물여덟 구만큼 믿을 만한 결론을 낼 수 있다."</h3>
+        <div class="yn"><button class="btn sec" type="button" data-v="yes">맞다</button><button class="btn sec" type="button" data-v="no">아니다</button></div>
+        <div class="ans"><p class="fb"></p><p>t분포는 정보를 더해 주지 않습니다. 6단계에서 봤듯 그물을 <b>넓혀서</b> 정직하게 만들 뿐이에요. 흩어짐이 6cm일 때 일곱 구의 그물은 ±5.5cm, 스물여덟 구의 그물은 ±2.3cm입니다. 95번을 잡는 건 같아도, 일곱 구의 결론은 훨씬 <mark>흐릿합니다.</mark> 계산은 수식 상자에 있어요.</p></div>
+      </div>
+      <div class="card" data-ans="no">
+        <h3>"t분포를 쓴다는 건, 유골 키 자체가 t분포 모양으로 흩어져 있다는 뜻이다."</h3>
+        <div class="yn"><button class="btn sec" type="button" data-v="yes">맞다</button><button class="btn sec" type="button" data-v="no">아니다</button></div>
+        <div class="ans"><p class="fb"></p><p>오늘 가상의 땅에서 키는 정규분포(종 모양)로 흩어져 있었습니다. t분포 모양이 나온 건 4단계의 벽돌, 즉 <mark>"평균이 흔들리는 자로 몇 칸 떨어졌나"</mark>였어요. t분포는 데이터의 모양이 아니라, 작은 표본으로 계산한 값이 흩어지는 모양입니다.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.sum{display:grid;gap:14px;grid-template-columns:minmax(0,1fr);margin:18px 0 28px;padding:0;list-style:none}
+@media(min-width:760px){.sum{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sum li{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:18px 20px}
+.sum b{display:block;font-size:19px;margin-bottom:4px}
+.case{border-color:var(--pair)}
+.case .tag{display:inline-block;font-size:14px;font-weight:700;background:var(--pair);color:#171a22;border-radius:999px;padding:2px 12px;margin-bottom:8px}
+details.card summary{cursor:pointer;font-weight:900;font-size:21px;min-height:44px;display:flex;align-items:center}
+.f{font-size:19px;line-height:2;margin:10px 0}
+.f button{font:inherit;font-weight:700;border:2px solid var(--acc);background:var(--tint);color:var(--ink);border-radius:10px;padding:2px 10px;min-height:44px;cursor:pointer}
+.calc{background:var(--tint);border-radius:14px;padding:14px 16px;margin:12px 0;font-variant-numeric:tabular-nums}
+</style>
+<section id="s9" class="alt">
+  <div class="w">
+    <div class="step">9단계 · 정리</div>
+    <h2>t분포를 읽는 네 문장</h2>
+    <ul class="sum">
+      <li><b>작은 표본에서는 자가 흔들린다</b>흩어짐을 표본에서 재면 길었다 짧았다 하고, 짧게 잴 때가 더 잦습니다.</li>
+      <li><b>그래서 1.96칸 그물은 덜 잡는다</b>일곱 구라면 100번 중 약 90번입니다. "95%"라는 이름값을 못 해요.</li>
+      <li><b>t분포는 몇 칸을 벌릴지 알려 준다</b>일곱 구면 2.45칸. 표본이 작을수록 더 넓게 벌립니다.</li>
+      <li><b>표본이 커지면 정규분포가 된다</b>유골 수 − 1이 자유도이고, 서른 구쯤이면 정규분포와 거의 같습니다.</li>
+    </ul>
+
+    <div class="two">
+      <div class="card">
+        <h3>확인 문제 1</h3>
+        <p>유골 다섯 구로 평균 키의 95% 범위를 만들려고 합니다. 진짜 흩어짐은 모릅니다. 어떻게 해야 할까요?</p>
+        <div class="choice" data-q data-ok="b">
+          <button type="button" data-v="a">자 1.96칸씩 벌린다. 95%는 늘 1.96칸이다</button>
+          <button type="button" data-v="b">자 1.96칸보다 넓게, t분포가 알려 주는 칸 수만큼 벌린다</button>
+          <button type="button" data-v="c">자 1.96칸보다 좁게 벌린다. 표본이 작으니 범위도 작아야 한다</button>
+        </div>
+        <p class="fb" data-ex="5단계 슬라이더를 5구에 맞추면, 1.96칸 그물은 100번 중 약 88번만 잡고, 95번을 잡으려면 2.78칸이 필요합니다."></p>
+      </div>
+      <div class="card">
+        <h3>확인 문제 2</h3>
+        <p>유골이 일곱 구에서 서른 구로 늘면, 95번을 잡는 데 필요한 칸 수는 어떻게 될까요?</p>
+        <div class="choice" data-q data-ok="a">
+          <button type="button" data-v="a">줄어서 1.96칸에 가까워진다</button>
+          <button type="button" data-v="b">늘어난다. 유골이 많을수록 더 넓게 벌려야 한다</button>
+          <button type="button" data-v="c">그대로다. 칸 수는 유골 수와 상관없다</button>
+        </div>
+        <p class="fb" data-ex="유골이 늘면 자가 덜 흔들려서, 일곱 구의 2.45칸이 서른 구에서는 2.05칸으로 줄어듭니다. t분포가 정규분포를 닮아 가는 것이죠."></p>
+      </div>
+    </div>
+
+    <div class="card case" style="margin-top:22px">
+      <span class="tag">실제 사례</span>
+      <h3>맥주 양조장의 '학생'이 만든 분포 (1908)</h3>
+      <p>t분포를 처음 정리한 사람은 아일랜드 더블린의 기네스 양조장에서 일하던 화학자 윌리엄 고셋(William S. Gosset)입니다. 양조 실험은 재료가 들쭉날쭉하고 한 번에 할 수 있는 실험 횟수가 적어서, 그는 늘 몇 개 안 되는 시료로 판단해야 했어요. 당시 통계학은 큰 표본을 전제로 하고 있었습니다.</p>
+      <p>고셋은 표본이 작으면 표본에서 잰 흩어짐이 믿을 수 없을 만큼 흔들린다는 것, 그래서 정규분포 대신 다른 분포가 필요하다는 것을 보였습니다. 회사에서 실명으로 발표하는 것을 허락하지 않아 <b>'Student(학생)'</b>라는 필명으로 1908년 논문을 냈고, 그래서 지금도 '스튜던트 t분포'라고 부릅니다. 오늘 3·4단계에서 본 장면이 바로 그가 풀려던 문제예요.</p>
+      <p class="sm">출처: Student (1908). The Probable Error of a Mean. <i>Biometrika</i> 6(1), 1–25. · Zabell, S. L. (2008). On Student's 1908 Article "The Probable Error of a Mean". <i>Journal of the American Statistical Association</i> 103(481), 1–7.</p>
+    </div>
+
+    <details class="card" style="margin-top:22px">
+      <summary>수식으로 번역하면</summary>
+      <p class="sm">기호를 누르면 본문의 어느 숫자인지 알려 드립니다.</p>
+      <div class="f" role="group" aria-label="t분포 그물 식의 기호">
+        <button type="button" data-k="x">x̄</button> ± <button type="button" data-k="t">t</button> × <button type="button" data-k="s">s</button> ÷ √<button type="button" data-k="n">n</button>
+      </div>
+      <p class="say" id="fx" aria-live="polite">기호를 하나 눌러 보세요.</p>
+      <div class="calc"><b>흩어짐 재기 (1단계 보고서)</b><br>평균 163에서 떨어진 정도: −8, −6, −3, 0, 3, 6, 8<br>제곱해서 더하면 64 + 36 + 9 + 0 + 9 + 36 + 64 = 218<br>s = √(218 ÷ (7 − 1)) = √36.3 ≈ <b>6.0cm</b></div>
+      <div class="calc"><b>자 한 칸 (2단계)</b><br>s ÷ √n = 6.0 ÷ √7 = 6.0 ÷ 2.646 ≈ <b>2.27cm</b></div>
+      <div class="calc"><b>정규분포 방식의 그물 (1단계)</b><br>163 ± 1.96 × 2.27 = 163 ± 4.4 → <b>158.6~167.4cm</b></div>
+      <div class="calc"><b>자로 몇 칸 (4단계)</b><br>t = (x̄ − 165) ÷ (s ÷ √7)<br>진짜 자(6 ÷ √7)로 나누면 정규분포, 발굴에서 잰 자로 나누면 자유도 7 − 1 = 6인 t분포를 따릅니다.</div>
+      <div class="calc"><b>1.96칸 그물이 잡는 비율 (2단계, 5단계)</b><br>자유도 6인 t분포에서 −1.96 ~ +1.96 사이의 넓이 ≈ 0.902 → 100번 중 약 <b>90번</b><br>자유도 4(다섯 구) ≈ 0.878 · 자유도 1(두 구) = 0.700 · 자유도 29(서른 구) ≈ 0.940</div>
+      <div class="calc"><b>t분포로 고친 그물 (6단계)</b><br>자유도 6에서 95%를 품는 칸 수 = 2.447<br>163 ± 2.447 × 2.27 = 163 ± 5.5 → <b>157.5~168.5cm</b></div>
+      <div class="calc"><b>거인 유골 (7단계)</b><br>155, 157, 160, 163, 166, 169, 190 → 평균 165.7, s ≈ 11.8<br>165.7 ± 2.447 × 11.8 ÷ 2.646 = 165.7 ± 10.9 → <b>154.8~176.6cm</b></div>
+      <div class="calc"><b>일곱 구와 스물여덟 구 (8단계)</b><br>일곱 구: 2.447 × 6 ÷ √7 ≈ ±5.5cm<br>스물여덟 구: 자유도 27에서 2.052 → 2.052 × 6 ÷ √28 = 2.052 × 1.134 ≈ <b>±2.3cm</b></div>
+    </details>
+  </div>
+</section>
+
+<style>
+footer{border-top:2px solid var(--line);padding:28px 0 40px;font-size:14px;color:var(--sub)}
+</style>
+<footer>
+  <div class="w">
+    <p>이 페이지의 유골 키, 발굴 결과, 가상의 땅의 참값(평균 165cm, 흩어짐 6cm)은 설명용 가상 수치입니다. 실제 사례 카드는 출처를 밝혔습니다.</p>
+    <p>문과를 위한 확률·통계 · t분포</p>
+  </div>
+</footer>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const MU=165,SD=6,N=7,SQ=Math.sqrt(N),Z=1.96,T6=2.447;
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const f1=v=>v.toFixed(1);
+let spare=null;
+const gauss=()=>{if(spare!==null){const s=spare;spare=null;return s}let u=0;while(!u)u=Math.random();const v=Math.random(),r=Math.sqrt(-2*Math.log(u));spare=r*Math.sin(2*Math.PI*v);return r*Math.cos(2*Math.PI*v)};
+const height=()=>{let z;do z=gauss();while(Math.abs(z)>3);return MU+SD*z};
+const stat=h=>{const n=h.length,m=h.reduce((a,b)=>a+b,0)/n,s=Math.sqrt(h.reduce((a,b)=>a+(b-m)**2,0)/(n-1));return{h,m,s,se:s/Math.sqrt(n)}};
+const dig=()=>{const d=stat(Array.from({length:N},height));d.t=(d.m-MU)/d.se;d.zt=(d.m-MU)/(SD/SQ);return d};
+const net=(d,k=Z)=>{const lo=d.m-k*d.se,hi=d.m+k*d.se;return{lo,hi,hit:lo<=MU&&MU<=hi}};
+
+function axis(el,L,H,st,u=''){let h='';for(let v=L;v<=H+1e-9;v+=st)h+=`<span style="left:${(v-L)/(H-L)*100}%">${+v.toFixed(2)}${u}</span>`;el.innerHTML=h}
+const NL=152,NH=178;
+const nx=v=>Math.max(0,Math.min(100,(v-NL)/(NH-NL)*100));
+function drawNets(el,ds,k=Z,sel=-1){
+  el.innerHTML='<div class="rows">'+ds.map((d,i)=>{const n=net(d,k);return `<div class="r${n.hit?'':' m'}${i===sel?' sel':''}"><i style="left:${nx(n.lo)}%;width:${nx(n.hi)-nx(n.lo)}%"></i><b style="left:${nx(d.m)}%"></b></div>`}).join('')+'</div>'+`<div class="tl" style="left:${nx(MU)}%"><span>참값 165cm</span></div>`;
+  const m=ds.filter(d=>!net(d,k).hit).length;return m;
+}
+const DL=140,DH=190,dx=v=>(v-DL)/(DH-DL)*100;
+function drawDig(el,txt,d){
+  if(!d){el.className='dig';el.innerHTML='<div class="ax"></div><div class="empty">아직 파낸 유골이 없어요</div>';txt.innerHTML='';return}
+  const n=net(d);el.className='dig'+(n.hit?'':' miss');
+  el.innerHTML=`<div class="tv" style="left:${dx(MU)}%"><span>참값 165</span></div><div class="ax"></div>`+d.h.map(v=>`<div class="p" style="left:${dx(v)}%"></div>`).join('')+`<div class="bar" style="left:${dx(n.lo)}%;width:${dx(n.hi)-dx(n.lo)}%"></div><div class="mu" style="left:${dx(d.m)}%"></div>`;
+  txt.innerHTML=`키 ${d.h.map(v=>Math.round(v)).sort((a,b)=>a-b).join(', ')}cm → 평균 <b>${f1(d.m)}cm</b>, 잰 흩어짐 <b>${f1(d.s)}cm</b> → 그물 ${f1(n.lo)}~${f1(n.hi)}cm → 참값을 <b style="color:${n.hit?'var(--ok)':'var(--acc)'}">${n.hit?'잡았어요':'놓쳤어요'}</b>`;
+}
+axis($('#ad2'),DL,DH,10,'cm');axis($('#ad3'),DL,DH,10,'cm');
+axis($('#a2'),NL,NH,4);axis($('#a3'),NL,NH,4);axis($('#a6'),NL,NH,4);
+
+/* 1만 번 풀: 4·6단계 */
+const POOL=Array.from({length:10000},dig);
+
+/* 1단계 */
+let pred=null;
+$$('#pred button').forEach(b=>b.addEventListener('click',()=>{
+  pred=b.dataset.v;$$('#pred button').forEach(x=>{x.setAttribute('aria-pressed',x===b);x.classList.toggle('no',x===b)});
+  $('#predFb').textContent='예측을 기록했어요. 답은 2단계에서 100번 파 보면 나옵니다. 아래로 내려가 볼까요?';
+}));
+
+/* 2단계 */
+let n2=[];
+function up2(){
+  const m=drawNets($('#p2'),n2);$('#nT').textContent=n2.length;$('#nM').textContent=m;$('#c2a').textContent=n2.length-m;$('#c2b').textContent=m;
+  drawDig($('#dig2'),$('#dt2'),n2[n2.length-1]);
+  const s=$('#s2msg');
+  if(n2.length>=100){
+    const pm={'95':'1단계에서 "약 95번"을 고르셨죠. 가장 자연스러운 예측인데, 빗나갔습니다.','90':'1단계에서 "약 90번"을 고르셨죠. 정확했어요.','80':'1단계에서 "약 80번"을 고르셨죠. 생각보다는 덜 모자랍니다.'};
+    s.hidden=false;s.innerHTML=`100개 중 <b>${m}개</b>를 놓쳤습니다. 95% 그물이라면 5개 안팎이어야 하는데요. "다시"를 눌러 몇 번 더 해 보세요. 1만 번을 돌려 100번 기준으로 환산하면 <mark>100번 중 약 90번만</mark> 잡습니다. 놓치는 그물이 두 배쯤 많은 셈이죠.`+(pred?'<br><span class="sm">'+pm[pred]+'</span>':'');
+    nets3=n2.slice();up3();
+  }else s.hidden=true;
+}
+let anim=null;
+const add=k=>{if(n2.length>=100)n2=[];for(let i=0;i<k&&n2.length<100;i++)n2.push(dig());up2()};
+$('#d1').addEventListener('click',()=>{if(!anim)add(1)});
+$('#d10').addEventListener('click',()=>{if(!anim)add(10)});
+$('#d100').addEventListener('click',()=>{
+  if(anim)return;if(n2.length>=100)n2=[];
+  if(RM){add(100);return}
+  const st=()=>{for(let i=0;i<4&&n2.length<100;i++)n2.push(dig());up2();anim=n2.length<100?requestAnimationFrame(st):null};
+  anim=requestAnimationFrame(st);
+});
+$('#dclr').addEventListener('click',()=>{if(anim){cancelAnimationFrame(anim);anim=null}n2=[];up2()});
+
+/* 3단계 */
+let nets3=Array.from({length:100},dig),sorted=false,sel=-1,mi=0;
+const view3=()=>sorted?nets3.slice().sort((a,b)=>a.s-b.s):nets3;
+function up3(){
+  const v=view3();const m=drawNets($('#p3'),v,Z,sel);$('#c3a').textContent=100-m;$('#c3b').textContent=m;
+  $('#sl3').hidden=!sorted;
+  const B=14,ok=Array(B).fill(0),ms=Array(B).fill(0);
+  nets3.forEach(d=>{const i=Math.min(B-1,Math.floor(d.s));(net(d).hit?ok:ms)[i]++});
+  const mx=Math.max(...ok.map((v,i)=>v+ms[i]),1);
+  $('#h3').innerHTML=ok.map((v,i)=>`<div class="col"><i style="height:${v/mx*100}%"></i><i class="m" style="height:${ms[i]/mx*100}%"></i></div>`).join('')+`<div class="six" style="left:${6/B*100}%"><span>진짜 6cm</span></div>`;
+}
+axis($('#ah3'),0,14,2,'cm');
+function open3(i){sel=i;const d=view3()[i];drawDig($('#dig3'),$('#dt3'),d);
+  $('#dt3').innerHTML+=` <span class="sm">(${sorted?'자 길이 순 ':''}${i+1}번째 줄)</span>`;up3()}
+$('#p3').addEventListener('click',e=>{const r=$('#p3 .rows').getBoundingClientRect();const i=Math.floor((e.clientY-r.top)/(r.height/100));if(i>=0&&i<100)open3(i)});
+$('#openM').addEventListener('click',()=>{const v=view3(),idx=v.map((d,i)=>net(d).hit?-1:i).filter(i=>i>=0);if(!idx.length){$('#dt3').textContent='이번 100개에는 놓친 그물이 없네요. 2단계에서 다시 파 보세요.';return}mi=(mi+1)%idx.length;open3(idx[mi])});
+const so=b=>{sorted=b;sel=-1;$('#so0').setAttribute('aria-pressed',!b);$('#so1').setAttribute('aria-pressed',b);up3()};
+$('#so0').addEventListener('click',()=>so(false));$('#so1').addEventListener('click',()=>so(true));
+up2();up3();
+$('#dig3').innerHTML='<div class="ax"></div><div class="empty">아래 그물 줄을 눌러 보세요</div>';
+
+/* 분포 계산 */
+const lg=x=>{const c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,.1208650973866179e-2,-.5395239384953e-5];let y=x,t=x+5.5;t-=(x+.5)*Math.log(t);let s=1.000000000190015;for(const k of c)s+=k/++y;return -t+Math.log(2.5066282746310005*s/x)};
+const tpdf=(x,v)=>Math.exp(lg((v+1)/2)-lg(v/2)-.5*Math.log(v*Math.PI)-(v+1)/2*Math.log(1+x*x/v));
+const npdf=x=>Math.exp(-x*x/2)/Math.sqrt(2*Math.PI);
+const tcov=(k,v)=>{const S=600,h=k/S;let a=tpdf(0,v)+tpdf(k,v);for(let i=1;i<S;i++)a+=(i%2?4:2)*tpdf(i*h,v);return 2*a*h/3};
+const tcrit=v=>{let lo=1,hi=20;for(let i=0;i<50;i++){const m=(lo+hi)/2;tcov(m,v)<.95?lo=m:hi=m}return(lo+hi)/2};
+
+/* 4단계 */
+const BL=-5,BH=5,BW=.25,NB=40;
+let useT=true,showN=false;
+axis($('#a4'),-5,5,1);
+function up4(){
+  const c=Array(NB).fill(0);let out=0;
+  POOL.forEach(d=>{const v=useT?d.t:d.zt;if(Math.abs(v)>Z)out++;c[Math.max(0,Math.min(NB-1,Math.floor((v-BL)/BW)))]++});
+  const top=POOL.length*BW*npdf(0)*1.12;
+  let h='<div class="cols">'+c.map((v,i)=>{const mid=BL+(i+.5)*BW;return `<i class="${Math.abs(mid)>Z?'out':''}" style="height:${Math.min(100,v/top*100)}%"></i>`}).join('')+'</div>';
+  h+=`<div class="cut" style="left:${(-Z-BL)/(BH-BL)*100}%"></div><div class="cut" style="left:${(Z-BL)/(BH-BL)*100}%"></div>`;
+  if(showN){let p='';for(let i=0;i<=200;i++){const x=BL+i*(BH-BL)/200,y=POOL.length*BW*npdf(x)/top;p+=(i?'L':'M')+(i/2)+','+(100-y*100)}h+=`<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${p}" fill="none" stroke="currentColor" stroke-width="2.5" stroke-dasharray="6 4" vector-effect="non-scaling-stroke"/></svg>`}
+  $('#b4').innerHTML=h;$('#b4').style.color='var(--ink)';
+  $('#o4').textContent=Math.round(out/10)+'번';$('#ch4').hidden=!showN;
+}
+const r4=b=>{useT=b;$('#r4a').setAttribute('aria-pressed',!b);$('#r4b').setAttribute('aria-pressed',b);up4()};
+$('#r4a').addEventListener('click',()=>r4(false));$('#r4b').addEventListener('click',()=>r4(true));
+$('#nc4').addEventListener('click',()=>{showN=!showN;$('#nc4').setAttribute('aria-pressed',showN);up4()});
+up4();
+
+/* 5단계 */
+axis($('#a5'),-4,4,1);
+function up5(){
+  const n=+$('#n5').value,v=n-1;$('#n5o').textContent=n+'구';$('#n5c').textContent=n;
+  $('#cv5').textContent='약 '+Math.round(tcov(Z,v)*100)+'번';$('#k5').textContent=tcrit(v).toFixed(2)+'칸';
+  const Y=.42,pts=f=>{let p='';for(let i=0;i<=200;i++){const x=-4+i*8/200;p+=(i?'L':'M')+(i/2)+','+(100-f(x)/Y*100)}return p};
+  $('#cu5').innerHTML=`<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${pts(npdf)}" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-dasharray="6 4" vector-effect="non-scaling-stroke"/><path d="${pts(x=>tpdf(x,v))}" fill="none" stroke="var(--acc)" stroke-width="4" vector-effect="non-scaling-stroke"/></svg>`;
+}
+$('#n5').addEventListener('input',up5);up5();
+
+/* 6단계 */
+const ABS=POOL.map(d=>Math.abs(d.t)),SHOW=POOL.slice(0,100);
+function up6(){
+  const k=+$('#k6').value;$('#k6o').textContent=k.toFixed(2)+'칸';
+  const hit=ABS.filter(a=>a<=k).length/ABS.length*100;
+  $('#h6').textContent='약 '+Math.round(hit)+'번';
+  const half=k*6/SQ;$('#w6').textContent=f1(163-half)+'~'+f1(163+half)+'cm';
+  const m=drawNets($('#p6'),SHOW,k);$('#c6a').textContent=100-m;$('#c6b').textContent=m;
+  $('#f6').classList.toggle('on',k>=2.4);
+}
+$('#k6').addEventListener('input',up6);up6();
+
+/* 7단계 */
+const gset=b=>{const h=[155,157,160,163,166,169,b?190:171],d=stat(h),half=T6*d.se;
+  $('#gm').textContent=f1(d.m)+'cm';$('#gs').textContent=f1(d.s)+'cm';$('#gw').textContent=f1(d.m-half)+'~'+f1(d.m+half)+'cm';
+  $('#g0').setAttribute('aria-pressed',!b);$('#g1').setAttribute('aria-pressed',b)};
+$('#g0').addEventListener('click',()=>gset(false));$('#g1').addEventListener('click',()=>gset(true));gset(false);
+
+$$('[data-ans]').forEach(c=>c.querySelectorAll('.yn button').forEach(b=>b.addEventListener('click',()=>{
+  const ok=b.dataset.v===c.dataset.ans;c.classList.add('open');
+  c.querySelectorAll('.yn button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  const isMyth=!!c.closest('.myths');
+  c.querySelector('.fb').innerHTML=isMyth?(ok?'<b style="color:var(--ok)">맞아요, 틀린 말입니다.</b>':'<b style="color:var(--acc)">아쉬워요, 틀린 말입니다.</b>'):(ok?'<b style="color:var(--ok)">맞아요.</b>':'<b style="color:var(--acc)">다시 볼까요?</b>');
+})));
+
+/* 확인 문제 */
+$$('[data-q]').forEach(q=>q.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{
+  const ok=b.dataset.v===q.dataset.ok;q.querySelectorAll('button').forEach(x=>x.classList.remove('ok','no'));b.classList.add(ok?'ok':'no');
+  const f=q.nextElementSibling;f.innerHTML=(ok?'<b style="color:var(--ok)">정답이에요.</b> ':'<b style="color:var(--acc)">다시 생각해 볼까요?</b> ')+f.dataset.ex;
+})));
+
+/* 수식 상자 */
+const FX={x:'x̄(엑스 바)는 일곱 구의 평균 키입니다. 1단계 보고서에서는 163cm, 그물 그림에서는 각 줄 가운데 점이에요.',t:'t는 자를 몇 칸 벌릴지입니다. 6단계 슬라이더로 찾은 2.45칸(정확히 2.447)이 일곱 구일 때의 값이고, 5단계 슬라이더의 "95번을 잡으려면"이 유골 수마다의 값입니다.',s:'s는 일곱 구에서 잰 흩어짐입니다. 1단계 보고서에서는 약 6cm, 3단계 막대 그림이 발굴마다 들쭉날쭉한 이 값을 쌓은 것이에요.',n:'n은 유골 수입니다. 오늘은 7, 5단계 슬라이더가 이 값을 바꿉니다. 자유도는 n − 1입니다.'};
+$$('.f button').forEach(b=>b.addEventListener('click',()=>{$('#fx').textContent=FX[b.dataset.k]}));
+}
+</script>
+</body>
+</html>

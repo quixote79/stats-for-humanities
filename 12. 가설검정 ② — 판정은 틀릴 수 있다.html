@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>12. 가설검정 ② — 판정은 틀릴 수 있다</title>
+<meta name="claude:search" content="가설검정의 두 가지 오류와 검정력을 문과 성인 눈높이로 풀어 주는 인터랙티브 학습 페이지입니다. 증권 방송이 예측가 1,000명 중 '적중왕'을 5% 기준으로 뽑는 상황에서, 찍기 예측가와 실력자를 섞어 돌리고 네 칸으로 다시 늘어놓아 1종 오류, 2종 오류, 뽑힌 사람 중 가짜의 비율을 셉니다. 기준선 슬라이더, 횟수와 실력 칩, 여러 번 검정, 재현해 보기, 흔한 오해 카드와 확인 문제로 정리합니다. 통계 입문 강의, 다중비교와 재현성 위기 인터랙티브 교재에 해당합니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121419);--ink:light-dark(#171a22,#eef0f5);--sub:light-dark(#5b6273,#a5acbc);--line:light-dark(#dfe2ea,#2c313e);--card:light-dark(#ffffff,#1a1d25);--acc:light-dark(#2f4fd8,#7d93ff);--pair:#f0a020;--hl:#ffd54a;--ok:light-dark(#2a8a57,#4cc27e);--tint:light-dark(color-mix(in srgb,#2f4fd8 6%,#fff),color-mix(in srgb,#7d93ff 8%,#121419));--band:light-dark(#2f4fd8,#26389c);--on:light-dark(#fff,#171a22);--soft:light-dark(#c9cdd8,#4a5163)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all;overflow-x:clip}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+.w{max-width:1120px;margin:0 auto;padding:0 18px}
+section{padding:60px 0}section.alt{background:var(--tint)}
+h1,h2,h3{font-weight:900;line-height:1.2;margin:0 0 .5em}
+h2{font-size:clamp(27px,4.6vw,40px)}h3{font-size:21px;line-height:1.4}
+p{max-width:40em;margin:0 0 1em}small,.sm{font-size:14px;color:var(--sub)}
+.step{color:var(--acc);font-size:15px;font-weight:700;margin-bottom:6px}
+mark{background:linear-gradient(transparent 60%,var(--hl) 60%);color:inherit}
+.say{border-left:5px solid var(--acc);padding:6px 0 6px 16px;margin:18px 0;font-weight:500;max-width:40em}
+.card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:20px}
+.btn{min-height:44px;border-radius:12px;padding:6px 18px;font:inherit;font-size:16px;font-weight:700;border:2px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+.btn.sec{background:transparent;color:var(--ink)}
+.btn[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}
+.big{font-size:clamp(46px,8vw,56px);font-weight:900;color:var(--acc);line-height:1}
+.two{display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}}
+.choice{display:grid;gap:10px;margin:12px 0}
+.choice button{text-align:left;min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:16px;padding:10px 14px;cursor:pointer}
+.choice button.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card))}
+.choice button.no{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--card))}
+.fb{margin-top:10px}.fb:empty{display:none}
+input[type=range]{width:100%;height:44px;accent-color:var(--acc);margin:0}
+.lab{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-weight:700}
+.lab output{font-size:26px;font-weight:900;color:var(--acc)}
+.stats{display:flex;flex-wrap:wrap;gap:18px 28px;margin:14px 0}
+.stats div{display:grid}.stats span{font-size:14px;color:var(--sub)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;font-size:14px}
+.chips span{border:2px solid var(--line);border-radius:999px;padding:3px 12px;display:inline-flex;align-items:center;gap:6px}
+.dot{width:12px;height:12px;border-radius:50%;display:inline-block;background:var(--soft)}
+.dot.sk{border-radius:2px;background:var(--pair)}
+.fig{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:16px 18px}
+.figt{font-weight:700;font-size:15px;margin-bottom:6px}
+a{color:var(--acc);font-weight:700}
+:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+.bk{position:relative;height:240px;border-bottom:2px solid var(--line);margin-top:30px}
+.bk .cols{position:absolute;inset:0;display:flex;align-items:flex-end;gap:1px}
+.bk .cols div{flex:1;height:100%;display:flex;flex-direction:column-reverse;cursor:pointer}
+.bk .cols i{display:block;background:var(--soft);border-radius:1px}
+.bk .cols i.s{background:var(--pair)}
+.bk .cut{position:absolute;top:-26px;bottom:0;border-left:3px dashed var(--acc)}
+.bk .cut span{position:absolute;top:0;left:6px;white-space:nowrap;font-size:14px;font-weight:700;color:var(--acc);background:var(--card);padding:0 4px;border-radius:4px}
+.bk .cut.r span{left:auto;right:6px}
+.axis{position:relative;height:26px;font-size:14px;color:var(--sub)}
+.axis span{position:absolute;transform:translateX(-50%);top:4px}
+.crowd{display:grid;grid-template-columns:repeat(40,minmax(0,1fr));gap:2px;margin:6px 0 4px;cursor:pointer}
+.crowd i,.qd i{display:block;aspect-ratio:1;border-radius:50%;background:var(--soft)}
+.crowd i.s,.qd i.s{border-radius:1px;background:var(--pair)}
+.crowd i.x{background:var(--acc)}
+.crowd i.e{background:transparent;border:1px solid var(--soft)}
+.crowd i.sel{outline:3px solid var(--hl);outline-offset:1px}
+.quad{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:6px;font-size:14px}
+.quad .h{font-weight:700;align-self:end;text-align:center}
+.quad .rh{font-weight:700;writing-mode:vertical-rl;text-align:center;align-self:center}
+.q{border-radius:14px;padding:8px;min-height:80px}
+.q.ok{border:2px solid var(--ok);background:color-mix(in srgb,var(--ok) 10%,var(--card))}
+.q.bad{border:5px solid var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--card))}
+.q b.n{display:block;font-size:28px;font-weight:900;line-height:1.1}
+.q.bad b.n{color:var(--acc)}.q.ok b.n{color:var(--ok)}
+.q .lb{font-weight:700;font-size:14px}
+.qd{display:grid;grid-template-columns:repeat(auto-fill,minmax(5px,1fr));gap:1px;margin-top:6px}
+.pick{border:2px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:14px;min-height:110px}
+.ox{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:2px;margin:8px 0 6px}
+.ox i{aspect-ratio:1;border-radius:3px;border:1.5px solid var(--ink);display:block}
+.ox i.o{background:var(--ink)}
+.verdict{border:2px solid var(--line);border-radius:16px;padding:14px 16px;margin:14px 0;font-weight:500}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--band);color:#fff;padding:0 0 56px}
+.prev{background:rgba(0,0,0,.18);font-size:15px;padding:10px 0;margin-bottom:40px}
+.prev a{color:#fff}
+.hero .g{display:grid;gap:28px;grid-template-columns:minmax(0,1fr);align-items:center}
+@media(min-width:860px){.hero .g{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.hero h1{font-size:clamp(34px,5.4vw,54px)}
+.kick{font-size:15px;font-weight:700;opacity:.85;margin-bottom:10px}
+.hero p{font-size:18px}
+.hero .card{color:var(--ink)}
+.mix{display:flex;flex-wrap:wrap;gap:14px;margin:8px 0 12px;font-size:15px;font-weight:700}
+.mix span{display:inline-flex;align-items:center;gap:6px}
+</style>
+<header class="hero" id="top">
+  <div class="prev"><div class="w"><b>지난 편 요약</b> · "그냥 찍었다"는 우연인 세계를 세우고, 그 세계에서 이만큼 맞힐 비율(p값)이 5%보다 작으면 우연이 아니라고 판정했습니다. <a href="https://claude.ai/artifact/Eqv5v1EbXwMZqSmAMyDYyh">가설검정 ① 보기</a></div></div>
+  <div class="w g">
+    <div>
+      <div class="kick">문과를 위한 확률·통계 · 가설검정 ②</div>
+      <h1>가설검정 ②<br>판정은 틀릴 수 있다</h1>
+      <p>한 증권 방송이 "적중왕"을 뽑습니다. 예측가 1,000명에게 다음 달 주가가 오를지 내릴지를 100번씩 예측시키고, 지난 편의 <b>5% 기준</b>(59번 이상)을 넘은 사람을 "실력자"로 소개하기로 했어요.</p>
+      <p>그런데 지원자 대부분은 사실 찍기만 하는 사람들입니다. 이 규칙은 얼마나 믿을 만할까요? 약 33분 걸립니다.</p>
+    </div>
+    <div class="card" aria-labelledby="predQ">
+      <div class="step">1단계 · 예측</div>
+      <div class="mix"><span><i class="dot"></i>찍기 예측가 900명 (적중률 50%)</span><span><i class="dot sk"></i>진짜 실력자 100명 (적중률 60%)</span></div>
+      <p class="sm" style="margin:0 0 10px">설명용 가상 수치입니다. 방송국은 누가 실력자인지 모르고, 100번의 기록만 봅니다.</p>
+      <h3 id="predQ">5% 기준으로 뽑힌 "실력자"들 가운데, 사실은 찍기 예측가인 가짜는 몇 %쯤일까요?</h3>
+      <div class="choice" id="pred">
+        <button type="button" data-v="5">약 5%. 5% 기준이니까</button>
+        <button type="button" data-v="20">약 20%</button>
+        <button type="button" data-v="40">약 40%</button>
+        <button type="button" data-v="70">약 70%. 대부분 가짜일 것이다</button>
+      </div>
+      <div class="fb sm" id="predFb" aria-live="polite"></div>
+    </div>
+  </div>
+</header>
+
+<style>
+nav.top{background:var(--bg);border-bottom:2px solid var(--line);z-index:5}
+@media(min-width:900px){nav.top{position:sticky;top:0}}
+nav.top .w{display:flex;gap:6px;overflow-x:auto;padding-top:8px;padding-bottom:8px}
+nav.top a{flex:none;color:var(--ink);text-decoration:none;font-size:15px;font-weight:700;padding:10px 12px;border-radius:10px;min-height:44px;display:flex;align-items:center}
+nav.top a:hover{background:var(--tint)}
+</style>
+<nav class="top" aria-label="단계">
+  <div class="w">
+    <a href="#top">1 예측</a><a href="#s2">2 찍기만이라면</a><a href="#s3">3 실력자 섞기</a><a href="#s4">4 진짜일까</a><a href="#s5">5 줄다리기</a><a href="#s6">6 횟수 늘리기</a><a href="#s7">7 여러 번 검정</a><a href="#s8">8 다시 시키기</a><a href="#s9">9 흔한 오해</a><a href="#s10">10 정리</a>
+  </div>
+</nav>
+
+<section id="s2">
+  <div class="w two">
+    <div>
+      <div class="step">2단계 · 찍기만 1,000명이라면</div>
+      <h2>아무도 실력이 없어도, 누군가는 뽑힙니다</h2>
+      <p>먼저 극단적인 경우부터요. 지원자 1,000명이 <b>모두</b> 찍기 예측가라면 어떨까요? 지난 편의 그림을 다시 불러와, 5% 선(59번)을 넘는 사람을 세어 봅시다.</p>
+      <div class="row">
+        <button class="btn" type="button" id="r2">1,000명 돌리기</button>
+      </div>
+      <div class="stats">
+        <div><span>이번에 뽑힌 "실력자"</span><b class="big" id="n2">–</b></div>
+        <div><span>20만 명을 돌려 1,000명 기준 환산</span><b class="big" id="e2" style="color:var(--ink)"></b></div>
+      </div>
+      <p>실력자가 한 명도 없는데 약 44명이 뽑힙니다. 찍기 예측가를 실력자로 잘못 판정하는 이 실수에 붙은 이름이 <b>1종 오류</b>예요. 지난 편 1단계에서 본 "적중률 62%" 애널리스트도, 이 44명 중 하나였을 수 있습니다.</p>
+      <p class="say">5% 기준이란 사실 이런 약속입니다. <mark>"찍기 예측가를 검사하면, 100명 중 5명까지는 잘못 뽑아도 받아들이겠다."</mark> 1종 오류는 기준이 미리 허락한 실수의 양이에요.</p>
+      <p class="sm">정확히 50명이 아니라 약 44명인 것은 적중 수가 정수라서입니다. 58번(약 67명)과 59번(약 44명) 사이에 50명이 걸리지 않아서, 5%를 넘지 않는 쪽인 59번에 선을 그었어요.</p>
+    </div>
+    <div class="fig">
+      <div class="figt">찍기 예측가 1,000명 (지난 편과 같은 그림)</div>
+      <div class="crowd" id="cw2" aria-hidden="true"></div>
+      <div class="bk" id="b2"></div><div class="axis" id="a2"></div>
+      <div class="chips"><span><i class="dot"></i>찍기 예측가</span><span><i class="dot" style="background:var(--acc)"></i>선을 넘어 뽑힌 찍기 예측가 = 1종 오류</span></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.court{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;font-size:16px;margin-top:8px}
+.court b{color:var(--acc)}
+</style>
+<section id="s3" class="alt">
+  <div class="w two">
+    <div>
+      <div class="step">3단계 · 실력자 섞기</div>
+      <h2>이제 진짜 실력자 100명을 섞어 봅시다</h2>
+      <p>현실의 지원자처럼, 찍기 예측가 900명에 <b>진짜 실력자 100명</b>(적중률 60%)을 섞었습니다. 실력자는 황금색 네모예요. 실력자들은 60번 근처에 작은 언덕을 이룹니다.</p>
+      <div class="row">
+        <button class="btn" type="button" id="r3">1,000명 돌리기</button>
+        <button class="btn sec" type="button" id="q3" aria-pressed="false">네 칸으로 다시 늘어놓기</button>
+      </div>
+      <p>5% 선 오른쪽을 보세요. 두 색이 섞여 있습니다. 1,000명을 <b>"정체 × 판정"</b> 네 칸으로 다시 늘어놓으면 실수가 두 종류라는 게 보여요.</p>
+      <div class="court card" style="display:grid">
+        <b>1종 오류</b><span>찍기 예측가인데 뽑힘. 법정이라면 <b>무고한 사람에게 유죄</b>.</span>
+        <b>2종 오류</b><span>실력자인데 떨어짐. 법정이라면 <b>범인에게 무죄</b>.</span>
+      </div>
+      <p class="sm" style="margin-top:12px">20만 명씩 돌려 환산하면, 1,000명 중 찍기인데 뽑히는 사람은 약 40명, 실력자인데 떨어지는 사람은 약 38명입니다. 점이나 벽돌 기둥을 누르면 그 예측가의 기록과 정체가 열려요.</p>
+      <p class="say">두 오류 모두 판정 규칙을 정직하게 따른 결과입니다. 누가 잘못한 게 아니라, <mark>100번의 기록만으로는 찍기와 실력이 완전히 갈라지지 않기</mark> 때문이에요.</p>
+    </div>
+    <div class="fig">
+      <div class="figt" id="t3">지원자 1,000명 (원 = 찍기, 네모 = 실력자)</div>
+      <div id="v3"></div>
+      <div id="bw3"><div class="bk" id="b3"></div><div class="axis" id="a3"></div></div>
+      <div class="chips"><span><i class="dot"></i>찍기 <b id="c3a"></b></span><span><i class="dot sk"></i>실력자 <b id="c3b"></b></span><span><i class="dot" style="background:var(--ok);border-radius:3px"></i>맞은 판정</span><span><i class="dot" style="background:var(--acc);border-radius:3px"></i>틀린 판정(굵은 테두리)</span></div>
+      <div class="pick" id="pick3" aria-live="polite"><span class="sm">점이나 벽돌 기둥을 눌러 보세요.</span></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.sbar{display:flex;height:64px;border-radius:12px;overflow:hidden;margin:10px 0 6px;border:2px solid var(--line)}
+.sbar div{display:flex;align-items:center;justify-content:center;font-weight:900;font-size:16px;color:#171a22;min-width:0;overflow:hidden;white-space:nowrap}
+.sbar .f{background:var(--acc);color:var(--on)}.sbar .r{background:var(--pair)}
+</style>
+<section id="s4">
+  <div class="w two">
+    <div>
+      <div class="step">4단계 · 뽑혔다고 진짜일까</div>
+      <h2>뽑힌 "실력자" 열에 넷은 가짜입니다</h2>
+      <p>방송국이 보는 건 뽑힌 사람들뿐입니다. 네 칸 중 위쪽, <b>"뽑힘" 줄</b>만 떼어 보죠. 20만 명씩 돌려 1,000명 기준으로 환산하면, 뽑힌 약 102명 가운데 약 40명이 찍기 예측가입니다.</p>
+      <div class="stats">
+        <div><span>뽑힌 사람 중 가짜</span><b class="big" id="f4"></b></div>
+      </div>
+      <p id="pr4" class="sm"></p>
+      <p>"5% 기준이면 가짜도 5%겠지"라는 직관이 틀리는 이유는, 5%가 <b>찍기 예측가 900명 중</b>에서 잘못 뽑힐 비율이기 때문입니다. 뽑힌 사람 중의 비율이 아니에요. 900명이 워낙 많으니, 5%만 새어 나와도 진짜 실력자 수와 맞먹습니다. 계산은 수식 상자에 있어요.</p>
+      <p>그렇다면 실력자가 얼마나 흔한지에 따라 달라지겠죠? 지원자 중 실력자 비율을 바꿔 보세요.</p>
+      <div class="row" role="group" aria-label="지원자 중 실력자 비율">
+        <button class="btn sec" type="button" data-s="0.01" aria-pressed="false">실력자 1%</button>
+        <button class="btn sec" type="button" data-s="0.1" aria-pressed="true">10%</button>
+        <button class="btn sec" type="button" data-s="0.5" aria-pressed="false">50%</button>
+      </div>
+      <p class="say">실력자가 드물수록 뽑힌 사람 중 가짜가 늘어납니다. 실력자가 1%뿐이면 뽑힌 사람의 <b>열에 아홉</b>이 가짜예요. 베이즈 정리에서 본 그 구조입니다. <mark>"p값 5% 미만"은 "이 판정이 틀릴 확률 5%"가 아닙니다.</mark></p>
+    </div>
+    <div class="fig">
+      <div class="figt">뽑힌 사람 (1,000명 지원 기준 환산)</div>
+      <div class="sbar" id="sb4"></div>
+      <div class="chips"><span><i class="dot" style="background:var(--acc);border-radius:3px"></i>가짜: 찍기인데 뽑힘 <b id="c4a"></b></span><span><i class="dot sk"></i>진짜 실력자 <b id="c4b"></b></span></div>
+      <div class="figt" style="margin-top:18px">지원자 1,000명의 네 칸 (<span id="t4"></span>)</div>
+      <div id="q4"></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.ticks{position:relative;height:24px;font-size:14px;color:var(--sub)}
+.ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.tug{display:grid;gap:10px;margin:14px 0}
+.tug div{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3.4em;align-items:center;gap:10px;font-size:15px;font-weight:700}
+.tug i{display:block;height:22px;border-radius:6px;background:var(--acc)}
+.tug b{text-align:right;font-size:18px}
+</style>
+<section id="s5" class="alt">
+  <div class="w two">
+    <div>
+      <div class="step">5단계 · 선을 옮기면 줄다리기</div>
+      <h2>한쪽 실수를 줄이면, 다른 쪽이 늘어납니다</h2>
+      <p>가짜가 너무 많다면 기준을 엄하게 하면 되지 않을까요? 기준선을 오른쪽으로 옮겨 보세요. 반대로 왼쪽으로 옮기면 어떻게 될까요?</p>
+      <div class="lab"><label for="c5">뽑는 기준: 몇 번 이상</label><output id="c5o"></output></div>
+      <input type="range" id="c5" min="55" max="68" step="1" value="59">
+      <div class="ticks" aria-hidden="true"><span style="left:15.4%">10%</span><span style="left:30.8%">5%</span><span style="left:61.5%">1%</span></div>
+      <div class="tug" id="tug5"></div>
+      <p class="sm">20만 명씩 돌려 1,000명 지원(찍기 900, 실력자 100) 기준으로 환산했습니다.</p>
+      <p class="say">기준을 63번(1%)으로 조이면 가짜는 약 5명으로 줄지만, 놓치는 실력자가 약 38명에서 <b>약 69명</b>으로 늘어납니다. 법정에서 증거 기준을 높이면 억울한 유죄는 줄지만 풀려나는 범인이 늘어나는 것과 같아요. <mark>같은 자료로는 두 실수를 함께 줄일 수 없습니다.</mark></p>
+    </div>
+    <div class="fig">
+      <div class="figt">지원자 1,000명과 기준선 (3단계에서 돌린 결과)</div>
+      <div class="bk" id="b5"></div><div class="axis" id="a5"></div>
+      <div class="chips"><span><i class="dot"></i>찍기 <b id="c5a"></b> 중 뽑힘</span><span><i class="dot sk"></i>실력자 <b id="c5b"></b> 중 떨어짐</span></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.dn{position:relative;height:230px;border-bottom:2px solid var(--line);margin-top:30px}
+.dn svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.dn .cut{position:absolute;top:-26px;bottom:0;border-left:3px dashed var(--acc)}
+.dn .cut span{position:absolute;top:0;right:6px;white-space:nowrap;font-size:14px;font-weight:700;color:var(--acc);background:var(--card);padding:0 4px;border-radius:4px}
+.cg{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.cg>span{font-size:14px;font-weight:700;width:100%}
+</style>
+<section id="s6">
+  <div class="w two">
+    <div>
+      <div class="step">6단계 · 둘 다 줄이려면 횟수를 늘린다</div>
+      <h2>더 오래 지켜보면, 두 무리가 갈라집니다</h2>
+      <p>두 실수를 함께 줄이는 길은 하나입니다. <b>자료를 늘리는 것</b>. 예측을 100번이 아니라 400번 시켜 보세요. 기준은 그대로 5%로 둡니다.</p>
+      <div class="cg" role="group" aria-label="예측 횟수"><span>예측 횟수</span>
+        <button class="btn sec" type="button" data-n="100" aria-pressed="true">100번</button>
+        <button class="btn sec" type="button" data-n="400" aria-pressed="false">400번</button>
+      </div>
+      <div class="cg" role="group" aria-label="실력자의 적중률"><span>실력자의 적중률</span>
+        <button class="btn sec" type="button" data-p="0.55" aria-pressed="false">55%</button>
+        <button class="btn sec" type="button" data-p="0.6" aria-pressed="true">60%</button>
+        <button class="btn sec" type="button" data-p="0.65" aria-pressed="false">65%</button>
+      </div>
+      <div class="stats">
+        <div><span>검정력: 실력자 100명 중 잡아냄</span><b class="big" id="pw6"></b></div>
+        <div><span>찍기 900명 중 잘못 뽑힘</span><b class="big" id="fp6" style="color:var(--ink)"></b></div>
+      </div>
+      <p>실력자를 제대로 잡아내는 비율을 <b>검정력</b>이라고 합니다. 2종 오류의 반대편이에요. 100번이면 실력자 100명 중 약 62명을 잡지만, 400번이면 약 99명을 잡습니다. 가짜 수는 기준을 그대로 뒀으니 비슷하게 유지돼요.</p>
+      <p class="say">실력 차이가 작을수록(55%) 두 무리가 겹쳐서 잡기 어렵고, 클수록(65%) 쉽습니다. 그래서 연구를 설계할 때는 <mark>"찾고 싶은 차이가 이만하다면, 몇 번을 관찰해야 충분히 잡을까"</mark>를 먼저 계산합니다. 작은 차이를 적은 자료로 찾으려는 연구는 대부분 놓치게 돼요.</p>
+    </div>
+    <div class="fig">
+      <div class="figt">적중률의 분포 (<span id="lab6"></span>, 1,000명 기준 환산)</div>
+      <div class="dn" id="d6"></div><div class="axis" id="a6"></div>
+      <div class="chips"><span><i class="dot"></i>찍기 900명</span><span><i class="dot sk"></i>실력자 100명</span><span><i class="dot" style="background:var(--acc);border-radius:1px;height:3px"></i>5% 기준선</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="s7" class="alt">
+  <div class="w two">
+    <div>
+      <div class="step">7단계 · 여러 번 검정하면</div>
+      <h2>스무 번 시험 보면, 한 번은 붙습니다</h2>
+      <p>이번엔 찍기 예측가만 1,000명 있다고 해 봅시다. 그런데 방송국이 규칙을 바꿔서, 각자 <b>여러 시장</b>(코스피, 금, 환율, 유가…)을 100번씩 예측하게 하고 <b>한 시장에서라도</b> 5%를 넘으면 "그 분야 실력자"로 소개한다고 해요. 시장 수를 늘려 보세요.</p>
+      <div class="lab"><label for="k7">예측하는 시장 수</label><output id="k7o"></output></div>
+      <input type="range" id="k7" min="1" max="20" step="1" value="1">
+      <div class="stats">
+        <div><span>한 번이라도 뽑힌 찍기 예측가 (1,000명 중)</span><b class="big" id="n7"></b></div>
+      </div>
+      <p class="sm">10만 명이 각자 20개 시장을 예측하도록 돌려 1,000명 기준으로 환산했습니다.</p>
+      <p>시장이 하나면 약 44명, 스무 개면 <b>약 600명</b>입니다. 한 번 한 번은 5% 규칙을 지켰는데도, 여러 번 기회를 주면 1종 오류가 쌓여요. 이것을 <b>다중비교 문제</b>라고 합니다. 계산은 수식 상자에 있어요.</p>
+      <p class="say">연구에서도 같은 일이 벌어집니다. 결과를 보고 나서 이 집단, 저 기간, 이 측정값으로 이리저리 나눠 보다가 5%를 넘는 하나만 보고하면, 사실상 스무 번 시험을 치르고 붙은 한 번만 자랑하는 셈이에요. 이런 관행을 <mark>p-해킹</mark>이라고 부릅니다. 그래서 무엇을 검정할지 미리 정해 공개하거나, 검정 횟수만큼 기준을 엄하게 고칩니다.</p>
+    </div>
+    <div class="fig">
+      <div class="figt">찍기 예측가 1,000명 (진한 점 = 한 시장에서라도 뽑힘)</div>
+      <div class="crowd" id="cw7" role="img" aria-label="찍기 예측가 1,000명 중 한 번이라도 뽑힌 사람 표시"></div>
+      <div class="chips"><span><i class="dot"></i>한 번도 안 뽑힘</span><span><i class="dot" style="background:var(--acc)"></i>어느 시장에서든 뽑힘 = 1종 오류 <b id="c7"></b></span></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.rep{display:grid;gap:14px;margin-top:6px}
+.rep .rw{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:10px;align-items:start;font-size:14px;font-weight:700}
+.rep .ds{display:flex;flex-wrap:wrap;gap:3px}
+.rep .ds i{width:11px;height:11px;border-radius:50%;background:var(--soft);display:block}
+.rep .ds i.s{border-radius:2px;background:var(--pair)}
+.rep .ds i.out{background:transparent!important;border:1.5px solid var(--soft)}
+.rep .ds i.s.out{border-color:var(--pair)}
+</style>
+<section id="s8">
+  <div class="w two">
+    <div>
+      <div class="step">8단계 · 다시 시켜 보면</div>
+      <h2>다음 시즌, "실력자" 중 몇 명이 다시 뽑힐까요?</h2>
+      <p>3단계에서 뽑힌 사람들에게 다음 시즌에 100번을 <b>다시</b> 예측시켜 봅시다. 진짜 실력자라면 다시 뽑히겠죠. 찍기 예측가라면 이번엔 운이 따르지 않을 거고요.</p>
+      <div class="row"><button class="btn" type="button" id="r8">다시 시키기</button></div>
+      <div class="stats">
+        <div><span>1차에 뽑힌 사람</span><b class="big" id="n8a" style="color:var(--ink)">–</b></div>
+        <div><span>2차에도 뽑힌 사람</span><b class="big" id="n8b">–</b></div>
+      </div>
+      <p id="m8" class="sm"></p>
+      <p>20만 명씩 돌려 환산하면, 뽑힌 약 102명 중 다시 뽑히는 사람은 <b>약 40명</b>입니다. 가짜 40명 중에서는 약 2명, 진짜 실력자 62명 중에서는 약 39명이에요. 처음의 "실력자" 판정 중 <mark>열에 여섯은 다음 시즌에 재현되지 않습니다.</mark> 계산은 수식 상자에 있어요.</p>
+      <p class="say">재현되지 않은 약 62명은 두 부류입니다. 처음부터 가짜였던 약 38명, 그리고 <b>진짜인데 이번엔 놓친</b> 약 23명. 검정력이 62%뿐이라 진짜 실력자도 열에 넷은 다시 떨어지거든요. 1종 오류, 검정력, 가짜 비율이 모두 이 한 장면에 모입니다.</p>
+    </div>
+    <div class="fig">
+      <div class="figt">1차에 뽑힌 사람들의 2차 결과 (속이 빈 모양 = 2차에서 떨어짐)</div>
+      <div class="rep" id="rp8"><span class="sm">"다시 시키기"를 눌러 보세요.</span></div>
+      <div class="chips"><span><i class="dot"></i>찍기 예측가</span><span><i class="dot sk"></i>실력자</span></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.myths{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.myths{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.myths .card h3{font-size:19px}
+.yn{display:flex;gap:10px;margin:10px 0}
+.yn button{flex:1;padding:6px 10px}
+.ans{display:none}.open .ans{display:block}
+</style>
+<section id="s9" class="alt">
+  <div class="w">
+    <div class="step">9단계 · 흔한 오해</div>
+    <h2>맞는 말일까요?</h2>
+    <p>판정의 오류는 뉴스에서 연구 결과를 전할 때 특히 자주 잘못 읽힙니다. 카드마다 먼저 답해 보고, 해설을 확인해 보세요.</p>
+    <div class="myths">
+      <div class="card" data-ans="no">
+        <h3>"p값이 아주 작으면, 실력도 대단하다."</h3>
+        <div class="yn"><button class="btn sec" type="button" data-v="yes">맞다</button><button class="btn sec" type="button" data-v="no">아니다</button></div>
+        <div class="ans"><p class="fb"></p><p>1만 번 중 5,200번(52%)을 맞힌 예측가는 p값이 약 0.00003으로 아주 작습니다. 그런데 실력은 찍기보다 겨우 2%p 나아요. 반대로 50번 중 31번(62%)은 차이가 훨씬 크지만 p값이 약 0.06이라 기각되지 않습니다. 6단계에서 봤듯, <mark>p값은 횟수가 많을수록 작아집니다.</mark> p값은 "우연이 아니다"의 세기이지 차이의 크기가 아니에요. <b>유의하다 ≠ 중요하다.</b></p></div>
+      </div>
+      <div class="card" data-ans="no">
+        <h3>"재현에 실패했으니, 처음 결과는 거짓이었다."</h3>
+        <div class="yn"><button class="btn sec" type="button" data-v="yes">맞다</button><button class="btn sec" type="button" data-v="no">아니다</button></div>
+        <div class="ans"><p class="fb"></p><p>8단계에서 진짜 실력자 62명 중에서도 <b>약 23명</b>은 다음 시즌에 떨어졌습니다. 검정력이 62%뿐이기 때문이에요. 재현 실패는 "처음 결과가 가짜였을 수 있다"는 신호이지, 그 자체로 거짓이나 조작의 증거는 아닙니다. <mark>한 번의 성공도, 한 번의 실패도 결론이 되지 못해요.</mark> 그래서 과학은 여러 번 쌓인 결과를 봅니다.</p></div>
+      </div>
+      <div class="card" data-ans="no">
+        <h3>"기각하지 못했으니, 이 사람은 실력자가 아니다."</h3>
+        <div class="yn"><button class="btn sec" type="button" data-v="yes">맞다</button><button class="btn sec" type="button" data-v="no">아니다</button></div>
+        <div class="ans"><p class="fb"></p><p>3단계에서 떨어진 사람 중에는 진짜 실력자가 <b>약 38명</b> 있었습니다. 6단계 칩을 55%에 맞추면 실력자 100명 중 약 76명이 떨어져요. 검정력이 낮은 조사에서 나온 "효과 없음"은 <mark>"효과를 찾지 못함"</mark>에 가깝습니다. 그 연구가 차이를 잡아낼 만큼 충분히 관찰했는지부터 봐야 해요.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.sum{display:grid;gap:14px;grid-template-columns:minmax(0,1fr);margin:18px 0 28px;padding:0;list-style:none}
+@media(min-width:760px){.sum{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sum li{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:18px 20px}
+.sum b{display:block;font-size:19px;margin-bottom:4px}
+.tag{display:inline-block;font-size:14px;font-weight:700;border-radius:999px;padding:2px 12px;margin-bottom:8px;background:var(--acc);color:var(--on)}
+.case{border-color:var(--pair)}
+.case .ct{display:inline-block;font-size:14px;font-weight:700;background:var(--pair);color:#171a22;border-radius:999px;padding:2px 12px;margin-bottom:8px}
+.join{display:grid;gap:12px;grid-template-columns:minmax(0,1fr);margin:12px 0}
+@media(min-width:700px){.join{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.join div{border:2px solid var(--line);border-radius:14px;padding:12px 14px}
+.join b{display:block}
+details.card summary{cursor:pointer;font-weight:900;font-size:21px;min-height:44px;display:flex;align-items:center}
+.f{font-size:19px;line-height:2;margin:10px 0}
+.f button{font:inherit;font-weight:700;border:2px solid var(--acc);background:var(--tint);color:var(--ink);border-radius:10px;padding:2px 10px;min-height:44px;cursor:pointer}
+.calc{background:var(--tint);border-radius:14px;padding:14px 16px;margin:12px 0;font-variant-numeric:tabular-nums}
+.cards3{display:grid;gap:18px;grid-template-columns:minmax(0,1fr);margin-top:22px}
+</style>
+<section id="s10">
+  <div class="w">
+    <div class="step">10단계 · 정리</div>
+    <h2>판정 규칙을 읽는 네 문장</h2>
+    <ul class="sum">
+      <li><b>실수는 두 종류다</b>찍기인데 뽑는 1종 오류, 실력자인데 놓치는 2종 오류. 5% 기준은 1종 오류를 찍기 예측가의 5%까지 허락한다는 약속입니다.</li>
+      <li><b>뽑힌 사람 중 가짜는 5%가 아니다</b>실력자가 드물면 가짜가 훨씬 많아집니다. 오늘은 뽑힌 사람 열에 넷이 가짜였어요.</li>
+      <li><b>선을 옮기면 줄다리기, 자료를 늘리면 둘 다 준다</b>기준을 조이면 놓치는 실력자가 늘어납니다. 두 실수를 함께 줄이는 건 관찰을 늘리는 것뿐이에요.</li>
+      <li><b>여러 번 검정하면 가짜가 쌓인다</b>스무 번 기회를 주면 찍기 예측가 열에 여섯이 한 번은 뽑힙니다. 그래서 재현이 중요해요.</li>
+    </ul>
+
+    <div class="two">
+      <div class="card">
+        <h3>확인 문제 1</h3>
+        <p>방송국이 가짜 실력자를 줄이려고 기준을 5%에서 1%로 바꿨습니다. 예측 횟수는 그대로 100번입니다. 무슨 일이 생길까요?</p>
+        <div class="choice" data-q data-ok="b">
+          <button type="button" data-v="a">가짜도 줄고, 놓치는 실력자도 준다</button>
+          <button type="button" data-v="b">가짜는 줄지만, 놓치는 실력자가 늘어난다</button>
+          <button type="button" data-v="c">가짜는 그대로고, 놓치는 실력자만 늘어난다</button>
+        </div>
+        <p class="fb" data-ex="5단계 슬라이더를 63번(1%)에 두면 가짜는 약 40명에서 약 5명으로 줄지만, 놓치는 실력자는 약 38명에서 약 69명으로 늘어납니다. 같은 자료로는 줄다리기예요."></p>
+      </div>
+      <div class="card">
+        <h3>확인 문제 2</h3>
+        <p>1종 오류와 2종 오류를 <b>둘 다</b> 줄이고 싶습니다. 가장 확실한 방법은?</p>
+        <div class="choice" data-q data-ok="c">
+          <button type="button" data-v="a">기준을 5%에서 10%로 느슨하게 한다</button>
+          <button type="button" data-v="b">여러 시장을 예측시켜 한 번이라도 넘으면 뽑는다</button>
+          <button type="button" data-v="c">예측 횟수를 늘린다</button>
+        </div>
+        <p class="fb" data-ex="6단계에서 400번으로 늘리면 기준은 그대로 5%인데 검정력이 약 62%에서 약 99%로 올라갑니다. 기준을 느슨하게 하거나 여러 번 기회를 주면 오히려 1종 오류가 늘어나요."></p>
+      </div>
+    </div>
+
+    <div class="cards3">
+      <div class="card">
+        <span class="tag">두 편을 이으면</span>
+        <h3>p값은 한 사람을, 오류율은 규칙을 봅니다</h3>
+        <div class="join">
+          <div><b>1편: 이번 증거가 얼마나 센가</b><span class="sm">한 애널리스트의 62번을 우연인 세계에 대 보고, 꼬리의 넓이(p값)로 판정했습니다.</span></div>
+          <div><b>2편: 이 규칙을 계속 쓰면 얼마나 틀리나</b><span class="sm">같은 판정을 1,000명에게 내려 보고, 두 오류와 가짜 비율, 재현율을 셌습니다.</span></div>
+        </div>
+        <p style="margin:0">신뢰구간 편의 "95%는 그물 하나가 아니라 그물 던지는 방법의 성능"과 같은 구조예요. <mark>p값이 작다는 것은 한 번의 증거이고, 그 증거를 믿을 만한지는 규칙의 성능과 관찰 횟수, 그리고 재현이 함께 말해 줍니다.</mark></p>
+      </div>
+      <div class="card case">
+        <span class="ct">실제 사례</span>
+        <h3>심리학 연구 100편을 다시 해 보니 (2015)</h3>
+        <p>270명의 심리학자가 모여, 2008년에 유명 학술지 세 곳에 실린 심리학 연구 100편을 같은 방법으로 다시 해 보았습니다. 원래 연구는 97%가 5% 기준을 넘은 "유의한" 결과였어요.</p>
+        <p>다시 해 본 결과 유의하게 나온 것은 <b>36%</b>뿐이었고, 효과의 크기도 평균적으로 원래의 절반 정도였습니다. 오늘 8단계에서 뽑힌 "실력자" 중 약 40%만 다시 뽑힌 장면과 닮았죠. 검정력이 낮은 연구, "유의한" 결과만 실리는 관행, 여러 번 검정 같은 원인이 겹친 결과로 해석되며, 이후 연구 계획을 미리 등록하는 운동이 퍼지는 계기가 되었습니다.</p>
+        <p class="sm" style="margin:0">출처: Open Science Collaboration (2015). Estimating the reproducibility of psychological science. <i>Science</i> 349(6251), aac4716. doi:10.1126/science.aac4716</p>
+      </div>
+    </div>
+
+    <details class="card" style="margin-top:22px">
+      <summary>수식으로 번역하면</summary>
+      <p class="sm">기호를 누르면 본문의 어느 숫자인지 알려 드립니다.</p>
+      <div class="f" role="group" aria-label="오류율 기호">
+        <button type="button" data-k="a">α</button> · <button type="button" data-k="b">β</button> · 검정력 = 1 − <button type="button" data-k="pw">β</button>
+      </div>
+      <p class="say" id="fx" aria-live="polite">기호를 하나 눌러 보세요.</p>
+      <div class="calc"><b>네 칸 (3단계)</b><br>찍기인데 뽑힘 = 900 × α = 900 × 0.044 ≈ <b>40명</b><br>실력자인데 뽑힘 = 100 × (1 − β) = 100 × 0.62 ≈ <b>62명</b> → 떨어짐 약 38명</div>
+      <div class="calc"><b>뽑힌 사람 중 가짜 (4단계)</b><br>40 ÷ (40 + 62) = 40 ÷ 102 ≈ <b>0.39</b><br>실력자 1%: (990 × 0.044) ÷ (990 × 0.044 + 10 × 0.62) = 43.6 ÷ 49.8 ≈ 0.88<br>실력자 50%: (500 × 0.044) ÷ (500 × 0.044 + 500 × 0.62) = 22 ÷ 333 ≈ 0.07</div>
+      <div class="calc"><b>여러 번 검정 (7단계)</b><br>시장 하나에서 안 뽑힐 비율 = 1 − 0.044 = 0.956<br>스무 시장 모두에서 안 뽑힐 비율 = 0.956²⁰ ≈ 0.40<br>한 번이라도 뽑힐 비율 = 1 − 0.40 ≈ <b>0.60</b> → 1,000명 중 약 600명</div>
+      <div class="calc"><b>다시 시키기 (8단계)</b><br>가짜: 40 × 0.044 ≈ 1.8명 · 진짜: 62 × 0.62 ≈ 38.7명<br>(1.8 + 38.7) ÷ 102 ≈ <b>0.40</b><br>진짜인데 2차에서 떨어짐: 62 × 0.38 ≈ 23.5명</div>
+    </details>
+  </div>
+</section>
+
+<style>
+footer{border-top:2px solid var(--line);padding:28px 0 40px;font-size:14px;color:var(--sub)}
+</style>
+<footer>
+  <div class="w">
+    <p>이 페이지의 예측가 구성(찍기 900명, 실력자 100명), 적중률, 방송국 규칙은 설명용 가상 수치입니다. 실제 사례 카드는 출처를 밝혔습니다.</p>
+    <p>문과를 위한 확률·통계 · 가설검정 ②</p>
+  </div>
+</footer>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const f0=v=>Math.round(v),f1=v=>v.toFixed(1);
+const L=30,H=80,NC=H-L+1,CUT=59;
+const xc=v=>(v-L+.5)/NC*100,xb=v=>(v-L)/NC*100;
+
+/* 이항 표본 (역누적) */
+const lf=[0];for(let i=1;i<=400;i++)lf[i]=lf[i-1]+Math.log(i);
+const CDF={};
+const cdf=(n,p)=>{const k=n+'_'+p;if(CDF[k])return CDF[k];const c=[];let a=0;for(let x=0;x<=n;x++){a+=Math.exp(lf[n]-lf[x]-lf[n-x]+x*Math.log(p)+(n-x)*Math.log(1-p));c.push(a)}return CDF[k]=c};
+const draw=(n,p)=>{const c=cdf(n,p),u=Math.random()*c[n];let lo=0,hi=n;while(lo<hi){const m=(lo+hi)>>1;c[m]<u?lo=m+1:hi=m}return lo};
+const POOL={};
+const pool=(n,p)=>{const k=n+'_'+p;if(POOL[k])return POOL[k];const h=Array(n+1).fill(0);for(let i=0;i<2e5;i++)h[draw(n,p)]++;return POOL[k]=h};
+const tail=(n,p,c)=>{const h=pool(n,p);let s=0;for(let v=c;v<=n;v++)s+=h[v];return s/2e5};
+const cut5=n=>{let c=Math.ceil(n/2);while(tail(n,.5,c)>.05)c++;return c};
+
+/* 사람 */
+const person=(p,sk)=>{const s=new Uint8Array(100);let h=0;for(let i=0;i<100;i++){s[i]=Math.random()<p?1:0;h+=s[i]}return{s,h,sk}};
+const mixed=()=>{const a=[];for(let i=0;i<1000;i++)a.push(person(.6,false));const idx=[...Array(1000).keys()].sort(()=>Math.random()-.5).slice(0,100);idx.forEach(i=>a[i]=person(.6,true));a.forEach(q=>{if(!q.sk){const r=person(.5,false);q.s=r.s;q.h=r.h}});return a};
+const oxHtml=s=>[...s].map(v=>`<i class="${v?'o':''}"></i>`).join('');
+
+/* 벽돌 (두 무리) */
+function bricks(el,ps,o={}){
+  const a=Array(101).fill(0),b=Array(101).fill(0);ps.forEach(q=>(q.sk?b:a)[q.h]++);
+  const MX=o.max||80;let h='<div class="cols">';
+  for(let v=L;v<=H;v++){const sel=o.cut!=null&&v>=o.cut&&o.mark;h+=`<div data-v="${v}"><i style="height:${a[v]/MX*100}%;${sel?'background:var(--acc)':''}"></i><i class="s" style="height:${b[v]/MX*100}%"></i></div>`}
+  h+='</div>';
+  if(o.cut!=null)h+=`<div class="cut${o.cut>66?' r':''}" style="left:${xb(o.cut)}%"><span>${o.cutLab||''}</span></div>`;
+  el.innerHTML=h;
+}
+const axis=(el,a,b,st,map,u='')=>{let h='';for(let v=a;v<=b;v+=st)h+=`<span style="left:${map(v)}%">${v}${u}</span>`;el.innerHTML=h};
+['#a2','#a3','#a5'].forEach(s=>axis($(s),L,H,10,xc));
+
+/* 네 칸 */
+function quad(el,ps,c){
+  const g={fp:[],tn:[],tp:[],fn:[]};ps.forEach((q,i)=>{const pass=q.h>=c;g[q.sk?(pass?'tp':'fn'):(pass?'fp':'tn')].push(i)});
+  const box=(k,cls,lb)=>`<div class="q ${cls}"><span class="lb">${lb}</span><b class="n">${g[k].length}명</b><div class="qd">${g[k].map(i=>`<i class="${ps[i].sk?'s':''}" data-i="${i}"></i>`).join('')}</div></div>`;
+  el.innerHTML=`<div class="quad"><span></span><span class="h">뽑힘</span><span class="h">떨어짐</span><span class="rh">찍기</span>${box('fp','bad','1종 오류')}${box('tn','ok','맞은 판정')}<span class="rh">실력자</span>${box('tp','ok','맞은 판정')}${box('fn','bad','2종 오류')}</div>`;
+  return g;
+}
+function crowd(el,ps,cls){el.innerHTML=ps.map((q,i)=>`<i class="${cls(q,i)}" data-i="${i}"></i>`).join('')}
+
+/* 1단계 */
+let pred=null;
+$$('#pred button').forEach(b=>b.addEventListener('click',()=>{
+  pred=b.dataset.v;$$('#pred button').forEach(x=>{x.setAttribute('aria-pressed',x===b);x.classList.toggle('no',x===b)});
+  $('#predFb').textContent='예측을 기록했어요. 답은 4단계에서 나옵니다.';
+}));
+
+/* 2단계 */
+function run2(){const ps=Array.from({length:1000},()=>person(.5,false));const n=ps.filter(q=>q.h>=CUT).length;
+  crowd($('#cw2'),ps,q=>q.h>=CUT?'x':'');bricks($('#b2'),ps,{cut:CUT,cutLab:'5% 선 (59번)',mark:1});$('#n2').textContent=n+'명'}
+$('#e2').textContent='약 '+f0(tail(100,.5,CUT)*1000)+'명';
+$('#r2').addEventListener('click',run2);
+$('#cw2').innerHTML='<i class="e"></i>'.repeat(1000);bricks($('#b2'),[],{cut:CUT,cutLab:'5% 선 (59번)'});
+
+/* 3단계 */
+let M=mixed(),qv=false;
+function pick(i){const q=M[i];$('#pick3').innerHTML=`<b>${i+1}번 지원자</b>: 100번 중 <b>${q.h}번</b> 적중 → ${q.h>=CUT?'<b>뽑힘</b>':'떨어짐'} · 정체는 <b style="color:${q.sk?'var(--pair)':'var(--ink)'}">${q.sk?'진짜 실력자':'찍기 예측가'}</b>${q.sk!==(q.h>=CUT)?' <b style="color:var(--acc)">('+(q.sk?'2종 오류':'1종 오류')+')</b>':''}<div class="ox">${oxHtml(q.s)}</div><span class="sm">칠한 칸 = 맞힘, 빈칸 = 틀림</span>`}
+function up3(){
+  $('#c3a').textContent='900명';$('#c3b').textContent='100명';
+  if(qv){quad($('#v3'),M,CUT);$('#bw3').hidden=true;$('#t3').textContent='정체 × 판정, 네 칸으로 다시 늘어놓기'}
+  else{$('#v3').innerHTML='<div class="crowd" id="cw3"></div>';crowd($('#cw3'),M,q=>q.sk?'s':'');$('#bw3').hidden=false;bricks($('#b3'),M,{cut:CUT,cutLab:'5% 선'});$('#t3').textContent='지원자 1,000명 (원 = 찍기, 네모 = 실력자)'}
+}
+$('#r3').addEventListener('click',()=>{M=mixed();up3();up5();$('#rp8').innerHTML='<span class="sm">"다시 시키기"를 눌러 보세요.</span>';$('#n8a').textContent='–';$('#n8b').textContent='–';$('#m8').textContent=''});
+$('#q3').addEventListener('click',()=>{qv=!qv;$('#q3').setAttribute('aria-pressed',qv);$('#q3').textContent=qv?'막대로 돌아가기':'네 칸으로 다시 늘어놓기';up3()});
+$('#v3').addEventListener('click',e=>{const i=e.target.dataset.i;if(i!=null)pick(+i)});
+$('#b3').addEventListener('click',e=>{const v=+(e.target.closest('[data-v]')||{}).dataset?.v;if(!v)return;const idx=M.map((q,i)=>q.h===v?i:-1).filter(i=>i>=0);if(idx.length)pick(idx[Math.floor(Math.random()*idx.length)])});
+
+/* 4단계 */
+const A=tail(100,.5,CUT),PW=tail(100,.6,CUT);
+let S=.1;
+function up4(){
+  const fp=1000*(1-S)*A,tp=1000*S*PW,fr=fp/(fp+tp);
+  $('#f4').textContent='약 '+f0(fr*100)+'%';
+  $('#sb4').innerHTML=`<div class="f" style="width:${fr*100}%">${fr>.12?'가짜 '+f0(fp)+'명':''}</div><div class="r" style="width:${100-fr*100}%">${fr<.88?'진짜 '+f0(tp)+'명':''}</div>`;
+  $('#c4a').textContent='약 '+f1(fp)+'명';$('#c4b').textContent='약 '+f1(tp)+'명';
+  $('#t4').textContent='실력자 '+f0(S*100)+'%, 1,000명 기준 환산';
+  const nfn=1000*S*(1-PW),ntn=1000*(1-S)*(1-A);
+  $('#q4').innerHTML=`<div class="quad"><span></span><span class="h">뽑힘</span><span class="h">떨어짐</span><span class="rh">찍기</span><div class="q bad"><span class="lb">1종 오류</span><b class="n">${f0(fp)}명</b></div><div class="q ok"><span class="lb">맞은 판정</span><b class="n">${f0(ntn)}명</b></div><span class="rh">실력자</span><div class="q ok"><span class="lb">맞은 판정</span><b class="n">${f0(tp)}명</b></div><div class="q bad"><span class="lb">2종 오류</span><b class="n">${f0(nfn)}명</b></div></div>`;
+  if(S===.1&&pred){const m={'5':'"약 5%"를 고르셨죠. 가장 흔한 예측인데, 실제로는 여덟 배쯤 많습니다.','20':'"약 20%"를 고르셨죠. 실제로는 그 두 배쯤이에요.','40':'"약 40%"를 고르셨죠. 정확했어요.','70':'"약 70%"를 고르셨죠. 실력자가 10%일 때는 그보다 적어요. 1% 칩을 눌러 보세요.'};$('#pr4').textContent='1단계에서 '+m[pred]}
+}
+$$('#s4 [data-s]').forEach(b=>b.addEventListener('click',()=>{S=+b.dataset.s;$$('#s4 [data-s]').forEach(x=>x.setAttribute('aria-pressed',x===b));up4()}));
+
+/* 5단계 */
+function up5(){
+  const c=+$('#c5').value,a=tail(100,.5,c),pw=tail(100,.6,c),fp=900*a,fn=100*(1-pw);
+  const lab={57:'10%',59:'5%',63:'1%'}[c];
+  $('#c5o').textContent=c+'번'+(lab?' ('+lab+')':'');
+  const mx=100;
+  $('#tug5').innerHTML=`<div><span>가짜로 뽑힘<br><span class="sm">1종 오류</span></span><i style="width:${fp/mx*100}%"></i><b>${f0(fp)}명</b></div><div><span>놓친 실력자<br><span class="sm">2종 오류</span></span><i style="width:${fn/mx*100}%"></i><b>${f0(fn)}명</b></div>`;
+  bricks($('#b5'),M,{cut:c,cutLab:c+'번부터 뽑음',mark:1});
+  $('#c5a').textContent=M.filter(q=>!q.sk&&q.h>=c).length+'명';$('#c5b').textContent=M.filter(q=>q.sk&&q.h<c).length+'명';
+}
+$('#c5').addEventListener('input',up5);
+
+/* 6단계 */
+let N6=100,P6=.6;
+const PL=.3,PH=.8,px=r=>(r-PL)/(PH-PL)*100;
+axis($('#a6'),30,80,10,v=>px(v/100),'%');
+function up6(){
+  const n=N6,c=cut5(n),h0=pool(n,.5),h1=pool(n,P6),w=1/n;
+  let r='';const sc=n=>n;
+  const top=n===400?.17*900:.085*900;
+  for(let v=0;v<=n;v++){const ra=v/n;if(ra<PL||ra>PH)continue;
+    const d0=h0[v]/2e5*900*n/100,d1=h1[v]/2e5*100*n/100;
+    const y0=Math.min(100,d0/top*100),y1=Math.min(100-y0,d1/top*100);
+    const x=px(ra-w/2),wd=w/(PH-PL)*100*.92;
+    if(y0>0)r+=`<rect x="${x}" width="${wd}" y="${100-y0}" height="${y0}" fill="var(--soft)"/>`;
+    if(y1>0)r+=`<rect x="${x}" width="${wd}" y="${100-y0-y1}" height="${y1}" fill="var(--pair)"/>`}
+  $('#d6').innerHTML=`<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${r}</svg><div class="cut" style="left:${px(c/n-w/2)}%"><span>5% 선 (${c}번 이상)</span></div>`;
+  const pw=tail(n,P6,c),a=tail(n,.5,c);
+  $('#pw6').textContent='약 '+f0(pw*100)+'명';$('#fp6').textContent='약 '+f0(900*a)+'명';
+  $('#lab6').textContent=n+'번 예측, 실력자 '+f0(P6*100)+'%';
+}
+$$('#s6 [data-n]').forEach(b=>b.addEventListener('click',()=>{N6=+b.dataset.n;$$('#s6 [data-n]').forEach(x=>x.setAttribute('aria-pressed',x===b));up6()}));
+$$('#s6 [data-p]').forEach(b=>b.addEventListener('click',()=>{P6=+b.dataset.p;$$('#s6 [data-p]').forEach(x=>x.setAttribute('aria-pressed',x===b));up6()}));
+
+/* 7단계 */
+const FIRST=new Uint8Array(1e5);for(let i=0;i<1e5;i++){let f=0;for(let k=1;k<=20;k++)if(draw(100,.5)>=CUT){f=k;break}FIRST[i]=f}
+const SHOWN=Array.from(FIRST.slice(0,1000));
+function up7(){
+  const k=+$('#k7').value;let c=0;for(let i=0;i<1e5;i++)if(FIRST[i]&&FIRST[i]<=k)c++;
+  $('#k7o').textContent=k+'개';$('#n7').textContent='약 '+f0(c/100)+'명';
+  crowd($('#cw7'),SHOWN,f=>f&&f<=k?'x':'');$('#c7').textContent=SHOWN.filter(f=>f&&f<=k).length+'명';
+}
+$('#k7').addEventListener('input',up7);
+
+/* 8단계 */
+$('#r8').addEventListener('click',()=>{
+  const sel=M.filter(q=>q.h>=CUT),again=sel.map(q=>person(q.sk?.6:.5,q.sk).h>=CUT);
+  const fk=sel.filter(q=>!q.sk),rl=sel.filter(q=>q.sk);
+  const row=(arr,lab)=>`<div class="rw"><span>${lab}<br><span class="sm">${arr.length}명</span></span><div class="ds">${arr.map(q=>`<i class="${q.sk?'s':''} ${again[sel.indexOf(q)]?'':'out'}"></i>`).join('')}</div></div>`;
+  $('#rp8').innerHTML=row(fk,'가짜')+row(rl,'진짜 실력자');
+  const n=again.filter(Boolean).length,nf=fk.filter(q=>again[sel.indexOf(q)]).length;
+  $('#n8a').textContent=sel.length+'명';$('#n8b').textContent=n+'명';
+  $('#m8').textContent=`이번에는 가짜 ${fk.length}명 중 ${nf}명, 진짜 ${rl.length}명 중 ${n-nf}명이 다시 뽑혔어요. 다시 누르면 다음 시즌을 새로 돌립니다.`;
+});
+
+/* 흔한 오해 */
+$$('[data-ans]').forEach(c=>c.querySelectorAll('.yn button').forEach(b=>b.addEventListener('click',()=>{
+  const ok=b.dataset.v===c.dataset.ans;c.classList.add('open');
+  c.querySelectorAll('.yn button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  c.querySelector('.fb').innerHTML=ok?'<b style="color:var(--ok)">맞아요, 틀린 말입니다.</b>':'<b style="color:var(--acc)">아쉬워요, 틀린 말입니다.</b>';
+})));
+
+/* 확인 문제 */
+$$('[data-q]').forEach(q=>q.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{
+  const ok=b.dataset.v===q.dataset.ok;q.querySelectorAll('button').forEach(x=>x.classList.remove('ok','no'));b.classList.add(ok?'ok':'no');
+  const f=q.nextElementSibling;f.innerHTML=(ok?'<b style="color:var(--ok)">정답이에요.</b> ':'<b style="color:var(--acc)">다시 생각해 볼까요?</b> ')+f.dataset.ex;
+})));
+
+/* 수식 상자 */
+const FX={a:'α(알파)는 1종 오류율, 찍기 예측가가 잘못 뽑힐 비율입니다. 기준이 5%면 α는 5% 이하이고, 오늘은 정수 때문에 약 0.044(1,000명 중 약 44명)였어요. 5단계 슬라이더가 이 값을 바꿉니다.',b:'β(베타)는 2종 오류율, 실력자가 떨어질 비율입니다. 오늘은 약 0.38(실력자 100명 중 약 38명)이에요.',pw:'검정력은 1 − β, 실력자를 잡아내는 비율입니다. 6단계의 "실력자 100명 중 잡아냄"이 이 값이고, 100번이면 약 0.62, 400번이면 약 0.99예요.'};
+$$('.f button').forEach(b=>b.addEventListener('click',()=>{$('#fx').textContent=FX[b.dataset.k]}));
+
+up3();up4();up5();up6();up7();
+}
+</script>
+</body>
+</html>

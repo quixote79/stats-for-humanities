@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>6. 지수분포 — 100년 빈도 홍수, 이제 한동안은 괜찮을까</title>
+<meta name="claude:search" content="문과 성인을 위한 지수분포 인터랙티브 학습 페이지. 강가 마을 1,000곳이 다음 홍수까지 기다리는 시간을 벽돌처럼 쌓아 막대로 만들고, 마을이 하나씩 꺼지는 점 격자, 몇 년 빈도 슬라이더, 같은 기록을 세기와 재기로 보는 포아송 연결, 사는 동안 홍수를 만날 확률, 오래 버틴 마을만 모아 보는 무기억성 실험을 해 본다. 확인 문제, 흔한 오해 카드, 실제 사례 카드, 접이식 수식 설명이 이어진다. 포아송분포 다음 편.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121419);--ink:light-dark(#171a22,#eef0f5);--sub:light-dark(#5b6273,#a5acbc);--line:light-dark(#dfe2ea,#2c313e);--card:light-dark(#ffffff,#1a1d25);--c:light-dark(#2b3140,#c3c9d6);--onc:light-dark(#ffffff,#171a22);--c2:#e2483d;--hero:light-dark(#2b3140,#232836);--band:light-dark(color-mix(in srgb,#2b3140 6%,#fff),color-mix(in srgb,#c3c9d6 8%,#121419));--hl:light-dark(#ffd54a,rgba(255,213,74,.42));--ok:light-dark(#2a8a57,#4cc27e);--mute:light-dark(#cfd3dd,#3a4050);--empty:light-dark(#eceef3,#242832)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all;overflow-x:clip}
+h1,h2,h3{font-weight:900;line-height:1.2;margin:0 0 .5em}h2{font-size:clamp(27px,4.6vw,40px)}h3{font-size:21px;line-height:1.4}
+p{margin:0 0 1em;max-width:64ch}.small{font-size:14px;color:var(--sub)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 18px}section{padding:60px 0}section.band{background:var(--band)}html{scroll-padding-top:72px}
+.step{color:var(--c);font-size:15px;font-weight:700;margin-bottom:6px}
+.hl{background:linear-gradient(transparent 60%,var(--hl) 60%)}
+.card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:20px}
+.say{border-left:5px solid var(--c);padding:6px 0 6px 16px;margin:0 0 1em;font-weight:500;max-width:64ch}
+button{font:inherit;font-weight:700;min-height:44px;border-radius:12px;padding:8px 18px;cursor:pointer;border:2px solid var(--ink);background:var(--ink);color:var(--bg)}button.ghost{background:transparent;color:var(--ink)}button.on{background:var(--c);border-color:var(--c);color:var(--onc)}button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid #ffd54a;outline-offset:2px}
+input[type=range]{width:100%;height:44px;accent-color:var(--c);margin:0}
+.big{font-size:clamp(46px,9vw,56px);font-weight:900;color:var(--c);line-height:1.1}
+.two{display:grid;gap:28px}@media(min-width:900px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.lbl{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-weight:700}.lbl .v{font-size:32px;font-weight:900;color:var(--c);line-height:1}
+.bw{position:relative}
+.bars{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:2px;height:190px;border-bottom:2px solid var(--line)}
+.bars .col{position:relative;display:flex;flex-direction:column;justify-content:flex-end}
+.bars .b{background:var(--c);border-radius:3px 3px 0 0;transition:height .2s}.bars .b.hi{background:var(--c2)}
+.bars .e{position:absolute;left:0;right:0;bottom:0;border:2px dashed var(--c2);border-bottom:0;border-radius:3px 3px 0 0;pointer-events:none}
+.bw svg.cv{position:absolute;left:0;top:0;width:100%;height:190px;overflow:visible;pointer-events:none}
+.xl{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:2px;font-size:14px;font-weight:700;color:var(--sub);margin-top:4px;white-space:nowrap}
+.xl span:last-child{display:flex;justify-content:flex-end}
+.key{font-size:14px;color:var(--sub);margin-top:8px}.key i{display:inline-block;width:14px;height:12px;vertical-align:-1px;margin-right:4px;background:var(--c);border-radius:3px}.key i.d{background:none;border:2px dashed var(--c2)}.key i.l{height:0;border-top:3px dashed var(--c2);background:none;vertical-align:3px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chips span{font-size:14px;font-weight:500;border:2px solid var(--line);border-radius:999px;padding:2px 10px}.chips span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:6px}.chips span.r::before{background:var(--c2)}.chips b{font-weight:900}
+.vg{display:grid;grid-template-columns:repeat(40,minmax(0,1fr));gap:2px;max-width:480px}
+.vg i{aspect-ratio:1;border-radius:50%;background:color-mix(in srgb,var(--c) 55%,var(--card));transition:background .15s}.vg i.f{background:var(--c2)}
+.qs{display:grid;gap:20px}@media(min-width:900px){.qs.two2{grid-template-columns:repeat(2,minmax(0,1fr))}.qs.three{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.q .opts{display:grid;gap:8px;margin:12px 0}
+.q .opts button{background:transparent;color:var(--ink);border-color:var(--line);text-align:left;font-weight:500}
+.q .opts button.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card))}
+.q .opts button.wrong{border-color:var(--c2);background:color-mix(in srgb,var(--c2) 12%,var(--card))}
+.q .ex{display:none;font-size:16px}.q.done .ex{display:block}
+.q .ex .v{font-weight:900}.q .ex .v.ok{color:var(--ok)}.q .ex .v.no{color:var(--c2)}
+.q .tag{font-size:14px;font-weight:700;color:var(--sub)}
+.opts4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0 14px}
+.opts4 button{background:transparent;color:var(--ink);border-color:var(--line);font-weight:700}
+.opts4 button.on{background:color-mix(in srgb,var(--c2) 14%,var(--card));border-color:var(--c2);color:var(--ink)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--hero);color:#fff;padding:48px 0 56px}
+.hero h1{font-size:clamp(34px,5.4vw,54px);margin-bottom:.3em}
+.hero .q1{font-size:clamp(21px,3vw,26px);font-weight:700;line-height:1.45;margin-bottom:1em}
+.hero p{color:#e9ecf3}.hero .small{color:#c9cfdb}
+.hero .card{color:var(--ink)}.hero .card p{color:var(--ink)}.hero .card .small{color:var(--sub)}
+.news{border:2px solid rgba(255,255,255,.35);border-radius:18px;padding:14px 18px;margin:0 0 1.2em;max-width:460px}
+.news .t{font-size:14px;font-weight:700;color:#ffb3ab;margin-bottom:4px}
+.news .h{font-size:19px;font-weight:900;line-height:1.45}
+.pq{font-weight:700;margin:0}
+</style>
+<header class="hero">
+  <div class="wrap two">
+    <div>
+      <h1>지수분포</h1>
+      <div class="q1">작년에 '100년 빈도' 홍수가 났습니다.<br>이제 한동안은 괜찮을까요?</div>
+      <div class="news">
+        <div class="t">뉴스 자막 · 가상</div>
+        <div class="h">○○강 '100년 빈도' 홍수… 주민들 "이제 100년은 끄떡없겠죠"</div>
+      </div>
+      <p>'100년 빈도 홍수'란 <b>어느 해든 일어날 확률이 1%인 큰 홍수</b>를 말합니다. 이름만 들으면 100년에 한 번, 꼬박꼬박 찾아올 것 같죠. 그렇다면 한 번 지나간 뒤 <span class="hl" style="color:#171a22">다음 홍수까지는 얼마나 기다리게 될까요?</span> 이 기다림의 모양을 알려 주는 것이 지수분포입니다.</p>
+      <p class="small">이 페이지의 마을과 홍수 수치는 설명용 가상 수치입니다. 실제 통계는 정리 단계에서 출처와 함께 소개합니다.</p>
+    </div>
+    <div class="card" id="predict">
+      <div class="step">1단계 · 예측</div>
+      <h3>같은 강가 마을 1,000곳이 모두 작년에 홍수를 겪었다고 해 봅시다.</h3>
+      <p class="pq">다음 홍수가 찾아오는 시기로, 마을이 가장 많이 몰리는 구간은 어디일까요?</p>
+      <div class="opts4" id="p1">
+        <button data-g="0">0~25년 뒤</button><button data-g="2">50~75년 뒤</button><button data-g="4">100~125년 뒤</button><button data-g="9">셋 다 비슷하다</button>
+      </div>
+      <p class="small" style="margin-bottom:8px">세 구간 모두 폭은 25년으로 같습니다.</p>
+      <p id="p1out" aria-live="polite" style="margin:0;font-weight:500">감으로 골라 보세요. 2단계에서 마을 1,000곳을 직접 기다려 보고 확인합니다.</p>
+    </div>
+  </div>
+</header>
+
+<style>
+nav{border-bottom:2px solid var(--line);background:var(--bg);z-index:5}
+nav .scroll{display:flex;gap:4px;overflow-x:auto;padding:6px 18px;max-width:1120px;margin:0 auto}
+nav a{flex:none;color:var(--ink);text-decoration:none;font-weight:700;font-size:15px;padding:11px 12px;border-radius:10px;min-height:44px}
+nav a:hover{background:var(--band)}
+@media(min-width:900px){nav{position:sticky;top:0}}
+</style>
+<nav aria-label="단계"><div class="scroll">
+  <a href="#predict">1 예측</a><a href="#wait">2 기다려 보기</a><a href="#why">3 왜 짧을까</a><a href="#mean">4 평균 하나</a><a href="#count">5 세기와 재기</a><a href="#life">6 사는 동안</a><a href="#memory">7 올 때가 됐다?</a><a href="#which">8 지수분포일까</a><a href="#myth">9 흔한 오해</a><a href="#sum">10 정리</a><a href="#math">수식</a>
+</div></nav>
+
+<style>
+.tl{position:relative;height:44px;border-radius:12px;background:var(--empty);margin:6px 0 4px;overflow:hidden}
+.tl .run{position:absolute;left:0;top:0;bottom:0;background:color-mix(in srgb,var(--c) 22%,var(--card))}
+.tl .drop{position:absolute;top:8px;width:28px;height:28px;margin-left:-14px;border-radius:50%;background:var(--c2);display:none}
+.tl .yr{position:absolute;right:10px;top:8px;font-weight:900;font-size:18px}
+.tls{display:flex;justify-content:space-between;font-size:14px;color:var(--sub);font-weight:700}
+.stat2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
+.stat2 div{font-size:14px;color:var(--sub);font-weight:700}.stat2 b{display:block;font-size:30px;font-weight:900;color:var(--c);line-height:1.2}
+</style>
+<section class="band" id="wait">
+  <div class="wrap">
+    <div class="step">2단계 · 직접 기다려 보기</div>
+    <h2>마을마다 다음 홍수까지 몇 년을 기다리는지 재 봅시다</h2>
+    <div class="two">
+      <div>
+        <p>규칙은 하나뿐입니다. 해마다 각 마을에 <b>1% 확률</b>로 홍수가 납니다. 작년에 났든, 50년째 안 났든 상관없이 늘 1%예요. 마을끼리도 서로 영향을 주지 않습니다.</p>
+        <p>마을 하나를 골라 해마다 1%짜리 제비를 뽑게 하고, 처음 홍수가 날 때까지 몇 년 걸렸는지 잽니다. 그 기다림을 막대 위에 벽돌 한 장으로 쌓습니다.</p>
+        <div class="card" style="padding:16px">
+          <div class="small" style="font-weight:700">지금 기다리는 마을</div>
+          <div class="tl" id="tl"><div class="run" id="tlr"></div><div class="drop" id="tld"></div><div class="yr" id="tly">0년</div></div>
+          <div class="tls"><span>작년 홍수</span><span>200년</span><span>400년</span></div>
+        </div>
+        <div class="row" style="margin-top:14px"><button id="w1">마을 하나 기다려 보기</button><button class="ghost" id="w100">100곳 더</button><button class="ghost" id="wAll">1,000곳 채우기</button><button class="ghost" id="w0">처음부터</button></div>
+        <p class="say" id="say2" style="margin-top:16px" aria-live="polite">자, 먼저 마을 하나를 기다려 볼까요?</p>
+      </div>
+      <div class="card">
+        <div class="small" style="font-weight:700;margin-bottom:8px">다음 홍수까지 기다린 햇수별 마을 수</div>
+        <div class="bw"><div class="bars" id="b2" role="img" aria-label="기다린 햇수 25년 구간별 마을 수 막대"></div></div>
+        <div class="xl" id="x2"></div>
+        <div class="small" style="text-align:center;margin-top:2px">기다린 햇수 (25년 단위 구간)</div>
+        <div class="stat2"><div>기다려 본 마을<b id="n2">0곳</b></div><div>평균 기다림<b id="m2">–</b></div></div>
+        <div class="chips" id="c2"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+#rc{width:100%;height:170px;display:block}
+.dec{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.dec div{border:2px solid var(--line);border-radius:14px;padding:10px 12px;font-size:14px;color:var(--sub);font-weight:700}.dec b{display:block;font-size:24px;color:var(--c2);font-weight:900}
+</style>
+<section id="why">
+  <div class="wrap">
+    <div class="step">3단계 · 왜 짧은 기다림이 가장 많을까</div>
+    <h2>남은 마을 중 1%가 꺼집니다, 해마다</h2>
+    <div class="two">
+      <div>
+        <p>점 하나가 마을 하나입니다. 시간을 흘려 보내면, 홍수를 겪은 마을은 빨갛게 바뀌고 '기다리는 마을' 명단에서 빠집니다.</p>
+        <div class="vg" id="vg3" role="img" aria-label="강가 마을 1,000곳. 홍수를 겪은 마을은 빨갛게 표시된다"></div>
+        <div style="margin-top:16px">
+          <div class="lbl"><label for="t3">흐른 시간</label><span class="v" id="t3v">0년</span></div>
+          <input type="range" id="t3" min="0" max="300" step="10" value="0">
+        </div>
+      </div>
+      <div>
+        <div class="card">
+          <div class="small" style="font-weight:700">아직 홍수를 기다리는 마을</div>
+          <div class="big" id="r3">1,000곳</div>
+          <svg id="rc" role="img" aria-label="시간에 따라 남은 마을 수가 줄어드는 곡선"></svg>
+          <div class="key"><i class="l" style="border-top-style:solid;border-color:var(--c)"></i>실제로 남은 마을 &nbsp; <i class="l"></i>해마다 1%씩 줄 때의 예상</div>
+          <div class="dec"><div>처음 10년 동안 홍수<b id="d3a"></b></div><div>100~110년 사이 홍수<b id="d3b"></b></div></div>
+        </div>
+        <p class="say" id="say3" style="margin-top:18px" aria-live="polite">슬라이더를 오른쪽으로 밀어 보세요.</p>
+        <p>비밀은 여기 있습니다. 해마다 홍수가 날 확률은 늘 1%지만, 그 1%는 <b>아직 남아 있는 마을</b>에 대한 1%예요. 처음엔 기다리는 마을이 1,000곳이니 첫해에만 10곳쯤 홍수를 겪습니다. 100년쯤 지나면 남은 마을이 370곳 안팎이라, 같은 1%라도 한 해에 4곳 남짓입니다.</p>
+        <p>그래서 <span class="hl">짧은 기다림 구간에 마을이 가장 많이 몰립니다.</span> 홍수가 빨리 오는 쪽이 특별히 더 위험해서가 아니라, 그때 기다리는 마을이 가장 많기 때문이에요.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
+.nums div{font-size:14px;color:var(--sub);font-weight:700}.nums b{display:block;font-size:30px;font-weight:900;color:var(--c);line-height:1.2}
+</style>
+<section class="band" id="mean">
+  <div class="wrap">
+    <div class="step">4단계 · 평균 하나로 정해진다</div>
+    <h2>"몇 년 빈도"만 정하면 모양이 다 정해집니다</h2>
+    <div class="two">
+      <div>
+        <p>2단계에서 1,000곳을 채우면 평균 기다림이 100년 근처로 나왔을 거예요. 1년에 1%, 즉 <b>1년에 100분의 1번</b> 일어나는 일은 평균 <b>100년</b>을 기다리게 됩니다. 두 말은 같은 말을 뒤집어 한 것입니다.</p>
+        <p>이제 강을 바꿔 봅시다. 50년 빈도 강은 해마다 2%, 200년 빈도 강은 해마다 0.5%입니다.</p>
+        <div class="lbl"><label for="T4">몇 년 빈도 홍수인가</label><span class="v" id="T4v">100년</span></div>
+        <input type="range" id="T4" min="50" max="200" step="10" value="100">
+        <div class="nums"><div>평균 기다림<b class="big" style="font-size:clamp(40px,8vw,52px)" id="a4">100년</b></div><div>해마다 홍수 확률<b id="p4">1%</b><span style="display:block;margin-top:6px">처음 25년 안에 겪는 곳</span><b id="f4">222곳</b></div></div>
+        <p class="say" id="say4">막대를 아주 잘게 쪼개면 점선 곡선이 됩니다. 이 곡선이 <b>지수분포</b>예요. 빈도를 바꿔도 모양은 늘 같습니다. 맨 왼쪽이 가장 높고, 오른쪽으로 갈수록 일정한 비율로 낮아지죠. 바뀌는 건 얼마나 빨리 낮아지느냐뿐입니다.</p>
+      </div>
+      <div class="card">
+        <div class="small" style="font-weight:700;margin-bottom:8px">마을 1,000곳의 기다림 (예상)</div>
+        <div class="bw"><div class="bars" id="b4" role="img" aria-label="빈도에 따라 바뀌는 기다림 막대와 지수분포 곡선"></div><svg class="cv" id="cv4" viewBox="0 0 425 100" preserveAspectRatio="none" aria-hidden="true"></svg></div>
+        <div class="xl" id="x4"></div>
+        <div class="small" style="text-align:center;margin-top:2px">기다린 햇수 (25년 단위 구간)</div>
+        <div class="key"><i></i>마을 수(25년 구간마다) &nbsp; <i class="l"></i>지수분포 곡선</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.prev{display:grid;gap:14px;align-items:center;margin-bottom:28px}@media(min-width:700px){.prev{grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr)}}
+.mini{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:2px;max-width:200px}
+.mini span{aspect-ratio:1;border-radius:4px;background:var(--empty)}.mini .a1{background:color-mix(in srgb,#d6334f 30%,var(--card))}.mini .a2{background:color-mix(in srgb,#d6334f 65%,var(--card))}.mini .a4{background:#d6334f}
+.cnt{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));text-align:center;font-weight:900;font-size:18px;color:var(--c)}
+.rv{position:relative;height:52px;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));border-radius:10px;overflow:hidden;background:var(--empty)}
+.rv span{border-right:2px solid var(--card)}.rv span:last-child{border-right:0}
+.rv i{position:absolute;top:14px;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:var(--c2);border:2px solid var(--card)}
+.rvs{display:flex;justify-content:space-between;font-size:14px;color:var(--sub);font-weight:700;margin-top:4px}
+</style>
+<section id="count">
+  <div class="wrap">
+    <div class="step">5단계 · 세기와 기다리기는 같은 현상의 양면</div>
+    <h2>같은 기록을 세면 포아송, 재면 지수</h2>
+    <div class="card prev">
+      <div class="mini" id="mini" aria-hidden="true"></div>
+      <div>
+        <div class="small" style="font-weight:700">앞 편 다시 보기 · 포아송분포</div>
+        <p style="margin:0">앞 편에서는 사고가 1년에 평균 1건 나는 교차로 100곳을 놓고 <b>"올해 몇 건 났나"</b>를 셌습니다. 그 건수가 따르는 분포가 포아송분포였죠. 같은 교차로에서 <b>"다음 사고까지 얼마나 걸렸나"</b>를 재면, 평균 1년의 지수분포가 나옵니다. 오늘 강가 마을로 그걸 확인해 봅시다.</p>
+      </div>
+    </div>
+    <div class="two">
+      <div>
+        <p>마을 하나의 1,000년 기록을 띠 하나로 펼쳤습니다. 빨간 점이 홍수입니다. 이 기록은 두 가지 방법으로 읽을 수 있어요.</p>
+        <p><b>세기:</b> 100년 칸마다 홍수가 몇 번 났는지 셉니다. 평균 1번이고, 0번이나 2번인 칸도 흔합니다. 이 건수가 포아송분포를 따릅니다.<br><b>재기:</b> 홍수와 홍수 사이가 몇 년인지 잽니다. 평균 100년이고, 짧은 간격이 많습니다. 이 간격이 지수분포를 따릅니다.</p>
+        <p>두 분포는 한 현상을 다른 쪽에서 본 것이라 서로 딱 맞물립니다. 예를 들어 <span class="hl">"100년 동안 한 번도 안 났다"는 것은 "다음 홍수까지 100년 넘게 기다렸다"는 것과 같은 사건</span>입니다. 그래서 두 확률은 똑같이 약 37%가 나옵니다. 6단계에서 이 숫자를 다시 만납니다.</p>
+      </div>
+      <div class="card">
+        <div class="small" style="font-weight:700;margin-bottom:6px">세기 · 100년 칸마다 홍수 횟수</div>
+        <div class="cnt" id="cnt5"></div>
+        <div class="rv" id="rv5" role="img" aria-label="마을 하나의 1,000년 홍수 기록 띠"></div>
+        <div class="rvs"><span>0년</span><span>500년</span><span>1,000년</span></div>
+        <div class="small" style="font-weight:700;margin:14px 0 0">재기 · 홍수 사이 간격(년)</div>
+        <div class="chips" id="gap5"></div>
+        <div class="stat2"><div>100년 칸당 평균 횟수<b id="mc5"></b></div><div>평균 간격<b id="mg5"></b></div></div>
+        <button class="ghost" id="new5">새 1,000년 기록 만들기</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="life">
+  <div class="wrap">
+    <div class="step">6단계 · 내가 사는 동안 만날까</div>
+    <h2>"100년 빈도"인데, 30년 사는 동안 만날 확률은?</h2>
+    <div class="two">
+      <div>
+        <p>100년 빈도 홍수 지역에 집을 사서 30년 동안 산다고 해 봅시다. 30년 주택담보대출 기간과 같은 길이예요. 그동안 홍수를 한 번이라도 겪을 가능성은 얼마일까요?</p>
+        <p>기간을 골라 보세요. 마을 1,000곳 가운데 그 기간 안에 한 번이라도 홍수를 겪는 곳이 빨갛게 칠해집니다.</p>
+        <div class="row" id="per6"><button class="ghost" data-y="10">10년</button><button class="ghost on" data-y="30">30년</button><button class="ghost" data-y="50">50년</button><button class="ghost" data-y="100">100년</button></div>
+        <div style="margin-top:18px"><div class="small" style="font-weight:700">그 기간 안에 홍수를 겪는 마을</div><div class="big" id="n6">260곳</div><div style="font-weight:700" id="s6">약 4곳 중 1곳</div></div>
+        <p class="say" id="say6" style="margin-top:16px"></p>
+      </div>
+      <div>
+        <div class="vg" id="vg6" role="img" aria-label="마을 1,000곳 중 기간 안에 홍수를 겪는 마을이 빨갛게 표시된 격자"></div>
+        <p style="margin-top:16px">"30년 × 1% = 30%" 아닌가 싶죠? 실제로는 26%로 조금 적습니다. 3단계에서 본 대로, 해마다 1%는 <b>아직 홍수를 안 겪은 마을</b> 중의 1%이기 때문이에요. 이미 겪은 마을이 또 겪어도 "한 번이라도 겪었다"는 숫자는 늘지 않습니다. 단순 덧셈이 얼마나 틀리는지는 100년으로 해 보면 분명합니다. 100 × 1% = 100%라면 모든 마을이 반드시 겪어야 하는데, 실제로는 1,000곳 중 366곳이 100년 내내 한 번도 겪지 않습니다.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="memory">
+  <div class="wrap">
+    <div class="step">7단계 · "이제 올 때가 됐다"?</div>
+    <h2>50년을 버틴 마을은 홍수가 가까워졌을까요?</h2>
+    <div class="two">
+      <div>
+        <div class="card">
+          <h3>예측해 보세요</h3>
+          <p>처음 1,000곳 가운데 앞으로 30년 안에 홍수를 겪는 곳은 26%였습니다. 그렇다면 <b>50년째 홍수가 없는 마을들</b>이 그때부터 30년 안에 홍수를 겪을 비율은 얼마일까요?</p>
+          <div class="opts4" id="p7" style="grid-template-columns:minmax(0,1fr)">
+            <button data-g="up">26%보다 높다 — 이제 올 때가 됐다</button><button data-g="eq">26%와 같다</button><button data-g="dn">26%보다 낮다 — 원래 안전한 곳이다</button>
+          </div>
+        </div>
+        <p style="margin-top:20px">이제 확인해 봅시다. 마을 1만 곳을 기다리게 한 뒤, 일정 기간을 버틴 마을만 모아 <b>그때부터 다시 시계를 0으로 돌려</b> 기다림을 잽니다. 비교하기 쉽게 두 그룹 모두 1,000곳 기준으로 환산했어요.</p>
+        <div class="row" id="s7"><button class="ghost" data-s="30">30년 버틴 마을</button><button class="ghost" data-s="50">50년 버틴 마을</button><button class="ghost" data-s="100">100년 버틴 마을</button></div>
+        <p class="say" id="say7" style="margin-top:16px" aria-live="polite">예측을 고른 다음 버튼을 눌러 보세요.</p>
+      </div>
+      <div class="card">
+        <div class="small" style="font-weight:700;margin-bottom:8px" id="t7">다음 홍수까지 기다린 햇수 (1,000곳 기준)</div>
+        <div class="bw"><div class="bars" id="b7" role="img" aria-label="처음 마을과 오래 버틴 마을의 이후 기다림 비교 막대"></div></div>
+        <div class="xl" id="x7"></div>
+        <div class="small" style="text-align:center;margin-top:2px">기다린 햇수 (25년 단위 구간)</div>
+        <div class="key"><i></i>처음 마을 전체 &nbsp; <i class="d"></i><span id="k7">버틴 마을의 '그 뒤' 기다림</span></div>
+        <div class="stat2"><div>처음 마을 · 30년 안에 겪는 비율<b id="a7">–</b></div><div id="bl7">버틴 마을 · 그 뒤 30년 안에<b id="b7n" style="color:var(--c2)">–</b></div></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:28px">
+      <h3>강은 기억하지 않습니다</h3>
+      <p style="margin:0">두 막대가 거의 겹칩니다. 50년을 버텼든 100년을 버텼든, 그 마을의 남은 기다림은 <span class="hl">방금 홍수를 겪은 마을과 똑같은 모양</span>이에요. 해마다 확률이 1%로 늘 같으니, 지나온 세월이 앞날을 바꾸지 못합니다. 이 성질을 <b>무기억성</b>이라 부르고, 시간을 끊김 없이 재는 기다림의 분포 가운데 이런 성질을 가진 것은 지수분포뿐입니다. "올 때가 됐다"는 느낌은 꼬박꼬박 돌아오는 달력에 익숙한 우리 직관이 만들어 낸 착각입니다.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="which">
+  <div class="wrap">
+    <div class="step">8단계 · 지수분포일까</div>
+    <h2>모든 기다림이 지수분포는 아닙니다</h2>
+    <p>지수분포가 들어맞으려면 두 조건이 필요합니다. <b>① 일어날 가능성이 언제나 같다.</b> 시간이 흘러도 커지거나 작아지지 않아야 해요. <b>② 지난 일이 다음 일에 영향을 주지 않는다.</b> 앞 편 포아송분포의 조건과 같습니다. 같은 현상의 양면이니까요. 아래 기다림은 지수분포에 가까울까요?</p>
+    <div class="qs two2" id="q8"></div>
+  </div>
+</section>
+
+<section id="myth">
+  <div class="wrap">
+    <div class="step">9단계 · 흔한 오해</div>
+    <h2>맞는 말일까요?</h2>
+    <p>100년 빈도 강가 마을 1,000곳으로 하나씩 따져 봅시다.</p>
+    <div class="qs three" id="q9"></div>
+  </div>
+</section>
+
+<style>
+.sumlist{display:grid;gap:14px;margin:0 0 28px;padding:0;list-style:none}
+.sumlist li{border-left:5px solid var(--c);padding:4px 0 4px 16px;max-width:64ch}
+.real{border-color:var(--c2)}.real a{color:var(--ink);font-weight:700}
+</style>
+<section class="band" id="sum">
+  <div class="wrap">
+    <div class="step">10단계 · 정리</div>
+    <h2>지수분포는 "다음 일까지의 기다림"을 그립니다</h2>
+    <ul class="sumlist">
+      <li><b>모양:</b> 짧은 기다림이 가장 흔하고, 긴 기다림은 일정한 비율로 드물어집니다. 기다리는 쪽이 처음에 가장 많기 때문입니다.</li>
+      <li><b>평균 하나로 정해진다:</b> "1년에 1%" = "평균 100년". 빈도만 알면 곡선 전체가 정해집니다.</li>
+      <li><b>포아송과 짝:</b> 같은 기록을 칸마다 세면 포아송분포, 사이를 재면 지수분포입니다.</li>
+      <li><b>사는 동안:</b> 100년 빈도라도 30년 안에 겪을 확률은 약 26%, 4곳 중 1곳입니다.</li>
+      <li><b>무기억성:</b> 오래 버텼다고 홍수가 가까워지지 않습니다. 강은 기억하지 않습니다.</li>
+    </ul>
+    <div class="two">
+      <div class="card real">
+        <div class="small" style="font-weight:700;color:var(--c2)">실제 사례 · 미국 연방재난관리청(FEMA)</div>
+        <h3>"100년 빈도 홍수는 100년마다 오는 홍수가 아니다"</h3>
+        <p>미국에서 '100년 빈도 홍수'는 홍수 지도를 만들고 홍수보험 가입 의무를 정하는 기준으로 쓰입니다. FEMA는 교육 자료에서 이 이름이 오해를 부른다며 "연 1% 확률 홍수"라고 부르는 편이 더 정확하다고 설명합니다. 그리고 이 홍수가 많은 주택담보대출 기간인 30년 동안 일어날 확률을 26%로 제시합니다. 6단계에서 계산한 바로 그 숫자예요.</p>
+        <p class="small" style="margin:0">출처: FEMA Emergency Management Institute, IS-0273 「What Are Flood Maps?」 · <a href="https://emilms.fema.gov/is_0273/groups/16.html">emilms.fema.gov</a></p>
+      </div>
+      <div class="card">
+        <div class="small" style="font-weight:700">같은 곡선, 다른 곳 · 반감기</div>
+        <h3>마을이 꺼지던 그림, 원자에서도 똑같이</h3>
+        <p style="margin:0">3단계에서 남은 마을이 해마다 같은 비율로 줄었죠. 방사성 원자도 똑같습니다. 원자 하나하나가 언제 붕괴할지는 모르지만, 매 순간 붕괴할 가능성은 같습니다. 그래서 남은 원자의 양이 같은 곡선을 그리며 줄어듭니다. 절반이 사라지는 데 걸리는 시간을 <b>반감기</b>라 부릅니다. 100년 빈도 마을이라면 약 69년이에요(9단계). 고고학에서 유물의 나이를 재는 탄소연대측정이 바로 이 원리를 씁니다.</p>
+      </div>
+    </div>
+    <h3 style="margin-top:36px">확인 문제</h3>
+    <div class="qs two2" id="q10"></div>
+  </div>
+</section>
+
+<style>
+details.math{margin:0}
+details.math summary{cursor:pointer;font-weight:900;font-size:clamp(22px,3.6vw,30px);min-height:44px;list-style-position:outside}
+.fx{display:grid;gap:14px;margin-top:18px}
+.fx .r{border:2px solid var(--line);border-radius:16px;padding:14px 16px}
+.fx .f{font-size:20px;font-weight:700;margin-bottom:6px;font-family:"Noto Sans KR",serif}
+.fx .f button{min-height:44px;padding:2px 10px;margin:0 2px;background:transparent;color:var(--ink);border:2px dashed var(--c);font-weight:900;font-size:19px}
+.fx .f button.on{background:var(--c);color:var(--onc);border-style:solid}
+.fx .e{font-size:16px;color:var(--sub);margin:0}
+.fx .ans{font-size:16px;font-weight:500;border-left:5px solid var(--c);padding:4px 0 4px 12px;margin:8px 0 0;display:none}.fx .ans.show{display:block}
+</style>
+<section id="math">
+  <div class="wrap">
+    <div class="card">
+      <details class="math">
+        <summary>수식으로 번역하면</summary>
+        <p class="small" style="margin-top:10px">본문의 그림과 숫자를 기호로 옮긴 것입니다. 새로운 내용은 없어요. 점선 테두리 기호를 누르면 본문의 어느 숫자인지 알려 줍니다.</p>
+        <div class="fx" id="fx">
+          <div class="r"><div class="f"><button data-k="lam">λ</button> = 1/100 = 0.01, &nbsp; 평균 기다림 = 1/<button data-k="lam">λ</button> = 100년</div><p class="e">4단계 · 해마다 홍수 확률과 평균 기다림은 서로 뒤집은 관계입니다.</p></div>
+          <div class="r"><div class="f">남은 비율 = <button data-k="exp">e<sup>−λt</sup></button> ≈ 0.99<sup><button data-k="t">t</button></sup></div><p class="e">3단계 · 50년 뒤 남은 마을: 0.99<sup>50</sup> ≈ 0.605 → 1,000곳 중 약 605곳.</p></div>
+          <div class="r"><div class="f">t년 안에 겪을 확률 = 1 − <button data-k="exp">e<sup>−λt</sup></button></div><p class="e">6단계 · 30년: 1 − 0.99<sup>30</sup> ≈ 0.260 → 260곳. 지수분포 식으로는 1 − e<sup>−0.3</sup> ≈ 0.259, 둘 다 약 26%. 100년: 1 − 0.99<sup>100</sup> ≈ 0.634 → 634곳.</p></div>
+          <div class="r"><div class="f">막대 한 칸(0~25년) = 1,000 × (1 − 0.99<sup>25</sup>) ≈ <button data-k="bar">222</button>곳</div><p class="e">1·2·4단계 · 25년 칸 사이 비교: 50~75년은 1,000 × (0.99<sup>50</sup> − 0.99<sup>75</sup>) ≈ 134곳, 100~125년은 ≈ 81곳.</p></div>
+          <div class="r"><div class="f">P(100년 동안 0번) = <button data-k="poi">e<sup>−1</sup></button> ≈ 0.368 = P(기다림 &gt; 100년)</div><p class="e">5단계 · 100년 동안 평균 횟수는 λ × 100 = 1번이고, 포아송분포에서 0번일 확률은 e<sup>−1</sup>입니다. 해마다 1%로 계산하면 0.99<sup>100</sup> ≈ 0.366이라 둘 다 약 37%입니다.</p></div>
+          <div class="r"><div class="f">P(기다림 &gt; s + t | 기다림 &gt; s) = P(기다림 &gt; t)</div><p class="e">7단계 · 50년을 버틴 뒤 30년을 더 버틸 확률: 0.99<sup>80</sup> ÷ 0.99<sup>50</sup> = 0.99<sup>30</sup>. 처음부터 30년을 버틸 확률과 똑같습니다.</p></div>
+          <div class="r"><div class="f">절반 시점: <button data-k="exp">e<sup>−λm</sup></button> = 1/2 → m = ln 2 / λ ≈ 69년</div><p class="e">9단계·정리 · 0.99<sup>69</sup> ≈ 0.500. 평균(100년)보다 짧은 69년 만에 마을의 절반이 홍수를 겪습니다. 반감기와 같은 계산입니다.</p></div>
+        </div>
+        <p class="ans" id="fxa" aria-live="polite"></p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<footer style="border-top:2px solid var(--line);padding:28px 0 40px">
+  <div class="wrap small">
+    <p style="margin:0 0 4px">마을과 홍수 수치는 설명용 가상 수치입니다. 실제 통계에는 출처를 붙였습니다.</p>
+    <p style="margin:0">문과를 위한 확률·통계 · 지수분포 (포아송분포 다음 편)</p>
+  </div>
+</footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fmt=n=>Math.round(n).toLocaleString('ko-KR');
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const geo=(p,r)=>Math.max(1,Math.ceil(Math.log(1-r())/Math.log(1-p)));
+const NB=17, binOf=w=>Math.min(16,Math.floor((w-1)/25));
+const XL=Array.from({length:NB},(_,i)=>i===0?'0':i===4?'100':i===8?'200':i===12?'300':i===16?'400+':'');
+function axis(el){el.style.setProperty('--n',NB);el.innerHTML=XL.map(t=>`<span>${t}</span>`).join('')}
+function bars(el,vals,max,cmp,hi){
+  el.style.setProperty('--n',vals.length);
+  el.innerHTML=vals.map((v,i)=>`<div class="col"><div class="b${hi===i?' hi':''}" style="height:${Math.min(100,v/max*100)}%"></div>${cmp?`<div class="e" style="height:${Math.min(100,cmp[i]/max*100)}%"></div>`:''}</div>`).join('');
+}
+const hist=ws=>{const h=Array(NB).fill(0);for(const w of ws)h[binOf(w)]++;return h};
+const LBL=['0~25년','25~50년','50~75년','75~100년','100~125년'];
+
+/* 1단계 예측 */
+let pred=null;
+const P1={0:'0~25년 뒤',2:'50~75년 뒤',4:'100~125년 뒤',9:'셋 다 비슷하다'};
+$('#p1').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pred=b.dataset.g;
+  for(const x of $('#p1').children)x.classList.toggle('on',x===b);
+  $('#p1out').textContent=`"${P1[pred]}"를 골랐어요. 2단계에서 1,000곳을 채우면 답이 나옵니다.`;});
+
+/* 2단계 기다려 보기 */
+const r2=rng(Date.now()%100000+11);let W2=[],busy=false;
+axis($('#x2'));
+function draw2(hi){
+  const h=hist(W2),mx=Math.max(60,...h);
+  bars($('#b2'),h,mx*1.08,null,hi);
+  $('#n2').textContent=fmt(W2.length)+'곳';
+  $('#m2').textContent=W2.length?fmt(W2.reduce((a,b)=>a+b,0)/W2.length)+'년':'–';
+  if(W2.length){
+    const top=h.indexOf(Math.max(...h));
+    $('#c2').innerHTML=[0,2,4].map(i=>`<span class="${i===top?'r':''}">${LBL[i]} <b>${fmt(h[i])}곳</b></span>`).join('')+`<span>400년 넘게 <b>${fmt(h[16])}곳</b></span>`;
+  }else $('#c2').innerHTML='';
+  const s=$('#say2');
+  if(W2.length>=1000){
+    const top=h.indexOf(Math.max(...h));
+    let t=`1,000곳이 다 찼습니다. 가장 많이 몰린 구간은 <b>${LBL[top]}</b>입니다. 평균 기다림은 100년 근처인데도, 막대는 맨 왼쪽이 가장 높아요.`;
+    if(pred!==null)t+=pred==='0'?' 1단계 예측이 맞았네요!':` 1단계에서는 "${P1[pred]}"를 골랐죠. 직관이 빗나가기 쉬운 지점입니다.`;
+    s.innerHTML=t+' 왜 그럴까요? 3단계에서 봅시다.';
+  }else if(W2.length>=100)s.innerHTML='막대 모양이 보이기 시작하죠? 1,000곳까지 채워 봅시다.';
+  else if(W2.length)s.innerHTML=`이 마을은 <b>${fmt(W2[W2.length-1])}년</b>을 기다렸습니다. 몇 곳 더 기다려 볼까요? 한 곳씩 하기 지루하면 "100곳 더"를 누르세요.`;
+  else s.textContent='자, 먼저 마을 하나를 기다려 볼까요?';
+}
+function setTl(y,done){const p=Math.min(100,y/400*100);$('#tlr').style.width=p+'%';$('#tly').textContent=(y>400?'400년+':fmt(y)+'년');const d=$('#tld');d.style.display=done?'block':'none';d.style.left=Math.min(97,Math.max(3,p))+'%'}
+function btns(on){for(const id of ['#w1','#w100','#wAll','#w0'])$(id).disabled=!on}
+$('#w1').onclick=()=>{if(busy||W2.length>=1000)return;const w=geo(.01,r2);
+  if(RM){W2.push(w);setTl(w,true);draw2(binOf(w));return}
+  busy=true;btns(false);const dur=600+Math.min(w,400)*3,t0=performance.now();
+  const f=now=>{const k=Math.min(1,(now-t0)/dur),y=Math.round(k*w);setTl(y,k>=1);
+    if(k<1)requestAnimationFrame(f);else{busy=false;btns(true);W2.push(w);draw2(binOf(w))}};requestAnimationFrame(f)};
+$('#w100').onclick=()=>{if(busy)return;for(let i=0;i<100&&W2.length<1000;i++)W2.push(geo(.01,r2));setTl(W2[W2.length-1],true);draw2()};
+$('#wAll').onclick=()=>{if(busy)return;while(W2.length<1000)W2.push(geo(.01,r2));setTl(W2[W2.length-1],true);draw2()};
+$('#w0').onclick=()=>{if(busy)return;W2=[];setTl(0,false);draw2()};
+setTl(0,false);draw2();
+
+/* 3단계 꺼지는 마을 */
+const r3=rng(2026),W3=Array.from({length:1000},()=>geo(.01,r3));
+$('#vg3').innerHTML=W3.map(()=>'<i></i>').join('');
+const dots3=[...$('#vg3').children];
+const alive=t=>W3.filter(w=>w>t).length;
+$('#d3a').textContent=fmt(1000-alive(10))+'곳';
+$('#d3b').textContent=fmt(alive(100)-alive(110))+'곳';
+const rc=$('#rc');
+function drawRc(t){
+  const w=rc.clientWidth||320,h=170,pl=40,pb=22,X=x=>pl+x/300*(w-pl-8),Y=v=>6+(1-v/1000)*(h-pb-6);
+  let real='',exp='';for(let x=0;x<=300;x+=2){real+=(x?'L':'M')+X(x).toFixed(1)+','+Y(alive(x)).toFixed(1);exp+=(x?'L':'M')+X(x).toFixed(1)+','+Y(1000*.99**x).toFixed(1)}
+  const tk=[0,100,200,300].map(x=>`<text x="${X(x)}" y="${h-4}" font-size="14" fill="var(--sub)" text-anchor="middle">${x}년</text>`).join('');
+  const yk=[0,500,1000].map(v=>`<text x="${pl-6}" y="${Y(v)+5}" font-size="14" fill="var(--sub)" text-anchor="end">${v}</text>`).join('');
+  rc.innerHTML=`<line x1="${pl}" x2="${w-8}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--line)" stroke-width="2"/>${tk}${yk}<path d="${exp}" fill="none" stroke="var(--c2)" stroke-width="2.5" stroke-dasharray="6 5"/><path d="${real}" fill="none" stroke="var(--c)" stroke-width="3"/><line x1="${X(t)}" x2="${X(t)}" y1="6" y2="${Y(0)}" stroke="var(--c2)" stroke-width="2"/><circle cx="${X(t)}" cy="${Y(alive(t))}" r="6" fill="var(--c2)"/>`;
+}
+function up3(){const t=+$('#t3').value,a=alive(t);
+  dots3.forEach((d,i)=>d.classList.toggle('f',W3[i]<=t));
+  $('#t3v').textContent=t+'년';$('#r3').textContent=fmt(a)+'곳';drawRc(t);
+  if(t===0){$('#say3').textContent='슬라이더를 오른쪽으로 밀어 보세요.';return}
+  const b=alive(t-10),k=b-a;
+  $('#say3').innerHTML=`${t-10}~${t}년 사이에 <b>${fmt(k)}곳</b>이 홍수를 겪었습니다. 그 직전까지 기다리던 ${fmt(b)}곳의 <b>${b?(k/b*100).toFixed(1):0}%</b>예요. 비율은 언제 재든 대략 10% 근처인데(남은 마을이 적어지면 조금 들쭉날쭉합니다), 남은 마을이 줄수록 곳 수는 작아집니다.`;}
+$('#t3').addEventListener('input',up3);
+const ro3=new ResizeObserver(()=>drawRc(+$('#t3').value));ro3.observe(rc);up3();
+
+/* 4단계 빈도 슬라이더 */
+axis($('#x4'));
+function up4(){const T=+$('#T4').value,q=1-1/T;
+  const v=Array.from({length:NB},(_,i)=>i<16?1000*(q**(25*i)-q**(25*i+25)):1000*q**400);
+  bars($('#b4'),v,420);
+  let d='';for(let x=0;x<=400;x+=4){const y=1000*25*(1/T)*q**x;d+=(x?'L':'M')+x+','+(100-Math.min(100,y/420*100)).toFixed(2)}
+  $('#cv4').innerHTML=`<path d="${d}" fill="none" stroke="var(--c2)" stroke-width="3" stroke-dasharray="7 5" vector-effect="non-scaling-stroke"/>`;
+  $('#T4v').textContent=T+'년';$('#a4').textContent=T+'년';
+  $('#p4').textContent=(+(100/T).toFixed(2))+'%';$('#f4').textContent=fmt(v[0])+'곳';}
+$('#T4').addEventListener('input',up4);up4();
+
+/* 5단계 세기와 재기 */
+$('#mini').innerHTML=[0,1,1,0,2,1,0,0,1,1,0,0,1,4,0,1,2,0,1,0,1,1,0,2,0,0,1,0,1,1].map(n=>`<span class="a${n>=4?4:n>=2?2:n?1:0}"></span>`).join('');
+let r5=rng(77);
+function new5(){let fl=[];
+  for(let tries=0;tries<20;tries++){fl=[];for(let y=1;y<=1000;y++)if(r5()<.01)fl.push(y);if(fl.length>=4)break}
+  const c=Array(10).fill(0);for(const y of fl)c[Math.min(9,Math.floor((y-1)/100))]++;
+  $('#cnt5').innerHTML=c.map(n=>`<span>${n}</span>`).join('');
+  $('#rv5').innerHTML=Array(10).fill('<span></span>').join('')+fl.map(y=>`<i style="left:${(y-.5)/10}%"></i>`).join('');
+  const g=fl.slice(1).map((y,i)=>y-fl[i]);
+  $('#gap5').innerHTML=g.map(x=>`<span class="r"><b>${x}</b></span>`).join('');
+  $('#mc5').textContent=(fl.length/10).toFixed(1)+'번';
+  $('#mg5').textContent=g.length?fmt(g.reduce((a,b)=>a+b,0)/g.length)+'년':'–';}
+$('#new5').onclick=new5;new5();
+
+/* 6단계 사는 동안 */
+const N6={10:96,30:260,50:395,100:634},S6={10:'약 10곳 중 1곳',30:'약 4곳 중 1곳',50:'약 5곳 중 2곳',100:'약 3곳 중 2곳'};
+const r6=rng(9),perm=Array.from({length:1000},(_,i)=>i);for(let i=999;i>0;i--){const j=Math.floor(r6()*(i+1));[perm[i],perm[j]]=[perm[j],perm[i]]}
+const rank=Array(1000);perm.forEach((v,i)=>rank[v]=i);
+$('#vg6').innerHTML=perm.map(()=>'<i></i>').join('');const dots6=[...$('#vg6').children];
+function up6(y){const n=N6[y];dots6.forEach((d,i)=>d.classList.toggle('f',rank[i]<n));
+  $('#n6').textContent=fmt(n)+'곳';$('#s6').textContent=S6[y];
+  for(const b of $('#per6').children)b.classList.toggle('on',+b.dataset.y===y);
+  $('#say6').innerHTML=y===100?'100년 빈도인데 100년 안에 겪는 곳이 <b>634곳</b>입니다. 나머지 <b>366곳</b>, 약 37%는 100년 내내 한 번도 겪지 않아요. 5단계에서 본 "100년 동안 0번"과 같은 숫자죠.':y===30?'30년이면 <b>1,000곳 중 260곳</b>, 약 26%입니다. "100년에 한 번"이라는 이름에 비해 꽤 크죠?':`${y}년이면 1,000곳 중 <b>${fmt(n)}곳</b>이 한 번 이상 홍수를 겪습니다.`;}
+$('#per6').addEventListener('click',e=>{const b=e.target.closest('button');if(b)up6(+b.dataset.y)});up6(30);
+
+/* 7단계 무기억성 */
+axis($('#x7'));
+const r7=rng(314),W7=Array.from({length:10000},()=>geo(.01,r7));
+const H0=hist(W7).map(v=>v/10);
+const within=(ws,y)=>ws.filter(w=>w<=y).length/ws.length*100;
+$('#a7').textContent=within(W7,30).toFixed(1)+'%';
+let p7=null,s7=null;
+const PV={up:'26%보다 높다',eq:'26%와 같다',dn:'26%보다 낮다'};
+function up7(){
+  if(s7===null){bars($('#b7'),H0,240);$('#k7').textContent="버틴 마을의 '그 뒤' 기다림";$('#b7n').textContent='–';return}
+  const rest=W7.filter(w=>w>s7).map(w=>w-s7),H=hist(rest).map(v=>v*1000/rest.length);
+  bars($('#b7'),H0,240,H);
+  $('#k7').textContent=`${s7}년 버틴 마을 ${fmt(rest.length)}곳의 '그 뒤' 기다림`;
+  $('#bl7').firstChild.textContent=`${s7}년 버틴 마을 · 그 뒤 30년 안에`;
+  $('#b7n').textContent=within(rest,30).toFixed(1)+'%';
+  let t=`<b>${s7}년</b>을 버틴 마을 ${fmt(rest.length)}곳을 모아 시계를 0으로 돌렸더니, 빨간 점선 막대가 처음 막대와 거의 겹칩니다. 그 뒤 30년 안에 홍수를 겪는 비율도 ${within(rest,30).toFixed(1)}%로, 처음 마을의 ${within(W7,30).toFixed(1)}%와 거의 같아요. 작은 차이는 우연히 생긴 흔들림입니다.`;
+  if(p7)t+=p7==='eq'?' 예측이 맞았습니다!':` 예측은 "${PV[p7]}"였죠. 이게 바로 직관이 속는 지점입니다.`;
+  $('#say7').innerHTML=t;
+  for(const b of $('#s7').children)b.classList.toggle('on',+b.dataset.s===s7);}
+$('#p7').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;p7=b.dataset.g;for(const x of $('#p7').children)x.classList.toggle('on',x===b);
+  if(s7===null)$('#say7').textContent='좋아요. 이제 아래 버튼으로 오래 버틴 마을을 모아 봅시다.';else up7()});
+$('#s7').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;s7=+b.dataset.s;up7()});
+up7();
+
+/* 문제 카드 */
+function quiz(el,items,tag){
+  el.innerHTML=items.map((it,k)=>`<div class="card q" data-k="${k}">${tag?`<div class="tag">${tag(k)}</div>`:''}<h3>${it.q}</h3><div class="opts">${it.o.map((o,i)=>`<button data-i="${i}">${o}</button>`).join('')}</div><div class="ex"><span class="v"></span> ${it.e}</div></div>`).join('');
+  el.addEventListener('click',e=>{const b=e.target.closest('.opts button');if(!b)return;const c=b.closest('.q'),it=items[+c.dataset.k],i=+b.dataset.i;
+    [...c.querySelectorAll('.opts button')].forEach((x,j)=>{x.classList.remove('right','wrong');if(j===it.a)x.classList.add('right');else if(j===i)x.classList.add('wrong')});
+    const v=c.querySelector('.v');v.className='v '+(i===it.a?'ok':'no');v.textContent=i===it.a?'맞았어요.':'아쉬워요.';c.classList.add('done')});
+}
+const YN=['지수분포에 가깝다','지수분포가 아니다'];
+quiz($('#q8'),[
+ {q:'콜센터에 다음 전화가 걸려 올 때까지 걸리는 시간 (고객들이 서로 상관없이 드문드문 전화하는 시간대)',o:YN,a:0,e:'매 순간 전화가 올 가능성이 비슷하고, 한 고객의 전화가 다음 고객에게 영향을 주지 않습니다. 두 조건을 다 갖췄어요. 다만 점심시간처럼 전화가 몰리는 때를 섞으면 ①이 깨집니다.'},
+ {q:'10분 간격으로 시간표대로 오는 버스를 정류장에서 기다리는 시간',o:YN,a:1,e:'버스는 정해진 간격으로 옵니다. 8분을 기다렸다면 곧 온다는 뜻이죠. 지나온 시간이 남은 시간을 알려 주니, 기억이 있는 기다림입니다. 7단계의 강과 정반대예요.'},
+ {q:'새로 산 세탁기가 처음 고장 날 때까지 걸리는 시간',o:YN,a:1,e:'기계는 낡을수록 고장 나기 쉽습니다. 일어날 가능성이 시간에 따라 커지니 조건 ①이 깨집니다. "오래 버텼으니 곧 고장 난다"가 실제로 맞는 경우예요.'},
+ {q:'기후 변화로 해마다 큰 홍수의 위험이 조금씩 커지는 강에서 다음 홍수까지의 기다림',o:YN,a:1,e:'해마다 확률이 1%로 고정되어 있어야 지수분포입니다. 위험이 계속 커지면 긴 기다림은 곡선보다 더 드물어집니다. 이 페이지의 "100년 빈도" 계산도 위험이 변하지 않는다는 가정 위에 서 있어요.'}
+],k=>`사례 ${k+1}`);
+quiz($('#q9'),[
+ {q:'"평균 기다림이 100년이니, 대부분의 마을은 100년 안팎에서 홍수를 겪는다."',o:['맞는 말이다','틀린 말이다'],a:1,e:'4단계 막대를 떠올려 보세요. 가장 높은 칸은 맨 왼쪽(0~25년, 222곳)입니다. 100년을 가운데로 둔 75~125년 구간에 드는 마을은 1,000곳 중 약 186곳뿐이에요. 평균은 길게 기다린 소수의 마을이 끌어올린 값입니다.'},
+ {q:'"평균이 100년이니, 절반은 100년 안에, 절반은 100년 뒤에 홍수를 겪는다."',o:['맞는 말이다','틀린 말이다'],a:1,e:'6단계에서 100년 안에 겪는 곳은 634곳으로, 절반보다 훨씬 많았습니다. 마을의 절반(500곳)이 홍수를 겪는 데는 약 69년이면 충분해요. 오른쪽 꼬리가 길게 늘어진 분포라 평균이 절반 시점보다 뒤에 놓입니다.'},
+ {q:'"올해 홍수가 났으니, 적어도 내년엔 안전하다."',o:['맞는 말이다','틀린 말이다'],a:1,e:'7단계의 무기억성은 거꾸로도 성립합니다. 방금 홍수를 겪은 마을도 내년 확률은 그대로 1%예요. 1,000곳이라면 그중 10곳쯤은 바로 이듬해에 또 겪습니다. 2단계에서 1~2년 만에 홍수를 다시 겪은 마을이 나왔다면 그래서입니다.'}
+],k=>`오해 ${k+1}`);
+quiz($('#q10'),[
+ {q:'"50년 빈도" 홍수 지역(해마다 2%)에 20년 산다면, 그동안 홍수를 한 번 이상 겪을 가능성은?',o:['약 10곳 중 1곳','약 3곳 중 1곳','20 × 2% = 정확히 40%'],a:1,e:'해마다 남은 마을 중 2%가 겪으니 1 − 0.98²⁰ ≈ 33%, 1,000곳 중 약 332곳입니다. 6단계에서 본 대로 단순 덧셈(40%)은 이미 겪은 마을을 두 번 세기 때문에 실제보다 커집니다.'},
+ {q:'"10년 빈도" 홍수 지역(해마다 10%)이 벌써 15년째 홍수가 없습니다. 올해 홍수가 날 확률은?',o:['10%보다 높다','그대로 10%','10%보다 낮다'],a:1,e:'위험이 일정한 강이라면 지나온 15년은 올해에 영향을 주지 않습니다(7단계 무기억성). 15년째 무사하다고 "이제 올 때가 됐다"고 할 수도, "원래 안전한 곳"이라고 할 수도 없어요.'}
+],k=>`문제 ${k+1}`);
+
+/* 수식 상자 */
+const FX={lam:'λ(람다)는 4단계 슬라이더의 "해마다 홍수 확률"입니다. 100년 빈도라면 1%, 즉 0.01이에요.',exp:'e^(−λt)는 3단계 그래프의 "남은 마을 비율" 곡선입니다. 해마다 1%씩 줄어드는 0.99를 t번 곱한 값과 거의 같습니다.',t:'t는 3단계 슬라이더의 "흐른 시간"(년)입니다.',bar:'222곳은 2·4단계 막대의 맨 왼쪽 칸, 0~25년 안에 홍수를 겪는 마을 수입니다. 1단계 예측의 정답 구간이에요.',poi:'e^(−1)은 5단계의 "100년 동안 한 번도 안 날 확률" 약 37%입니다. 6단계의 366곳(100년 내내 무사한 마을)과 같은 숫자예요.'};
+$('#fx').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;
+  for(const x of $('#fx').querySelectorAll('button[data-k]'))x.classList.toggle('on',x.dataset.k===b.dataset.k);
+  const a=$('#fxa');a.textContent=FX[b.dataset.k];a.classList.add('show')});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>23. 어떤 검정을 쓸까 ③ — 범주와 관계를 물을 때</title>
+<meta name="claude:search" content="문과를 위한 확률·통계 시리즈 23편, 검정 고르기 지도의 셋째 편. 범주 자료(카이제곱 적합도·독립성, 피셔 정확검정, 맥니마 검정)와 두 숫자의 관계(피어슨·스피어먼 상관, 회귀)를 케이스로 골라 보는 인터랙티브 학습 페이지. 자료 종류 가리기, 작은 표 실험, 토론회 전후 점 그림, 점구름 바꾸기가 있다.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121419);--ink:light-dark(#171a22,#eef0f5);--sub:light-dark(#5b6273,#a5acbc);--line:light-dark(#dfe2ea,#2c313e);--card:light-dark(#ffffff,#1a1d25);--hl:#ffd54a;--ok:light-dark(#2a8a57,#4cc27e);--t:light-dark(#b8327f,#f27bbd);--t2:#1f8fb3;--band:light-dark(#b8327f,#7d1f55);--tint:light-dark(color-mix(in srgb,#b8327f 6%,#ffffff),color-mix(in srgb,#f27bbd 8%,#121419));--on:light-dark(#ffffff,#171a22);--grey:light-dark(#b9bfcc,#4a5161)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.7 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.wrap{max-width:1120px;margin:0 auto;padding:0 18px}
+p,li{max-width:64em}.txt p{max-width:38em}
+h1,h2,h3{font-weight:900;line-height:1.2;margin:0 0 .5em}
+h1{font-size:clamp(34px,5.4vw,54px)}h2{font-size:clamp(27px,4.6vw,40px)}h3{font-size:21px;line-height:1.35}
+a{color:var(--t);text-underline-offset:3px}
+small,.small{font-size:14px;color:var(--sub)}
+mark{background:linear-gradient(transparent 60%,var(--hl) 60%);color:inherit;padding:0 1px}
+:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+section{padding:60px 0}section.alt{background:var(--tint)}
+.stepno{color:var(--t);font-size:15px;font-weight:700;margin:0 0 6px}
+.band{background:var(--band);color:#fff;padding:34px 0 44px}
+.band a{color:#fff}
+.hero{display:grid;gap:26px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.hero{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);align-items:start}}
+.series{font-size:15px;font-weight:700;opacity:.92;margin:0 0 12px}
+.prev{font-size:15px;background:rgba(255,255,255,.14);border-radius:12px;padding:8px 12px;margin:0 0 16px}
+.band .lead{font-size:18px}
+.band .card{color:var(--ink)}
+nav.top{border-bottom:2px solid var(--line);background:var(--bg);z-index:20}
+@media(min-width:900px){nav.top{position:sticky;top:0}}
+nav.top .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:8px;padding-bottom:8px}
+nav.top a{flex:none;font-size:15px;font-weight:500;color:var(--sub);text-decoration:none;padding:9px 12px;border-radius:10px;min-height:44px;display:flex;align-items:center}
+nav.top a:hover{color:var(--ink);background:var(--tint)}
+.card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:20px}
+.grid2{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:820px){.grid2{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.grid3{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:760px){.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1040px){.grid3{grid-template-columns:repeat(3,minmax(0,1fr))}}
+button{font:inherit;color:inherit;cursor:pointer}
+.btn,.btn2,.chip{min-height:44px;border-radius:12px;padding:8px 16px;font-size:16px;font-weight:700;border:2px solid var(--ink)}
+.btn{background:var(--ink);color:var(--bg)}
+.btn2,.chip{background:transparent}
+.chip{border-color:var(--line);font-weight:500}
+.chip[aria-pressed=true],.btn2[aria-pressed=true]{background:var(--t);border-color:var(--t);color:var(--on)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.big{font-size:clamp(46px,7vw,56px);font-weight:900;color:var(--t);line-height:1.05}
+.say{border-left:5px solid var(--t);padding:6px 0 6px 16px;margin:18px 0;font-weight:500}
+.opts{display:grid;gap:8px;margin:12px 0}
+.opts button{text-align:left;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--card);padding:10px 14px;font-size:16px;line-height:1.5}
+.opts button.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card))}
+.opts button.no{border-color:var(--t);border-width:3px;background:color-mix(in srgb,var(--t) 10%,var(--card))}
+.opts button:disabled{cursor:default;color:inherit}
+.verdict{font-weight:900}.verdict.ok{color:var(--ok)}.verdict.no{color:var(--t)}
+.exp{margin-top:8px;font-size:16px}
+.q{font-weight:700;margin:0 0 4px}
+svg{display:block;width:100%;height:auto;overflow:visible}
+svg text{font-family:"Noto Sans KR",sans-serif;fill:var(--ink)}
+svg .halo{paint-order:stroke;stroke:var(--card);stroke-width:5px;stroke-linejoin:round}
+.fig{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:14px}
+.stats{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-top:12px}
+.stat{border:2px solid var(--line);border-radius:16px;padding:12px 14px;background:var(--card)}
+.stat b{display:block;font-size:26px;font-weight:900;line-height:1.2}
+.stat span{font-size:14px;color:var(--sub)}
+.tree .path{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.tree .path span{font-size:14px;border:2px solid var(--line);border-radius:999px;padding:4px 10px;color:var(--sub)}
+.leaf{border:3px solid var(--t);border-radius:18px;padding:16px;margin-top:6px}
+.leaf .nm{font-size:24px;font-weight:900;color:var(--t);line-height:1.3}
+.pairtag{display:inline-block;font-size:14px;font-weight:700;border-radius:8px;padding:2px 8px;background:var(--t2);color:#171a22;margin-right:6px}
+.myth .claim{font-weight:700;font-size:18px}
+table.t{border-collapse:collapse;width:100%;font-size:16px}
+table.t th,table.t td{border-bottom:2px solid var(--line);padding:10px 8px;text-align:left;vertical-align:top}
+table.t th{font-size:14px;color:var(--sub)}
+.scroll{overflow-x:auto}
+details.formula{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:6px 20px}
+details.formula summary{font-weight:900;font-size:21px;min-height:44px;display:flex;align-items:center;cursor:pointer}
+.fx{font-size:19px;margin:14px 0 6px;line-height:2}
+.sym{min-height:44px;min-width:44px;border-radius:10px;border:2px solid var(--t);background:transparent;color:var(--t);font-weight:900;font-size:18px;padding:2px 10px;margin:2px}
+.symout{font-size:16px;color:var(--sub);min-height:1.7em}
+.real{border:2px solid var(--line);border-radius:20px;padding:20px;background:var(--card)}
+.real .tag,.link .tag{font-size:14px;font-weight:700;color:var(--t);margin:0 0 6px}
+footer{border-top:2px solid var(--line);padding:30px 0 50px;color:var(--sub);font-size:14px}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:14px;color:var(--sub);margin-top:8px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:4px}
+.score{font-weight:900;color:var(--t)}
+@media(max-width:600px){table.t{font-size:15px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:2px solid var(--line)}table.t.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;font-size:14px;color:var(--sub)}}
+</style></head><body>
+<header class="band"><div class="wrap hero">
+<div>
+<p class="series">문과를 위한 확률·통계 · 23 · 어떤 검정을 쓸까 ③</p>
+<p class="prev">지난 편 요약: 묶음이 셋 이상이면 "기준이 몇 개? 같은 사람?"으로 일원·반복측정·이원 분산분석을 고르고, 짝꿍은 크루스칼-월리스와 프리드먼. <a href="https://claude.ai/artifact/UJEuknPwqPBnmtEXPnJyXC">② 셋 이상을 비교할 때</a></p>
+<h1>23. 어떤 검정을 쓸까 ③ — 범주와 관계를 물을 때</h1>
+<p class="lead">시장 선거를 앞두고 후보 토론회가 열렸습니다. 여론조사 회사는 같은 유권자 200명에게 토론회 전과 후에 "A 후보를 지지하나요?"라고 물었습니다. 지지자가 80명에서 100명으로 늘었습니다. 이번 자료는 점수가 아니라 <mark style="color:#171a22">예/아니오라는 이름표</mark>입니다.</p>
+<p>평균을 비교하던 앞의 두 편과 갈림길이 다릅니다. 자, 먼저 하나 골라 볼까요?</p>
+<p class="small" style="color:#fff;opacity:.85">이 페이지의 숫자는 모두 설명용 가상 수치입니다.</p>
+</div>
+<div class="card"><p class="stepno">먼저 예측</p><div id="pred"></div></div>
+</div></header>
+<nav class="top" aria-label="단계"><div class="wrap" id="navlinks"></div></nav>
+
+<section id="s1" data-nav="1 무엇을 쟀나"><div class="wrap">
+<p class="stepno">1단계 · 먼저, 무엇을 쟀나</p>
+<h2>숫자인가, 이름표인가</h2>
+<div class="grid2">
+<div class="txt"><p>검정을 고르는 첫 질문은 사실 "무엇을 쟀나?"입니다. 키·시간·점수처럼 <b>더하고 평균을 낼 수 있는 숫자</b>라면 ①·② 편의 갈래로 갑니다. 지지 후보·합격 여부처럼 <b>몇 명인지 셀 수만 있는 이름표(범주)</b>라면 이번 편의 갈래로 옵니다.</p>
+<p>그 사이에 <b>순서 있는 범주</b>가 있습니다. 중졸·고졸·대졸처럼 순서는 있지만 간격을 잴 수 없는 자료입니다. 이런 자료는 등수처럼 다뤄 비모수 짝꿍이나 스피어먼 상관을 씁니다.</p>
+<div class="say">옆(휴대폰에서는 아래)의 여섯 가지를 직접 가려 보세요.</div></div>
+<div class="card" id="vt"></div>
+</div>
+</div></section>
+
+<section id="s2" class="alt" data-nav="2 범주의 갈림길"><div class="wrap">
+<p class="stepno">2단계 · 범주의 갈림길</p>
+<h2>이름표 자료는 세 가지를 묻는다</h2>
+<div class="grid2">
+<div class="txt"><p><b>첫째, 이름표가 몇 종류인가?</b> 한 가지 이름표의 개수가 기대한 비율대로인지 보면 <a href="https://claude.ai/artifact/RQ2dzzG6N4WqubvmTLoEAm">카이제곱 ① 편</a>의 적합도 검정입니다. 두 이름표가 서로 관련 있는지 보면 표를 만듭니다.</p>
+<p><b>둘째, 같은 사람의 전후인가?</b> 같은 사람에게 두 번 물었다면 맥니마 검정입니다.</p>
+<p><b>셋째, 칸이 너무 작지 않은가?</b> 기대 개수가 5보다 작은 칸이 있으면 피셔 정확검정, 넉넉하면 <a href="https://claude.ai/artifact/1iKbGdrqbnM1yZRxRssRXq">카이제곱 ② 편</a>의 독립성 검정입니다.</p>
+<p class="small">"맞힌 비율이 50%와 다른가"처럼 예/아니오 하나의 비율을 기준과 비교하는 것은 <a href="https://claude.ai/artifact/Eqv5v1EbXwMZqSmAMyDYyh">가설검정 ① 편</a>에서 본 비율 검정입니다.</p></div>
+<div class="card tree" id="tr"></div>
+</div>
+</div></section>
+
+<section id="s3" data-nav="3 칸이 작을 때"><div class="wrap">
+<p class="stepno">3단계 · 칸이 작을 때</p>
+<h2>어림한 값과 직접 센 값</h2>
+<div class="grid2">
+<div class="txt"><p>도서관 20곳 중 10곳에 "주말 야간 개관"을 시범 도입했습니다. 1년 뒤 이용자가 늘어난 곳은 도입한 곳 10곳 중 8곳, 안 한 곳 10곳 중 3곳입니다.</p>
+<p>카이제곱 검정의 p는 <a href="https://claude.ai/artifact/RQ2dzzG6N4WqubvmTLoEAm">카이제곱 분포 곡선</a>으로 <b>어림한</b> 값입니다. 피셔 정확검정은 이름표를 섞었을 때 나올 수 있는 표를 빠짐없이 <b>직접 세어</b> 구합니다. 칸이 넉넉하면 둘은 거의 같습니다. 그런데 칸이 작으면 곡선 어림이 거칠어져 판정이 엇갈릴 수 있습니다.</p>
+<div class="say">버튼으로 도서관 수를 늘려 보세요. 같은 비율인데 칸이 커지면 두 값이 가까워집니다. 칸이 작아 엇갈릴 때는 직접 센 쪽(피셔)을 씁니다.</div></div>
+<div><div class="row"><span class="small">도서관 수</span><button type="button" class="chip" data-k="1" aria-pressed="true">20곳</button><button type="button" class="chip" data-k="2" aria-pressed="false">40곳</button><button type="button" class="chip" data-k="4" aria-pressed="false">80곳</button></div>
+<div class="scroll"><table class="t" id="ft" style="text-align:center"></table></div>
+<p class="small" style="margin:6px 0 0">괄호 안 = 관련 없는 세계의 기대 개수. 굵은 테두리 = 기대 개수 5 미만.</p>
+<div class="stats" id="fts"></div></div>
+</div>
+</div></section>
+
+<section id="s4" class="alt" data-nav="4 같은 사람의 전후"><div class="wrap">
+<p class="stepno">4단계 · 같은 사람의 전후</p>
+<h2>맥니마: 바뀐 사람만 본다</h2>
+<div class="grid2">
+<div class="txt"><p>다시 토론회입니다. 점 하나가 유권자 한 명입니다. 200명 중 70명은 전후 모두 지지, 90명은 전후 모두 비지지라 마음이 그대로입니다. 마음을 바꾼 사람은 40명. 그중 30명이 비지지에서 지지로, 10명이 지지에서 비지지로 옮겼습니다.</p>
+<p>마음이 그대로인 160명은 토론회의 효과에 대해 아무것도 말해 주지 않습니다. 맥니마 검정은 <mark>바뀐 40명만</mark> 봅니다. 토론회가 아무 효과도 없는 세계라면 바뀐 사람은 양쪽으로 반반, 20명씩 나뉘어야 합니다. 30 대 10은 그 세계에서 1,000번 중 약 2번 나오는 일입니다.</p>
+<p>예측 문제의 첫 번째 선택지처럼 전후를 서로 다른 400명의 응답으로 보고 카이제곱 독립성 검정을 하면 약 44번이 나옵니다. 같은 사람을 두 번 센 표라서 독립성 검정의 전제(서로 다른 사람)가 깨집니다.</p></div>
+<div><div class="row"><button type="button" class="btn" id="mcb">바뀐 사람만 보기</button></div>
+<div class="fig"><svg id="mc" role="img" aria-label="유권자 200명의 토론회 전후 지지 변화 점 그림"></svg><div class="legend"><span><i style="background:var(--t)"></i>그대로 지지 70</span><span><i style="background:var(--grey)"></i>그대로 비지지 90</span><span><i style="background:var(--t);border-radius:2px"></i>네모: 비지지→지지 30</span><span><i style="background:var(--t2);border-radius:2px"></i>네모: 지지→비지지 10</span></div></div></div>
+</div>
+</div></section>
+
+<section id="s5" data-nav="5 숫자 둘의 관계"><div class="wrap">
+<p class="stepno">5단계 · 숫자 둘의 관계</p>
+<h2>피어슨과 스피어먼</h2>
+<div class="grid2">
+<div class="txt"><p>두 숫자가 함께 움직이는지 볼 때는 <a href="https://claude.ai/artifact/JQEF7fSddKxit2VdXTRhq4">상관·회귀 ① 편</a>의 상관계수 r(피어슨 상관)을 씁니다. 짝꿍은 스피어먼 상관 ρ(로)입니다. 두 숫자를 각각 등수로 바꾼 뒤 상관을 구합니다.</p>
+<p>구 20곳의 1인당 도서관 예산과 성인 독서율입니다. 버튼으로 세 장면을 바꿔 보세요.</p>
+<p><b>튀는 구 하나:</b> 대형 도서관을 막 지어 예산은 24만 원인데 독서율은 아직 38%인 구가 하나 끼면, r은 0.91에서 0.23으로 무너지지만 ρ는 0.72로 버팁니다.</p>
+<p><b>휘는 관계:</b> 캠페인 문자를 받은 횟수와 정책 인지도처럼 처음엔 빨리 오르다 차츰 멈추는 관계에서는, 한 방향으로만 움직이는데도 r은 0.80, ρ는 0.98입니다. ρ는 "곧은 정도"가 아니라 "한 방향인 정도"를 잽니다.</p>
+<div class="say">세기를 묻는 게 아니라 "예산이 1만 원 늘면 독서율이 몇 %p?"처럼 얼마나를 예측하고 싶다면, 상관이 아니라 <a href="https://claude.ai/artifact/BmeN4Cj9T26DPKBLwH1CM1">상관·회귀 ② 편</a>의 회귀입니다.</div></div>
+<div><div class="row"><button type="button" class="chip" data-s="0" aria-pressed="true">기본</button><button type="button" class="chip" data-s="1" aria-pressed="false">튀는 구 하나</button><button type="button" class="chip" data-s="2" aria-pressed="false">휘는 관계</button></div>
+<div class="fig"><svg id="sc" role="img" aria-label="두 숫자의 점구름"></svg></div>
+<div class="stats" id="scs"></div></div>
+</div>
+</div></section>
+
+<section id="s6" class="alt" data-nav="6 케이스 연습"><div class="wrap">
+<p class="stepno">6단계 · 케이스 연습</p>
+<h2>일곱 가지 케이스, 하나씩 골라 보기</h2>
+<div class="txt"><p>순서는 이렇습니다. 무엇을 쟀나(이름표·숫자)? 같은 사람인가? 칸이 작거나 신호가 있나? 세기인가, 예측인가?</p></div>
+<p id="csc" class="small" style="font-size:16px;color:var(--ink)"></p>
+<div class="grid2" id="cs"></div>
+</div></section>
+
+<section id="s7" data-nav="7 흔한 오해"><div class="wrap">
+<p class="stepno">7단계 · 흔한 오해</p>
+<h2>고를 때 자주 하는 착각</h2>
+<div class="grid3" id="my"></div>
+</div></section>
+
+<section id="s8" class="alt" data-nav="8 정리"><div class="wrap">
+<p class="stepno">8단계 · 정리</p>
+<h2>범주와 관계를 물을 때</h2>
+<div class="grid2">
+<div class="txt">
+<p><b>이름표라면:</b> 한 종류의 비율 → 적합도. 두 종류의 관련 → 같은 사람이면 맥니마, 칸이 작으면 피셔, 넉넉하면 카이제곱 독립성.</p>
+<p><b>숫자 둘이라면:</b> 함께 움직이는 세기 → 피어슨, 신호가 있거나 등수 자료면 스피어먼. 얼마나를 예측 → 회귀.</p>
+<div class="say">이름표의 짝은 모수/비모수가 아니라 "어림 ↔ 직접 셈"이고, 숫자 관계의 짝은 앞의 편들처럼 "값 ↔ 등수"입니다.</div>
+</div>
+<div class="scroll"><table class="t stack"><thead><tr><th>질문</th><th>기본</th><th>짝꿍</th></tr></thead><tbody>
+<tr><td>이름표 하나, 기대 비율과</td><td>카이제곱 적합도</td><td>칸이 작으면 정확 검정</td></tr>
+<tr><td>이름표 둘, 다른 사람</td><td>카이제곱 독립성</td><td>피셔 정확검정</td></tr>
+<tr><td>예/아니오, 같은 사람 전후</td><td>맥니마</td><td>바뀐 사람이 적으면 정확 맥니마</td></tr>
+<tr><td>숫자 둘, 세기</td><td>피어슨 상관</td><td>스피어먼 상관</td></tr>
+<tr><td>숫자 둘, 예측</td><td>회귀</td><td>별도 주제</td></tr>
+</tbody></table></div>
+</div>
+<div class="grid3" style="margin-top:26px">
+<div class="real link"><p class="tag">다른 편과 잇기 · <a href="https://claude.ai/artifact/1iKbGdrqbnM1yZRxRssRXq">카이제곱 ② 편</a></p><h3>서류 전형 표는 어느 칸?</h3><p>카이제곱 ② 편에서는 신입 공채 지원자 400명의 성별과 서류 합격 여부를 네 칸 표로 놓고 카이제곱 4.99를 구했습니다. 이름표 둘, 서로 다른 사람, 칸마다 기대 개수가 40명 이상으로 넉넉하니 이 지도에서는 카이제곱 독립성 칸입니다. 같은 지원자가 두 번 지원한 기록이 섞였다면 이 칸에 들 수 없습니다.</p></div>
+<div class="real"><p class="tag">실제 사례 카드</p><h3>홍차를 맛본 숙녀와 직접 센 확률</h3><p>통계학자 피셔는 "우유를 먼저 넣었는지 차를 먼저 넣었는지 맛으로 안다"는 한 숙녀의 말을 시험하는 실험을 책에 소개했습니다. 우유 먼저 4잔, 차 먼저 4잔, 모두 8잔을 섞어 내고 우유 먼저인 4잔을 고르게 합니다. 그냥 찍어서 4잔을 다 맞힐 경우는 8잔 중 4잔을 고르는 70가지 중 딱 1가지, 1,000번 중 약 14번입니다. 이렇게 가능한 표를 직접 세는 방식이 피셔 정확검정이 되었습니다.</p><p class="small">출처: Fisher, R. A. (1935). <i>The Design of Experiments</i>, 2장. Oliver &amp; Boyd.</p></div>
+<div class="real"><p class="tag">다음 편</p><h3>④ 시리즈 지도</h3><p>①~③ 편의 갈림길을 한 장으로 잇고, 섞인 케이스를 풀며 고르는 순서를 굳힙니다. 시리즈 전체 목차도 이 편에 모입니다.</p><p><a href="https://claude.ai/artifact/ECnEd5AbqcJZkcU5vWro24">24. 어떤 검정을 쓸까 ④ 보러 가기 →</a></p></div>
+</div>
+</div></section>
+
+<section><div class="wrap">
+<details class="formula"><summary>수식으로 번역하면</summary>
+<div class="fxwrap">
+<p>4단계에서 바뀐 40명만 본 맥니마 검정입니다.</p>
+<p class="fx">χ² = (<button type="button" class="sym" data-exp="b: 비지지에서 지지로 바뀐 30명.">b</button> − <button type="button" class="sym" data-exp="c: 지지에서 비지지로 바뀐 10명.">c</button>)² ÷ (b + c) = (30 − 10)² ÷ 40 = 10</p>
+<p class="fx">자유도 1인 카이제곱 분포의 꼬리 = 0.0016 → 1,000번 중 약 2번</p>
+<p>정리 단계의 홍차 실험에서 찍어서 다 맞힐 확률입니다.</p>
+<p class="fx">1 ÷ <button type="button" class="sym" data-exp="₈C₄: 8잔 중 4잔을 고르는 경우의 수 70. (8×7×6×5)÷(4×3×2×1) = 70.">₈C₄</button> = 1 ÷ 70 ≈ 0.014 → 1,000번 중 약 14번</p>
+<p class="symout" aria-live="polite">기호를 누르면 본문의 어느 숫자인지 알려 드려요.</p>
+</div>
+</details>
+</div></section>
+<footer><div class="wrap"><p>이 페이지의 숫자(토론회 조사, 도서관, 구별 예산과 독서율, 모의실험 세계)는 모두 설명용 가상 수치입니다. 홍차 실험은 실제 문헌의 사례입니다. 모의실험 숫자는 페이지와 같은 조건으로 2만 번 돌려 1,000번 기준으로 환산했습니다.</p><p>문과를 위한 확률·통계 · 23 · 어떤 검정을 쓸까 ③ 범주와 관계를 물을 때</p></div></footer>
+
+
+
+<script>{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function gauss(r){let u=0;while(!u)u=r();const v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+function lgam(x){const c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,0.1208650973866179e-2,-0.5395239384953e-5];let y=x,t=x+5.5;t-=(x+0.5)*Math.log(t);let s=1.000000000190015;for(const k of c)s+=k/++y;return -t+Math.log(2.5066282746310005*s/x)}
+function betacf(a,b,x){const T=1e-30;let qab=a+b,qap=a+1,qam=a-1,c=1,d=1-qab*x/qap;if(Math.abs(d)<T)d=T;d=1/d;let h=d;for(let m=1;m<=300;m++){const m2=2*m;let aa=m*(b-m)*x/((qam+m2)*(a+m2));d=1+aa*d;if(Math.abs(d)<T)d=T;c=1+aa/c;if(Math.abs(c)<T)c=T;d=1/d;h*=d*c;aa=-(a+m)*(qab+m)*x/((a+m2)*(qap+m2));d=1+aa*d;if(Math.abs(d)<T)d=T;c=1+aa/c;if(Math.abs(c)<T)c=T;d=1/d;const del=d*c;h*=del;if(Math.abs(del-1)<3e-13)break}return h}
+function ibeta(x,a,b){if(x<=0)return 0;if(x>=1)return 1;const bt=Math.exp(lgam(a+b)-lgam(a)-lgam(b)+a*Math.log(x)+b*Math.log(1-x));return x<(a+1)/(a+b+2)?bt*betacf(a,b,x)/a:1-bt*betacf(b,a,1-x)/b}
+const tp2=(t,df)=>ibeta(df/(df+t*t),df/2,.5);
+function gammq(a,x){if(x<=0)return 1;if(x<a+1){let ap=a,s=1/a,d=s;for(let n=0;n<1000;n++){ap++;d*=x/ap;s+=d;if(Math.abs(d)<Math.abs(s)*1e-15)break}return Math.max(0,1-s*Math.exp(-x+a*Math.log(x)-lgam(a)))}let b=x+1-a,c=1e300,d=1/b,h=d;for(let i=1;i<1000;i++){const an=-i*(i-a);b+=2;d=an*d+b;if(Math.abs(d)<1e-300)d=1e-300;c=b+an/c;if(Math.abs(c)<1e-300)c=1e-300;d=1/d;const del=d*c;h*=del;if(Math.abs(del-1)<1e-15)break}return Math.exp(-x+a*Math.log(x)-lgam(a))*h}
+const chi2p=(x,k)=>gammq(k/2,x/2);
+const fp=(F,d1,d2)=>ibeta(d2/(d2+d1*F),d2/2,d1/2);
+const mean=a=>a.reduce((s,v)=>s+v,0)/a.length;
+const vari=a=>{const m=mean(a);return a.reduce((s,v)=>s+(v-m)**2,0)/(a.length-1)};
+function ttest(a,b){const n1=a.length,n2=b.length,sp=((n1-1)*vari(a)+(n2-1)*vari(b))/(n1+n2-2),t=(mean(b)-mean(a))/Math.sqrt(sp*(1/n1+1/n2));return{t,p:tp2(t,n1+n2-2)}}
+function ranks(v){const idx=v.map((x,i)=>[x,i]).sort((p,q)=>p[0]-q[0]),r=new Array(v.length);for(let i=0;i<idx.length;){let j=i;while(j+1<idx.length&&idx[j+1][0]===idx[i][0])j++;const rr=(i+j)/2+1;for(let k=i;k<=j;k++)r[idx[k][1]]=rr;i=j+1}return r}
+function mwU(a,b){const r=ranks(a.concat(b)),n1=a.length;let R=0;for(let i=0;i<n1;i++)R+=r[i];const U1=R-n1*(n1+1)/2;return{R,U:Math.min(U1,n1*b.length-U1)}}
+const _mw={};
+function mwP(U,n1,n2){const key=n1+','+n2;if(!_mw[key]){const T=[];for(let n=0;n<=n1;n++){T[n]=[];for(let m=0;m<=n2;m++){if(!n||!m){T[n][m]=[1];continue}const A=T[n-1][m],B=T[n][m-1],len=n*m+1,c=new Array(len);for(let u=0;u<len;u++)c[u]=(u-m>=0&&u-m<A.length?A[u-m]:0)+(u<B.length?B[u]:0);T[n][m]=c}}_mw[key]=T[n1][n2]}const d=_mw[key],tot=d.reduce((s,v)=>s+v,0);let cum=0;for(let u=0;u<=Math.floor(U+1e-9);u++)cum+=d[u];return Math.min(1,2*cum/tot)}
+const lf=n=>n<2?0:lgam(n+1);
+function fisher(a,b,c,d){const r1=a+b,r2=c+d,c1=a+c,n=r1+r2,lp=x=>lf(r1)+lf(r2)+lf(c1)+lf(n-c1)-lf(n)-lf(x)-lf(r1-x)-lf(c1-x)-lf(r2-c1+x),p0=lp(a);let s=0;for(let x=Math.max(0,c1-r2);x<=Math.min(r1,c1);x++){const q=lp(x);if(q<=p0+1e-7)s+=Math.exp(q)}return Math.min(1,s)}
+function chi22(a,b,c,d){const n=a+b+c+d,r=[a+b,c+d],k=[a+c,b+d],o=[[a,b],[c,d]],E=[];let x=0;for(let i=0;i<2;i++)for(let j=0;j<2;j++){const e=r[i]*k[j]/n;E.push(e);x+=(o[i][j]-e)**2/e}return{x,p:chi2p(x,1),E}}
+function pearson(x,y){const mx=mean(x),my=mean(y);let sxy=0,sx=0,sy=0;for(let i=0;i<x.length;i++){sxy+=(x[i]-mx)*(y[i]-my);sx+=(x[i]-mx)**2;sy+=(y[i]-my)**2}return sxy/Math.sqrt(sx*sy)}
+const spearman=(x,y)=>pearson(ranks(x),ranks(y));
+function per1000(p){const n=p*1000;return n<0.5?'1번 미만':'약 '+Math.round(n).toLocaleString('ko-KR')+'번'}
+const fmt=(v,d=2)=>Number(v).toFixed(d);
+function sw(el){return Math.max(280,el.clientWidth||320)}
+function watch(el,fn){const ro=new ResizeObserver(()=>fn());ro.observe(el);return ro}
+
+/* 확인 문제 */
+function quiz(el,d,onAnswer){
+  el.innerHTML=(d.q?`<p class="q">${d.q}</p>`:'')+`<div class="opts">${d.opts.map((o,i)=>`<button type="button" data-i="${i}">${o}</button>`).join('')}</div><div class="exp" hidden></div>`;
+  const bs=$$('button',el),ex=$('.exp',el);
+  bs.forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.i,ok=i===d.ans;
+    bs.forEach((x,j)=>{x.disabled=true;if(j===d.ans)x.classList.add('ok');});
+    if(!ok)b.classList.add('no');
+    bs[d.ans].insertAdjacentText('afterbegin','✓ ');if(!ok)b.insertAdjacentText('afterbegin','✗ ');
+    ex.hidden=false;ex.innerHTML=`<span class="verdict ${ok?'ok':'no'}">${ok?'맞았어요.':'아쉬워요. 정답은 ✓ 표시한 것.'}</span> ${d.exp}`;
+    onAnswer&&onAnswer(ok)}));
+}
+/* 케이스 카드 묶음 */
+function cases(el,list,opts,scoreEl){
+  let done=0,right=0;
+  el.innerHTML=list.map((c,i)=>`<div class="card"><p class="small" style="margin:0 0 4px">케이스 ${i+1}</p><div class="cq"></div></div>`).join('');
+  const upd=()=>{if(scoreEl)scoreEl.innerHTML=`고른 케이스 <b>${done}</b> / ${list.length} · 처음 고른 답으로 맞힌 케이스 <span class="score">${right}</span>`};
+  $$('.cq',el).forEach((q,i)=>quiz(q,{q:list[i].q,opts:list[i].opts||opts,ans:(list[i].opts||opts).indexOf(list[i].a),exp:list[i].exp},ok=>{done++;if(ok)right++;upd()}));
+  upd();
+}
+/* 흔한 오해 */
+function myths(el,list){
+  el.innerHTML=list.map(m=>`<div class="card myth"><p class="small" style="margin:0 0 4px">맞는 말일까요?</p><p class="claim">“${m.claim}”</p><div class="row"><button type="button" class="btn2" data-v="1">맞다</button><button type="button" class="btn2" data-v="0">아니다</button></div><div class="exp" hidden></div></div>`).join('');
+  $$('.myth',el).forEach((c,i)=>{$$('button',c).forEach(b=>b.addEventListener('click',()=>{$$('button',c).forEach(x=>x.setAttribute('aria-pressed',x===b));const ex=$('.exp',c);ex.hidden=false;const ok=b.dataset.v==='0';ex.innerHTML=`<span class="verdict ${ok?'ok':'no'}">${ok?'맞아요, 틀린 말이에요.':'아니에요, 틀린 말이에요.'}</span> ${list[i].exp}`;list[i].after&&list[i].after(c)}))});
+}
+/* 갈림길 */
+function tree(el,N,start){
+  let path=[];
+  const draw=id=>{const n=N[id];
+    let h=`<div class="path">${path.map(p=>`<span>${p}</span>`).join('')}</div>`;
+    if(n.leaf){h+=`<div class="leaf"><p class="small" style="margin:0">도착</p><div class="nm">${n.name}</div>${n.pair?`<p style="margin:8px 0 0"><span class="pairtag">짝꿍</span>${n.pair}</p>`:''}${n.note?`<p class="small" style="margin:8px 0 0;color:var(--ink)">${n.note}</p>`:''}${n.link?`<p style="margin:8px 0 0;font-size:15px">${n.link}</p>`:''}</div>`}
+    else h+=`<p class="q" style="font-size:19px">${n.q}</p>${n.hint?`<p class="small" style="margin:0 0 6px">${n.hint}</p>`:''}<div class="opts">${n.opts.map((o,i)=>`<button type="button" data-i="${i}">${o[0]}</button>`).join('')}</div>`;
+    h+=`<div class="row">${path.length?'<button type="button" class="btn2" data-back>한 칸 뒤로</button><button type="button" class="btn2" data-reset>처음부터</button>':''}</div>`;
+    el.innerHTML=h;
+    $$('.opts button',el).forEach(b=>b.addEventListener('click',()=>{const o=n.opts[+b.dataset.i];hist.push(id);path.push(o[0].replace(/<[^>]+>/g,''));draw(o[1])}));
+    const bk=$('[data-back]',el);bk&&bk.addEventListener('click',()=>{path.pop();draw(hist.pop())});
+    const rs=$('[data-reset]',el);rs&&rs.addEventListener('click',()=>{path=[];hist=[];draw(start)});
+  };
+  let hist=[];draw(start);
+}
+/* 수식 기호 */
+$$('.sym').forEach(b=>b.addEventListener('click',()=>{const o=b.closest('.fxwrap').querySelector('.symout');o.textContent=b.dataset.exp;$$('.sym',b.closest('.fxwrap')).forEach(x=>x.setAttribute('aria-pressed',x===b))}));
+/* 단계 내비 */
+{const nav=$('#navlinks');if(nav)nav.innerHTML=$$('section[data-nav]').map(s=>`<a href="#${s.id}">${s.dataset.nav}</a>`).join('')}
+/* 좁은 표 라벨 */
+$$('table.stack').forEach(t=>{const hs=$$('thead th',t).map(h=>h.textContent);$$('tbody tr',t).forEach(r=>$$('td',r).forEach((c,i)=>c.dataset.l=hs[i]||''))});
+
+
+quiz($('#pred'),{q:'같은 유권자 200명에게 토론회 전후로 "A 후보 지지?"를 물었더니 80명 → 100명. 이 변화가 우연인지 보려면?',opts:['카이제곱 독립성 검정 — "전/후 × 지지 여부" 네 칸 표','맥니마 검정 — 마음을 바꾼 사람만 본다','피셔 정확검정 — 칸을 직접 센다'],ans:1,exp:'같은 200명에게 두 번 물은 자료입니다. 마음이 그대로인 사람은 토론회에 대해 말해 주는 게 없으니, 바뀐 사람만 봅니다. 4단계에서 자세히 봅니다.'});
+
+const VT=[['지지하는 후보','범주','이름만 있고 순서도 간격도 없습니다.'],['나이(세)','숫자','더하고 평균을 낼 수 있습니다.'],['최종 학력(중졸·고졸·대졸)','순서 있는 범주','순서는 있지만 "고졸과 대졸의 간격"을 잴 수 없습니다.'],['월 소득(만원)','숫자','숫자지만 꼬리가 길어 짝꿍이 필요할 때가 많습니다.'],['서류 합격 여부','범주','예/아니오 이름표입니다.'],['만족도(매우 불만~매우 만족, 5단계)','순서 있는 범주','순서 있는 범주입니다. 연구에 따라 숫자처럼 평균을 내기도 하지만, 등수로 다루는 편이 안전합니다.']];
+$('#vt').innerHTML=VT.map((v,i)=>`<div style="padding:10px 0;border-bottom:2px solid var(--line)"><p class="q">${v[0]}</p><div class="row" style="margin:6px 0">${['숫자','범주','순서 있는 범주'].map(o=>`<button type="button" class="btn2" style="font-weight:500;border-color:var(--line)" data-r="${i}" data-o="${o}">${o}</button>`).join('')}</div><p class="exp small" style="color:var(--ink)" hidden></p></div>`).join('');
+$$('#vt [data-r]').forEach(b=>b.addEventListener('click',()=>{const v=VT[+b.dataset.r],box=b.closest('div').parentElement,ok=b.dataset.o===v[1];$$('[data-r]',box).forEach(x=>x.setAttribute('aria-pressed',x===b));const e=$('.exp',box);e.hidden=false;e.innerHTML=`<span class="verdict ${ok?'ok':'no'}">${ok?'✓ 맞았어요.':'✗ 정답은 '+v[1]+'.'}</span> ${v[2]}`}));
+
+tree($('#tr'),{
+ s:{q:'이름표가 몇 종류인가요?',opts:[['한 종류 — 개수가 기대한 비율대로인지','gf'],['두 종류 — 서로 관련이 있는지','two']]},
+ gf:{leaf:1,name:'카이제곱 적합도 검정',pair:'칸이 작으면 정확 검정(예/아니오 하나면 이항 검정)',link:'<a href="https://claude.ai/artifact/RQ2dzzG6N4WqubvmTLoEAm">카이제곱 ① 편</a>'},
+ two:{q:'같은 사람에게 두 번 물었나요?',hint:'토론회 전후, 교육 전후처럼 같은 사람의 이름표 두 개',opts:[['예, 같은 사람의 전후(예/아니오)','mc'],['아니요, 서로 다른 사람들','sz']]},
+ mc:{leaf:1,name:'맥니마 검정',pair:'바뀐 사람이 적으면 정확 맥니마(이항 검정)',note:'바뀐 사람만 보고, 양쪽으로 반반 나뉘는지 봅니다. 답이 셋 이상인 전후 비교는 더 넓은 방법이 필요해 별도 주제입니다.'},
+ sz:{q:'기대 개수가 5보다 작은 칸이 있나요?',opts:[['아니요, 칸이 넉넉하다','ci'],['예, 작은 칸이 있다','fi']]},
+ ci:{leaf:1,name:'카이제곱 독립성 검정',pair:'피셔 정확검정',link:'<a href="https://claude.ai/artifact/1iKbGdrqbnM1yZRxRssRXq">카이제곱 ② 편</a>'},
+ fi:{leaf:1,name:'피셔 정확검정',note:'곡선으로 어림하지 않고 가능한 표를 직접 셉니다. 3단계에서 봅니다.'}},'s');
+
+let K=1;
+$$('[data-k]').forEach(b=>b.addEventListener('click',()=>{K=+b.dataset.k;$$('[data-k]').forEach(x=>x.setAttribute('aria-pressed',x===b));drawFt()}));
+function drawFt(){const a=8*K,b=2*K,c=3*K,d=7*K,cq=chi22(a,b,c,d),fp_=fisher(a,b,c,d),E=cq.E;
+ const cell=(o,e)=>`<td style="${e<5?'outline:3px solid var(--t);outline-offset:-4px;':''}font-weight:700;font-size:20px">${o}<span class="small"> (${fmt(e,1)})</span></td>`;
+ $('#ft').innerHTML=`<thead><tr><th></th><th>이용자 늘어남</th><th>아님</th></tr></thead><tbody><tr><td><b>시범 도입</b></td>${cell(a,E[0])}${cell(b,E[1])}</tr><tr><td><b>미도입</b></td>${cell(c,E[2])}${cell(d,E[3])}</tr></tbody>`;
+ const dec=p=>p<.05?'5% 기준으로 우연 아님':'5% 기준으로는 판정 못 함';
+ $('#fts').innerHTML=`<div class="stat"><span>카이제곱(곡선 어림) · 우연이라면</span><b style="color:var(--t)">${per1000(cq.p)}</b><span>1,000번 중 · ${dec(cq.p)}</span></div><div class="stat"><span>피셔(직접 셈) · 우연이라면</span><b style="color:var(--t)">${per1000(fp_)}</b><span>1,000번 중 · ${dec(fp_)}</span></div>`}
+drawFt();
+
+const MC=[].concat(Array(70).fill(0),Array(30).fill(2),Array(10).fill(3),Array(90).fill(1));let only=0;
+$('#mcb').addEventListener('click',()=>{only=1-only;$('#mcb').textContent=only?'모두 보기':'바뀐 사람만 보기';drawMc()});
+function drawMc(){const s=$('#mc'),W=sw(s),cols=20,g=(W-8)/cols,H=g*10+70;
+ let h=`<text x="0" y="16" font-size="14" fill="var(--sub)">유권자 200명 · 점 하나 = 한 명</text>`;
+ MC.forEach((k,i)=>{const x=4+(i%cols)*g+g/2,y=34+Math.floor(i/cols)*g+g/2,r=Math.min(g*.36,8),op=only&&k<2?.15:1;
+  h+=k===0?`<circle cx="${x}" cy="${y}" r="${r}" fill="var(--t)" opacity="${op}"/>`:k===1?`<circle cx="${x}" cy="${y}" r="${r*.8}" fill="var(--grey)" opacity="${op}"/>`:`<rect x="${x-r}" y="${y-r}" width="${2*r}" height="${2*r}" rx="1.5" fill="${k===2?'var(--t)':'var(--t2)'}" stroke="var(--ink)" stroke-width="1.5"/>`});
+ if(only)h+=`<text class="halo" x="${W/2}" y="${34+g*10+24}" font-size="16" font-weight="900" text-anchor="middle">바뀐 40명: 30 대 10 → 1,000번 중 약 2번</text>`;
+ s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.innerHTML=h}
+watch($('#mc'),drawMc);
+
+const SX=[2.4,2.4,2.4,2.5,3.9,4.3,5.1,5.1,5.3,5.5,5.9,6.1,7.2,7.4,8.4,8.5,8.8,9.2,9.8,10.0],SY=[34,40,37,35,45,48,38,45,42,47,42,50,53,52,52,55,53,53,62,56];
+const CX=Array.from({length:20},(_,i)=>i+1),CY=[37,49,58,64,69,72,74,76,77,78,78,79,79,79,80,80,80,80,80,80];
+const SC=[{x:SX,y:SY,xl:'1인당 도서관 예산(만 원)',yl:'성인 독서율(%)'},{x:SX.slice(0,19).concat(24),y:SY.slice(0,19).concat(38),xl:'1인당 도서관 예산(만 원)',yl:'성인 독서율(%)',hi:19},{x:CX,y:CY,xl:'캠페인 문자 받은 횟수',yl:'정책 인지도(%)'}];let sci=0;
+$$('[data-s]').forEach(b=>b.addEventListener('click',()=>{sci=+b.dataset.s;$$('[data-s]').forEach(x=>x.setAttribute('aria-pressed',x===b));drawSc()}));
+function scatter(s,d,hi){const W=sw(s),H=Math.min(300,W*.8),L=44,R=W-14,T=14,Bm=H-46,x0=Math.min(...d.x),x1=Math.max(...d.x),y0=Math.min(...d.y)-3,y1=Math.max(...d.y)+3,X=v=>L+(v-x0)/(x1-x0)*(R-L),Y=v=>Bm-(v-y0)/(y1-y0)*(Bm-T);
+ let h=`<line x1="${L}" x2="${R}" y1="${Bm}" y2="${Bm}" stroke="var(--line)" stroke-width="2"/><line x1="${L}" x2="${L}" y1="${T}" y2="${Bm}" stroke="var(--line)" stroke-width="2"/><text x="${(L+R)/2}" y="${H-8}" font-size="14" text-anchor="middle" fill="var(--sub)">${d.xl}</text><text x="${L-6}" y="${T+4}" font-size="14" text-anchor="end" fill="var(--sub)">${Math.round(y1)}</text><text x="${L-6}" y="${Bm}" font-size="14" text-anchor="end" fill="var(--sub)">${Math.round(y0)}</text><text x="${L}" y="${Bm+18}" font-size="14" text-anchor="middle" fill="var(--sub)">${x0}</text><text x="${R}" y="${Bm+18}" font-size="14" text-anchor="middle" fill="var(--sub)">${x1}</text>`;
+ d.x.forEach((v,i)=>{h+=i===hi?`<rect x="${X(v)-8}" y="${Y(d.y[i])-8}" width="16" height="16" fill="var(--t2)" stroke="var(--ink)" stroke-width="1.5"/>`:`<circle cx="${X(v)}" cy="${Y(d.y[i])}" r="6" fill="var(--t)" opacity=".85"/>`});
+ if(d.yl)h+=`<text class="halo" x="${L+6}" y="${T+14}" font-size="14" fill="var(--sub)">↑ ${d.yl}</text>`;
+ s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.innerHTML=h}
+function drawSc(){const d=SC[sci];scatter($('#sc'),d,d.hi);$('#scs').innerHTML=`<div class="stat"><span>피어슨 r (값으로)</span><b style="color:var(--t);font-size:34px">${fmt(pearson(d.x,d.y))}</b></div><div class="stat"><span>스피어먼 ρ (등수로)</span><b style="color:var(--t);font-size:34px">${fmt(spearman(d.x,d.y))}</b></div>`}
+watch($('#sc'),drawSc);
+
+const OP=['카이제곱 적합도 검정','카이제곱 독립성 검정','피셔 정확검정','맥니마 검정','피어슨 상관','스피어먼 상관','회귀'];
+cases($('#cs'),[
+ {q:'한 해 동안 들어온 민원 600건이 요일별로 고르게 들어왔는지(평일 다섯 요일 각 120건 기대) 보고 싶다.',a:'카이제곱 적합도 검정',exp:'이름표(요일) 한 종류의 개수를 기대 비율과 비교합니다.'},
+ {q:'성인 1,200명의 거주 지역(수도권·비수도권)과 정책 찬반이 관련 있는지 본다.',a:'카이제곱 독립성 검정',exp:'이름표 둘, 서로 다른 사람, 칸이 넉넉합니다.'},
+ {q:'작은 섬마을 학교 14곳의 급식 방식(직영·위탁)과 학부모 만족 여부를 표로 만들었더니 2곳, 3곳인 칸이 있다.',a:'피셔 정확검정',exp:'이름표 둘이지만 칸이 작아 곡선 어림이 거칩니다. 직접 셉니다.'},
+ {q:'같은 직원 150명이 보고서 작성 교육을 받기 전과 후에 "기한 안에 제출했나(예/아니오)"를 기록했다.',a:'맥니마 검정',exp:'같은 사람의 전후 예/아니오입니다. 바뀐 사람만 봅니다.'},
+ {q:'시군구 50곳의 노인 인구 비율과 지난 선거 투표율이 함께 움직이는지 본다. 점구름은 길쭉한 타원 모양이고 튀는 곳이 없다.',a:'피어슨 상관',exp:'숫자 둘의 관계, 세기를 묻고, 신호가 없습니다.'},
+ {q:'대학 30곳의 언론사 평판 순위와 졸업생 취업률 순위가 비슷한지 본다.',a:'스피어먼 상관',exp:'두 자료가 처음부터 등수입니다.'},
+ {q:'지역 축제 30곳의 홍보 예산으로 방문객 수를 예측하는 식을 만들고 싶다.',a:'회귀',exp:'세기가 아니라 "예산이 늘면 방문객이 얼마나"를 예측하려 합니다.'}],OP,$('#csc'));
+
+const UY=[11,24,29,47,52,64,70,69,77,79,83,75,77,67,63,53,51,37,29,10],UX=Array.from({length:20},(_,i)=>i+1);
+let usvg='';{const W=300,H=150,X=v=>20+(v-1)/19*270,Y=v=>130-(v-8)/80*115;usvg=`<svg viewBox="0 0 ${W} ${H}" style="max-width:320px;margin:10px 0" role="img" aria-label="뒤집힌 U자 점구름"><line x1="16" x2="296" y1="134" y2="134" stroke="var(--line)" stroke-width="2"/>${UX.map((v,i)=>`<circle cx="${X(v)}" cy="${Y(UY[i])}" r="5" fill="var(--t)"/>`).join('')}<text x="156" y="149" font-size="13" text-anchor="middle" fill="var(--sub)">과제 난이도 단계 →</text><text x="20" y="14" font-size="13" fill="var(--sub)">↑ 몰입 점수</text></svg>`}
+myths($('#my'),[
+ {claim:'두 집단의 비율을 비교할 때는 카이제곱이 아니라 따로 "비율 z검정"을 써야 정확하다.',exp:'둘은 같은 검정의 다른 얼굴입니다. 카이제곱 ② 편의 서류 전형 표(30% 대 20%)로 비율 z검정을 하면 z ≈ 2.23이고, 이를 제곱하면 4.99로 카이제곱 값과 똑같습니다. 우연이라면 1,000번 중 약 26번이라는 답도 같습니다. 네 칸 표에서는 어느 쪽을 써도 됩니다.'},
+ {claim:'피셔 "정확"검정이니까, 거짓 경보도 정확히 5%로 맞춰진다.',exp:'"정확"은 곡선으로 어림하지 않고 직접 센다는 뜻입니다. 3단계처럼 도서관 10곳씩, 효과가 정말 없는 세계를 2만 번 돌려 보면, 피셔 검정의 거짓 경보는 1,000번 중 약 13번으로 5%보다 훨씬 적습니다. 조심스러운 쪽으로 기울어서, 그만큼 진짜 차이도 덜 잡습니다. 칸이 넉넉하면 두 검정이 거의 같아서, 서류 전형 표에서는 카이제곱 약 26번, 피셔 약 27번입니다.'},
+ {claim:'스피어먼 상관이 0에 가까우면, 두 숫자는 관계가 없다.',exp:'스피어먼은 "한 방향으로 움직이는 정도"만 잽니다. 과제가 너무 쉬우면 지루하고 너무 어려우면 포기해서, 중간 난이도에서 몰입이 가장 높은 뒤집힌 U자 관계를 보세요. 관계가 이렇게 뚜렷한데도 r = 0.05, ρ = 0.03입니다. 숫자 하나로 판정하기 전에 5단계처럼 점구름부터 그려 봅니다.'+usvg}]);
+
+}</script>
+</body></html>
