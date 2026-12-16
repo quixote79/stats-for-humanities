@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>문과를 위한 확률·통계 — 목차</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme: light dark;
+  --bg: light-dark(#ffffff,#121419);
+  --ink: light-dark(#171a22,#eef0f5);
+  --sub: light-dark(#5b6273,#a5acbc);
+  --line: light-dark(#dfe2ea,#2c313e);
+  --card: light-dark(#ffffff,#1a1d25);
+  --c: light-dark(#2f4fd8,#7d93ff);
+  --band: light-dark(#2f4fd8,#26389c);
+  --tint: light-dark(rgb(47 79 216 / 6%), rgb(125 147 255 / 8%));
+  --hl: #ffd54a;
+}
+:root[data-theme="light"]{color-scheme:light}
+:root[data-theme="dark"]{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans KR",system-ui,sans-serif;font-size:17px;line-height:1.7;word-break:keep-all}
+.wrap{max-width:1120px;margin:0 auto;padding:0 18px}
+header{background:var(--band);color:#fff;padding:60px 0}
+header .kicker{font-size:15px;font-weight:700;opacity:.9;margin:0 0 8px}
+header h1{font-size:clamp(34px,5.4vw,54px);font-weight:900;line-height:1.2;margin:0 0 16px}
+header p{max-width:64ch;margin:0;font-size:17px}
+.map{display:block;margin-top:28px;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:20px;padding:20px 22px;text-decoration:none;max-width:560px}
+.map b{display:block;font-size:22px;font-weight:900;color:var(--c)}
+.map span{color:var(--sub);font-size:15px}
+section{padding:60px 0}
+section:nth-of-type(even){background:var(--tint)}
+h2{font-size:clamp(27px,4.6vw,40px);font-weight:900;line-height:1.2;margin:0 0 6px}
+.step{color:var(--c);font-size:15px;font-weight:700;margin:0 0 6px}
+.lead{color:var(--sub);margin:0 0 24px;max-width:64ch}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+li a{display:flex;gap:14px;align-items:flex-start;min-height:44px;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px 18px;color:var(--ink);text-decoration:none;height:100%}
+li a:hover{border-color:var(--c)}
+.no{flex:none;font-weight:900;font-size:22px;color:var(--c);min-width:2ch;line-height:1.3}
+.t{font-weight:700;display:block;line-height:1.45}
+.s{color:var(--sub);font-size:15px;display:block;margin-top:2px}
+a:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+footer{border-top:2px solid var(--line);padding:28px 0 40px;color:var(--sub);font-size:14px}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <p class="kicker">문과를 위한 확률·통계 · 목차</p>
+    <h1>수식 없이, 직접 돌려 보며 배우는 확률·통계</h1>
+    <p>뉴스, 여론조사, 법정, 역사에서 꺼낸 질문 하나로 시작해 개념 하나를 익히는 인터랙티브 페이지 24편입니다. 휴대폰에서 손가락으로 조작할 수 있고, 한 편에 15~30분쯤 걸립니다.</p>
+    <a class="map" href="24-which-test-4.html"><b>처음이라면: 시리즈 지도</b><span>어떤 질문에 어떤 편이 답하는지 한눈에 보고 골라 읽기</span></a>
+  </div>
+</header>
+
+<main>
+<section><div class="wrap">
+  <p class="step">1부</p>
+  <h2>확률과 분포</h2>
+  <p class="lead">"평소"가 어떤 모양인지 그려 보고, 드문 일이 얼마나 드문지 재는 법.</p>
+  <ol>
+    <li><a href="01-bayes.html"><span class="no">1</span><span><span class="t">베이즈 정리</span><span class="s">판정은 얼마나 믿을 만할까</span></span></a></li>
+    <li><a href="02-probability-distribution.html"><span class="no">2</span><span><span class="t">확률분포</span><span class="s">평소란 어떤 모양일까</span></span></a></li>
+    <li><a href="03-bernoulli.html"><span class="no">3</span><span><span class="t">베르누이 분포</span><span class="s">투표했을까, 안 했을까</span></span></a></li>
+    <li><a href="04-binomial.html"><span class="no">4</span><span><span class="t">이항분포</span><span class="s">배심원 12명 중 여성 1명, 우연일까</span></span></a></li>
+    <li><a href="05-poisson.html"><span class="no">5</span><span><span class="t">포아송분포</span><span class="s">사고가 몰린 교차로, 우연일까</span></span></a></li>
+    <li><a href="06-exponential.html"><span class="no">6</span><span><span class="t">지수분포</span><span class="s">100년 빈도 홍수, 이제 한동안은 괜찮을까</span></span></a></li>
+    <li><a href="07-normal-1.html"><span class="no">7</span><span><span class="t">정규분포 ①</span><span class="s">종 모양 읽기</span></span></a></li>
+    <li><a href="08-normal-2.html"><span class="no">8</span><span><span class="t">정규분포 ②</span><span class="s">왜 어디에나 종 모양일까</span></span></a></li>
+  </ol>
+</div></section>
+
+<section><div class="wrap">
+  <p class="step">2부</p>
+  <h2>추정과 검정의 틀</h2>
+  <p class="lead">표본 하나로 전체를 말하는 법, 그리고 "우연이라면 얼마나 드문가"로 판정하는 법.</p>
+  <ol>
+    <li><a href="09-confidence-interval.html"><span class="no">9</span><span><span class="t">신뢰구간</span><span class="s">95%는 무엇의 95%일까</span></span></a></li>
+    <li><a href="10-t-distribution.html"><span class="no">10</span><span><span class="t">t분포</span><span class="s">일곱 구로 평균 키를 말하려면</span></span></a></li>
+    <li><a href="11-hypothesis-test-1.html"><span class="no">11</span><span><span class="t">가설검정 ①</span><span class="s">우연이라면 얼마나 드문가</span></span></a></li>
+    <li><a href="12-hypothesis-test-2.html"><span class="no">12</span><span><span class="t">가설검정 ②</span><span class="s">판정은 틀릴 수 있다</span></span></a></li>
+    <li><a href="13-regression-to-the-mean.html"><span class="no">13</span><span><span class="t">평균으로의 회귀 <small>(쉬어 가기)</small></span><span class="s">올랐다고 효과일까</span></span></a></li>
+  </ol>
+</div></section>
+
+<section><div class="wrap">
+  <p class="step">3부</p>
+  <h2>여러 가지 검정</h2>
+  <p class="lead">같은 틀에 자만 바꿔 끼우는 검정들과, 두 가지가 함께 움직이는 정도.</p>
+  <ol>
+    <li><a href="14-t-test.html"><span class="no">14</span><span><span class="t">t검정</span><span class="s">두 반의 차이는 우연일까</span></span></a></li>
+    <li><a href="15-chi-square-1.html"><span class="no">15</span><span><span class="t">카이제곱 ①</span><span class="s">어긋남을 한 숫자로</span></span></a></li>
+    <li><a href="16-chi-square-2.html"><span class="no">16</span><span><span class="t">카이제곱 ②</span><span class="s">두 가지는 관련이 있을까</span></span></a></li>
+    <li><a href="17-f-distribution-1.html"><span class="no">17</span><span><span class="t">F분포 ①</span><span class="s">흩어짐은 나눗셈으로 비교한다</span></span></a></li>
+    <li><a href="18-f-distribution-2.html"><span class="no">18</span><span><span class="t">F분포 ②</span><span class="s">평균 여럿을 한 번에 비교하다</span></span></a></li>
+    <li><a href="19-correlation-regression-1.html"><span class="no">19</span><span><span class="t">상관·회귀 ①</span><span class="s">함께 움직이는 정도</span></span></a></li>
+    <li><a href="20-correlation-regression-2.html"><span class="no">20</span><span><span class="t">상관·회귀 ②</span><span class="s">선 하나로 예측하기</span></span></a></li>
+  </ol>
+</div></section>
+
+<section><div class="wrap">
+  <p class="step">4부</p>
+  <h2>어떤 검정을 쓸까</h2>
+  <p class="lead">내 질문과 자료에 맞는 검정을 고르는 지도.</p>
+  <ol>
+    <li><a href="21-which-test-1.html"><span class="no">21</span><span><span class="t">어떤 검정을 쓸까 ①</span><span class="s">두 집단을 비교할 때</span></span></a></li>
+    <li><a href="22-which-test-2.html"><span class="no">22</span><span><span class="t">어떤 검정을 쓸까 ②</span><span class="s">셋 이상을 비교할 때</span></span></a></li>
+    <li><a href="23-which-test-3.html"><span class="no">23</span><span><span class="t">어떤 검정을 쓸까 ③</span><span class="s">범주와 관계를 물을 때</span></span></a></li>
+    <li><a href="24-which-test-4.html"><span class="no">24</span><span><span class="t">어떤 검정을 쓸까 ④</span><span class="s">시리즈 지도</span></span></a></li>
+  </ol>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  문과를 위한 확률·통계 · 본문의 숫자는 설명용 가상 수치이며, 실제 통계를 쓴 곳에는 각 페이지에 출처를 붙였습니다.
+</div></footer>
+</body>
+</html>

@@ -132,7 +132,7 @@ footer{border-top:2px solid var(--line);padding:30px 0 50px;color:var(--sub);fon
 <div class="fig"><svg id="rksvg" role="img" aria-label="통근 시간 점 그림과 등수 줄"></svg><div class="legend"><span><i style="background:var(--t2)"></i>가 동네(동그라미)</span><span><i style="background:var(--t);border-radius:2px"></i>나 동네(네모)</span></div></div>
 <div class="stats" id="rkst"></div>
 <div class="txt" style="margin-top:18px"><p>150분 한 명이 들어오자 나 동네 평균은 크게 뛰는데, t검정의 판정은 오히려 약해집니다. 튀는 값이 평균의 차이보다 '자'(흩어짐)를 더 크게 늘리기 때문입니다. 반면 등수 줄은 꿈쩍도 하지 않습니다. 52분이든 150분이든 꼴찌는 꼴찌니까요.</p>
-<p>이렇게 <mark>값을 등수로 바꾼 뒤 같은 질문을 하는 검정</mark>을 비모수 검정이라고 합니다. 등수로 바꾼 다음에는 <a href="https://claude.ai/artifact/B4KaEpCh7Hx9KrsYzZpxKY">t검정 편</a>에서 했던 이름표 섞기와 같은 생각으로 판정합니다. 세 검정마다 짝꿍이 하나씩 있습니다.</p></div>
+<p>이렇게 <mark>값을 등수로 바꾼 뒤 같은 질문을 하는 검정</mark>을 비모수 검정이라고 합니다. 등수로 바꾼 다음에는 <a href="14-t-test.html">t검정 편</a>에서 했던 이름표 섞기와 같은 생각으로 판정합니다. 세 검정마다 짝꿍이 하나씩 있습니다.</p></div>
 <div class="scroll"><table class="t stack" style="margin-top:8px"><thead><tr><th>질문</th><th>t검정 (모수)</th><th>짝꿍 (비모수)</th><th>등수를 매기는 곳</th></tr></thead><tbody>
 <tr><td>정해진 숫자와 비교</td><td>한 표본 t검정</td><td>윌콕슨 부호순위 검정</td><td>기준과의 차이에 등수</td></tr>
 <tr><td>다른 사람들과 비교</td><td>독립표본 t검정</td><td>맨-휘트니 U 검정 (윌콕슨 순위합)</td><td>두 묶음을 한 줄로 세워 등수</td></tr>
@@ -143,7 +143,7 @@ footer{border-top:2px solid var(--line);padding:30px 0 50px;color:var(--sub);fon
 <section id="s4" class="alt" data-nav="4 갈아타는 신호"><div class="wrap">
 <p class="stepno">4단계 · 갈아타는 신호</p>
 <h2>언제 짝꿍으로 갈아탈까</h2>
-<div class="txt"><p>t검정은 "평균이 종 모양으로 흔들린다"는 전제 위에 서 있습니다. 사람이 아주 많으면 <a href="https://claude.ai/artifact/JTVvnhnscvTT4RHA8qtB69">정규분포 ② 편</a>의 이유로 대개 이 전제가 맞습니다. 하지만 사람이 적은데 아래 신호가 보이면 짝꿍을 먼저 떠올리세요.</p></div>
+<div class="txt"><p>t검정은 "평균이 종 모양으로 흔들린다"는 전제 위에 서 있습니다. 사람이 아주 많으면 <a href="08-normal-2.html">정규분포 ② 편</a>의 이유로 대개 이 전제가 맞습니다. 하지만 사람이 적은데 아래 신호가 보이면 짝꿍을 먼저 떠올리세요.</p></div>
 <div class="grid3" id="signals" style="margin:14px 0 26px"></div>
 <div class="txt"><p>정말 그럴까요? 두 세계에서 10명씩 두 묶음을 1,000번 뽑아, 진짜 차이를 두 검정이 몇 번 잡는지 세 봅니다. 두 세계 모두 진짜로 차이가 있는 세계입니다.</p></div>
 <div class="row"><button type="button" class="chip" data-w="n" aria-pressed="true">종 모양 세계</button><button type="button" class="chip" data-w="l" aria-pressed="false">꼬리 긴 세계</button><button type="button" class="btn" id="simgo">1,000번 돌려 보기</button></div>
@@ -183,9 +183,9 @@ footer{border-top:2px solid var(--line);padding:30px 0 50px;color:var(--sub);fon
 </tbody></table></div>
 </div>
 <div class="grid3" style="margin-top:26px">
-<div class="real link"><p class="tag">다른 편과 잇기 · <a href="https://claude.ai/artifact/B4KaEpCh7Hx9KrsYzZpxKY">t검정 편</a></p><h3>이름표 섞기를 등수로</h3><p>t검정 편에서는 토론식·강의식 두 반의 이름표를 섞어, "반이 아무 상관 없는 세계"에서 차이가 얼마나 흔한지 봤습니다. 맨-휘트니 U 검정은 같은 일을 점수 대신 등수로 합니다. 등수는 1부터 16까지 늘 같은 숫자라서, 섞었을 때 나올 수 있는 결과를 미리 다 세어 둘 수 있습니다.</p></div>
+<div class="real link"><p class="tag">다른 편과 잇기 · <a href="14-t-test.html">t검정 편</a></p><h3>이름표 섞기를 등수로</h3><p>t검정 편에서는 토론식·강의식 두 반의 이름표를 섞어, "반이 아무 상관 없는 세계"에서 차이가 얼마나 흔한지 봤습니다. 맨-휘트니 U 검정은 같은 일을 점수 대신 등수로 합니다. 등수는 1부터 16까지 늘 같은 숫자라서, 섞었을 때 나올 수 있는 결과를 미리 다 세어 둘 수 있습니다.</p></div>
 <div class="real"><p class="tag">이름·역사 카드</p><h3>살충제 실험실에서 나온 등수 검정</h3><p>화학자 프랭크 윌콕슨은 살충제 실험 자료를 빨리 판정할 방법이 필요했습니다. 1945년 그는 네 쪽짜리 짧은 논문에서, 짝이 없는 두 묶음과 짝지은 쌍을 각각 등수로 비교하는 두 방법을 내놓았습니다. 오늘날의 순위합 검정과 부호순위 검정입니다. 2년 뒤 맨과 휘트니가 같은 생각을 따로 정리해, 짝이 없는 쪽에는 두 이름이 함께 붙었습니다.</p><p class="small">출처: Wilcoxon, F. (1945). Individual Comparisons by Ranking Methods. <i>Biometrics Bulletin</i>, 1(6), 80–83. / Mann, H. B. &amp; Whitney, D. R. (1947). <i>Annals of Mathematical Statistics</i>, 18(1), 50–60.</p></div>
-<div class="real"><p class="tag">다음 편</p><h3>② 셋 이상을 비교할 때</h3><p>묶음이 셋이 되면 갈림길이 하나 늘어납니다. 일원·반복측정·이원 분산분석, 그리고 짝꿍인 크루스칼-월리스와 프리드먼 검정을 고르는 법을 봅니다.</p><p><a href="https://claude.ai/artifact/UJEuknPwqPBnmtEXPnJyXC">22. 어떤 검정을 쓸까 ② 보러 가기 →</a></p></div>
+<div class="real"><p class="tag">다음 편</p><h3>② 셋 이상을 비교할 때</h3><p>묶음이 셋이 되면 갈림길이 하나 늘어납니다. 일원·반복측정·이원 분산분석, 그리고 짝꿍인 크루스칼-월리스와 프리드먼 검정을 고르는 법을 봅니다.</p><p><a href="22-which-test-2.html">22. 어떤 검정을 쓸까 ② 보러 가기 →</a></p></div>
 </div>
 </div></section>
 
@@ -283,9 +283,9 @@ $$('table.stack').forEach(t=>{const hs=$$('thead th',t).map(h=>h.textContent);$$
 quiz($('#pred'),{q:'수강생 10명이 강좌 첫날과 마지막 날 같은 글쓰기 시험을 봤습니다. "점수가 올랐다"고 말해도 되는지 보려면 어떤 검정을 써야 할까요?',opts:['독립표본 t검정 — 첫날 묶음과 마지막 날 묶음을 비교','대응표본 t검정 — 한 사람씩 전후 차이를 본다','한 표본 t검정 — 마지막 날 평균을 60점과 비교'],ans:1,exp:'같은 10명을 두 번 잰 자료라서, 사람마다 "얼마나 올랐나"를 먼저 구해 봅니다. 왜 그래야 하는지는 1단계 그림에서, 독립표본으로 하면 무슨 일이 생기는지는 6단계에서 봅니다.'});
 
 const pre=[48,55,62,41,70,58,52,66,45,59],dif=[8,6,5,9,4,7,3,6,8,7],post=pre.map((v,i)=>v+dif[i]),wait=[50,57,63,44,68,54,49,61,58,47];
-const V={a:{b:'정해진 기준과 비교',t:'한 표본 t검정',q:'수강생의 마지막 날 평균(61.9점)이 성인 평균 60점(가상)보다 높은가?',d:'비교 상대가 사람이 아니라 숫자 하나입니다. 그 숫자는 흔들리지 않으니, 흔들리는 쪽은 수강생 평균 하나뿐입니다.',l:'<a href="https://claude.ai/artifact/59JQXqi5BwbBx8zxwzwDcS">t분포 편</a>의 "흔들리는 자"를 씁니다.'},
-b:{b:'다른 사람들과 비교',t:'독립표본 t검정',q:'수강생(61.9점)이 대기자(55.1점)보다 잘 썼나?',d:'서로 다른 20명입니다. 짝이 없으니 두 묶음의 평균이 각자 흔들리고, 차이는 그 두 흔들림을 모두 떠안습니다.',l:'<a href="https://claude.ai/artifact/B4KaEpCh7Hx9KrsYzZpxKY">t검정 편</a>의 기본형입니다.'},
-c:{b:'같은 사람의 전후 비교',t:'대응표본 t검정',q:'수강생 한 사람 한 사람이 첫날보다 나아졌나?',d:'같은 사람을 이은 선을 보세요. 사람마다 출발점은 41점부터 70점까지 제각각이지만, 선은 모두 오른쪽으로 기웁니다. 사람 차이를 빼고 "올라간 폭"만 보면 신호가 또렷해집니다.',l:'<a href="https://claude.ai/artifact/B4KaEpCh7Hx9KrsYzZpxKY">t검정 편</a> 7단계 "같은 사람을 두 번 재면"과 같은 생각입니다.'}};
+const V={a:{b:'정해진 기준과 비교',t:'한 표본 t검정',q:'수강생의 마지막 날 평균(61.9점)이 성인 평균 60점(가상)보다 높은가?',d:'비교 상대가 사람이 아니라 숫자 하나입니다. 그 숫자는 흔들리지 않으니, 흔들리는 쪽은 수강생 평균 하나뿐입니다.',l:'<a href="10-t-distribution.html">t분포 편</a>의 "흔들리는 자"를 씁니다.'},
+b:{b:'다른 사람들과 비교',t:'독립표본 t검정',q:'수강생(61.9점)이 대기자(55.1점)보다 잘 썼나?',d:'서로 다른 20명입니다. 짝이 없으니 두 묶음의 평균이 각자 흔들리고, 차이는 그 두 흔들림을 모두 떠안습니다.',l:'<a href="14-t-test.html">t검정 편</a>의 기본형입니다.'},
+c:{b:'같은 사람의 전후 비교',t:'대응표본 t검정',q:'수강생 한 사람 한 사람이 첫날보다 나아졌나?',d:'같은 사람을 이은 선을 보세요. 사람마다 출발점은 41점부터 70점까지 제각각이지만, 선은 모두 오른쪽으로 기웁니다. 사람 차이를 빼고 "올라간 폭"만 보면 신호가 또렷해집니다.',l:'<a href="14-t-test.html">t검정 편</a> 7단계 "같은 사람을 두 번 재면"과 같은 생각입니다.'}};
 let view='a';
 $('#q3b').innerHTML=Object.entries(V).map(([k,v])=>`<button type="button" class="chip" data-v="${k}" aria-pressed="${k==='a'}">${v.b}</button>`).join('');
 $$('#q3b .chip').forEach(b=>b.addEventListener('click',()=>{view=b.dataset.v;$$('#q3b .chip').forEach(x=>x.setAttribute('aria-pressed',x===b));drawQ3()}));
@@ -349,7 +349,7 @@ cases($('#cs'),[
 myths($('#my'),[
  {claim:'같은 사람의 전후 자료라도 독립표본 t검정으로 계산하면 결과는 비슷하다.',exp:'1단계의 이은 선 그림처럼 사람마다 출발점이 제각각이면, 독립표본은 그 사람 차이를 모두 잡음으로 떠안습니다. 10명을 두 번 재고 진짜로 5점씩 오른 세계(사람 차이 표준편차 12점, 그날의 흔들림 4점)를 2만 번 돌려 1,000번으로 환산하면, 대응표본은 약 710번 잡고 독립표본은 약 16번만 잡습니다.'},
  {claim:'비모수 검정은 조건이 덜 필요하니, 늘 비모수를 쓰는 편이 안전하다.',exp:'4단계 종 모양 세계를 다시 보세요. 신호가 없으면 t검정이 약 720번, 맨-휘트니가 약 670번으로 t검정이 진짜 차이를 더 잘 잡습니다. 값을 등수로 바꾸면 "얼마나 차이 나는지"라는 정보를 조금 버리기 때문입니다. 비모수에도 "서로 따로 뽑힌 자료"라는 조건은 그대로 있습니다.'},
- {claim:'t검정과 맨-휘트니를 둘 다 돌려 보고, 유의하게 나온 쪽을 보고하면 된다.',exp:'두 묶음이 정말 똑같은 세계(종 모양, 10명씩)에서 2만 번 돌려 1,000번으로 환산해 보면, 한 가지만 미리 정해 쓰면 거짓 경보가 약 50번(t검정 약 51번, 맨-휘트니 약 45번)입니다. 둘 중 작은 쪽을 고르면 약 57번으로 늘어납니다. 고를 길이 많을수록 더 늘어납니다. <a href="https://claude.ai/artifact/AFbSj6ZUbQPXcJ89nhsfVu">가설검정 ② 편</a>의 "여러 번 검정"과 같은 문제입니다.'}]);
+ {claim:'t검정과 맨-휘트니를 둘 다 돌려 보고, 유의하게 나온 쪽을 보고하면 된다.',exp:'두 묶음이 정말 똑같은 세계(종 모양, 10명씩)에서 2만 번 돌려 1,000번으로 환산해 보면, 한 가지만 미리 정해 쓰면 거짓 경보가 약 50번(t검정 약 51번, 맨-휘트니 약 45번)입니다. 둘 중 작은 쪽을 고르면 약 57번으로 늘어납니다. 고를 길이 많을수록 더 늘어납니다. <a href="12-hypothesis-test-2.html">가설검정 ② 편</a>의 "여러 번 검정"과 같은 문제입니다.'}]);
 
 }</script>
 </body></html>
