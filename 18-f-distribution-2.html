@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>18. F분포 ② — 평균 여럿을 한 번에 비교하다</title>
-<meta name="claude:search" content="세 집단 이상의 평균을 한 번에 비교하는 분산분석(일원 분산분석, ANOVA)과 F검정을 문과 성인 눈높이로 풀어 주는 인터랙티브 학습 페이지입니다. 사무실·재택·혼합 근무 직원 10명씩의 만족도 평균 58·64·70점을 두고, 이름표를 섞어 우연인 세계를 쌓고, 집단 사이 흩어짐과 집단 안 흩어짐을 정사각형 넓이로 비교해 F값을 만들고, 오른쪽 꼬리로 p값을 읽습니다. 평균 간격·흩어짐 슬라이더, 인원 칩, 사후 비교 막대, 흔한 오해 카드가 있습니다.">
+<meta name="claude:search" content="세 집단 이상의 평균을 한 번에 비교하는 분산분석(일원 분산분석, ANOVA)과 F검정을 문과 성인 눈높이로 풀어 주는 인터랙티브 학습 페이지입니다. 사무실·재택·혼합 근무 직원 10명씩의 만족도 평균 58·64·70점을 두고, 이름표를 섞어 우연인 세계를 쌓고, 집단 사이 흩어짐과 집단 안 흩어짐을 정사각형 넓이로 비교해 F값을 만들고, 오른쪽 꼬리로 p값을 읽습니다. 평균 간격·흩어짐 슬라이더, 인원 칩, 사후 비교 막대, 흔한 오해 카드, 이원 분산분석과 크루스칼-월리스로 넓히는 안내가 있습니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -435,6 +435,7 @@ footer{border-top:2px solid var(--line);padding:28px 0 40px;font-size:14px;color
         <li>평균이 벌어지면 F는 커지기만 하니 <b>오른쪽 꼬리만</b> 셉니다. 58·64·70점은 F 3.6, 1,000번 중 약 41번이라 5% 기준으로 기각해요.</li>
         <li>F는 "적어도 한 곳은 다르다"까지만 말합니다. 어디가 다른지는 기준을 엄격하게 한 사후 비교로 따로 봐요.</li>
         <li>유의하지 않음은 "같다"가 아니고, 유의함은 "크다"가 아닙니다. 두 집단이면 F는 t값의 제곱이라, 분산분석은 <mark>t검정을 여러 집단으로 넓힌 것</mark>이에요.</li>
+        <li>기준이 둘이면(예: 근무 방식 × 연령대) <b>이원 분산분석</b>, 점수가 한쪽으로 치우치거나 튀는 값이 있으면 점수를 등수로 바꿔 같은 질문을 하는 <b>크루스칼-월리스 검정</b>을 씁니다. 어느 쪽으로 갈지 고르는 법은 <a href="22-which-test-2.html">어떤 검정을 쓸까 ② 편</a>에 있어요.</li>
       </ol>
     </div>
     <div class="cases">
