@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>24. 어떤 검정을 쓸까 ④ — 시리즈 지도</title>
-<meta name="claude:search" content="문과를 위한 확률·통계 시리즈 24편, 검정 고르기 지도의 마지막 편이자 시리즈 전체 목차. 세 질문으로 모든 갈래를 따라가는 큰 갈림길, 섞인 케이스 12개 연습, 1~24편 목차 지도가 있는 인터랙티브 학습 페이지.">
+<meta name="claude:search" content="문과를 위한 확률·통계 시리즈 24편, 검정 고르기 지도의 마지막 편이자 시리즈 전체 목차. 세 질문으로 모든 갈래를 따라가는 큰 갈림길, 섞인 케이스 12개 연습, 시리즈 전체 목차 지도가 있는 인터랙티브 학습 페이지.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -127,8 +127,8 @@ footer{border-top:2px solid var(--line);padding:30px 0 50px;color:var(--sub);fon
 
 <section id="s3" data-nav="3 시리즈 지도"><div class="wrap">
 <p class="stepno">3단계 · 시리즈 지도</p>
-<h2>스물네 편, 한 장에</h2>
-<div class="txt"><p>시리즈 전체 목차입니다. 위에서 아래로 읽으면 "확률 → 분포 → 추정 → 판정 → 도구 → 고르기"로 이어집니다. 각 편에는 그 편이 답하는 질문을 한 줄씩 붙였습니다.</p></div>
+<h2>시리즈 전체, 한 장에</h2>
+<div class="txt"><p>시리즈 전체 목차입니다. 위에서 아래로 읽으면 "확률 → 분포 → 추정 → 판정 → 도구 → 고르기 → 계획과 컴퓨터"로 이어지고, 마지막 칸은 다음 시리즈의 예고편입니다. 각 편에는 그 편이 답하는 질문을 한 줄씩 붙였습니다.</p></div>
 <div id="toc"></div>
 </div></section>
 
@@ -151,7 +151,7 @@ footer{border-top:2px solid var(--line);padding:30px 0 50px;color:var(--sub);fon
 <div class="grid3" style="margin-top:22px">
 <div class="real link"><p class="tag">다른 편과 잇기 · <a href="11-hypothesis-test-1.html">가설검정 ① 편</a></p><h3>틀은 하나, 자만 바뀐다</h3><p>가설검정 ① 편에서 "우연인 세계를 먼저 세우고, 어긋남을 한 숫자로 재고, 꼬리의 넓이를 본다"는 틀을 세웠습니다. 이 지도의 모든 도착점이 그 틀을 따릅니다. 바뀌는 것은 어긋남을 재는 자뿐입니다. t검정 편의 두 반은 t = 0.98, F분포 ② 편의 세 근무 방식은 F = 3.6, 카이제곱 ① 편의 끝자리는 카이제곱 11.0이었습니다.</p></div>
 <div class="real"><p class="tag">이름·역사 카드</p><h3>사회과학자를 위한 첫 "고르는 책"</h3><p>심리학자 시드니 시겔이 1956년에 낸 『행동과학을 위한 비모수 통계』는 수학을 전공하지 않은 연구자를 위해 쓴 책입니다. 3장 전체가 "알맞은 검정 고르기"이고, 뒤의 장들은 한 표본, 짝지은 두 표본, 독립인 두 표본처럼 연구 설계의 갈래별로 짜였습니다. 이 지도의 갈림길과 같은 순서입니다.</p><p class="small">출처: Siegel, S. (1956). <i>Nonparametric Statistics for the Behavioral Sciences</i>. McGraw-Hill. (1988년 2판은 Castellan 공저)</p></div>
-<div class="real"><p class="tag">시리즈를 마치며</p><h3>다시 1편으로</h3><p>지도가 생겼으니, 낯선 편을 골라 다시 읽으면 "이 도구가 지도의 어디에 있는지"가 보일 겁니다. 시리즈의 시작은 증거 하나로 생각을 고치는 이야기였습니다.</p><p><a href="01-bayes.html">1. 베이즈 정리로 돌아가기 →</a></p></div>
+<div class="real"><p class="tag">다음 편</p><h3>25. 몇 명을 조사해야 할까</h3><p>지도가 "어떤 검정을 쓸까"였다면, 다음은 "그 검정을 몇 명으로 할까"입니다. 진짜 효과를 놓치지 않으려면 사람이 얼마나 필요한지, 시작하기 전에 정하는 법을 봅니다.</p><p><a href="25-sample-size.html">25편 보러 가기 →</a></p></div>
 </div>
 </div></section>
 
@@ -248,7 +248,7 @@ $$('table.stack').forEach(t=>{const hs=$$('thead th',t).map(h=>h.textContent);$$
 
 quiz($('#pred'),{q:'두 신문사의 기사 400건씩을 모아, "익명 취재원을 인용했나(예/아니오)"의 비율을 비교하려 합니다. 어떤 검정일까요?',opts:['독립표본 t검정 — 두 신문사를 비교하니까','카이제곱 독립성 검정 — 신문사 × 인용 여부','맨-휘트니 U 검정 — 비모수라 안전하니까'],ans:1,exp:'첫 질문 "무엇을 쟀나?"에서 갈립니다. 잰 것은 점수가 아니라 예/아니오 이름표이고, 이름표 둘(신문사, 인용 여부)의 관련을 묻습니다. "두 묶음 비교"라는 말에 끌려 t검정으로 가기 쉽습니다.'});
 
-const LK={1:'01-bayes.html',2:'02-probability-distribution.html',3:'03-bernoulli.html',4:'04-binomial.html',5:'05-poisson.html',6:'06-exponential.html',7:'07-normal-1.html',8:'08-normal-2.html',9:'09-confidence-interval.html',10:'10-t-distribution.html',11:'11-hypothesis-test-1.html',12:'12-hypothesis-test-2.html',13:'13-regression-to-the-mean.html',14:'14-t-test.html',15:'15-chi-square-1.html',16:'16-chi-square-2.html',17:'17-f-distribution-1.html',18:'18-f-distribution-2.html',19:'19-correlation-regression-1.html',20:'20-correlation-regression-2.html',21:'21-which-test-1.html',22:'22-which-test-2.html',23:'23-which-test-3.html'};
+const LK={1:'01-bayes.html',2:'02-probability-distribution.html',3:'03-bernoulli.html',4:'04-binomial.html',5:'05-poisson.html',6:'06-exponential.html',7:'07-normal-1.html',8:'08-normal-2.html',9:'09-confidence-interval.html',10:'10-t-distribution.html',11:'11-hypothesis-test-1.html',12:'12-hypothesis-test-2.html',13:'13-regression-to-the-mean.html',14:'14-t-test.html',15:'15-chi-square-1.html',16:'16-chi-square-2.html',17:'17-f-distribution-1.html',18:'18-f-distribution-2.html',19:'19-correlation-regression-1.html',20:'20-correlation-regression-2.html',21:'21-which-test-1.html',22:'22-which-test-2.html',23:'23-which-test-3.html',25:'25-sample-size.html',26:'26-permutation-bootstrap.html',90:'causal-inference-preview.html'};
 const ln=(n,t)=>`<a href="${LK[n]}">${t}</a>`;
 tree($('#tr'),{
  s:{q:'무엇을 쟀나요?',opts:[['숫자(점수·시간·금액, 등수 포함)','num'],['이름표(지지 후보·합격 여부 같은 범주)','cat']]},
@@ -300,8 +300,9 @@ const TOC=[['확률의 기초',[[1,'베이즈 정리','증거 하나로 생각�
  ['추정',[[9,'신뢰구간','조사 결과 43%를 얼마나 믿을까?'],[10,'t분포','사람이 적으면 그물을 어떻게 고칠까?']]],
  ['판정의 틀',[[11,'가설검정 ①','우연이라면 얼마나 드문가?'],[12,'가설검정 ②','판정은 얼마나 자주 틀릴까?'],[13,'평균으로의 회귀','꼴찌 학교가 오른 건 정책 덕일까?']]],
  ['검정 도구',[[14,'t검정','두 반의 평균 차이는 진짜일까?'],[15,'카이제곱 ①','끝자리 숫자가 너무 고르지 않다면?'],[16,'카이제곱 ②','성별과 합격은 관련이 있을까?'],[17,'F분포 ①','판결이 덜 들쭉날쭉해졌을까?'],[18,'F분포 ②','평균 셋을 한 번에 비교하려면?'],[19,'상관·회귀 ①','두 숫자는 얼마나 함께 움직일까?'],[20,'상관·회귀 ②','선 하나로 얼마나 예측할까?']]],
- ['검정 고르기',[[21,'어떤 검정을 쓸까 ①','묶음 둘의 평균'],[22,'어떤 검정을 쓸까 ②','묶음 셋 이상의 평균'],[23,'어떤 검정을 쓸까 ③','이름표와 두 숫자의 관계'],[24,'어떤 검정을 쓸까 ④','지금 보는 이 지도']]]];
-$('#toc').innerHTML=TOC.map(g=>`<h3 style="margin:26px 0 10px">${g[0]}</h3><div class="grid3">${g[1].map(e=>`<a class="card" style="display:block;text-decoration:none;color:var(--ink);padding:14px 18px;min-height:44px" href="${e[0]===24?'#s1':LK[e[0]]}"><span class="small" style="font-weight:700">${e[0]}편</span><br><b style="font-size:18px">${e[1]}</b><br><span class="small">${e[2]}</span></a>`).join('')}</div>`).join('');
+ ['검정 고르기',[[21,'어떤 검정을 쓸까 ①','묶음 둘의 평균'],[22,'어떤 검정을 쓸까 ②','묶음 셋 이상의 평균'],[23,'어떤 검정을 쓸까 ③','이름표와 두 숫자의 관계'],[24,'어떤 검정을 쓸까 ④','지금 보는 이 지도']]],
+ ['계획과 컴퓨터',[[25,'몇 명을 조사해야 할까','효과를 놓치지 않으려면 몇 명이 필요할까?'],[26,'컴퓨터로 섞어 보는 통계','공식이 없는 값에도 그물을 던지려면?'],[90,'예고편 · 원인을 말하려면','다음 시리즈: 무엇 때문일까?']]]];
+$('#toc').innerHTML=TOC.map(g=>`<h3 style="margin:26px 0 10px">${g[0]}</h3><div class="grid3">${g[1].map(e=>`<a class="card" style="display:block;text-decoration:none;color:var(--ink);padding:14px 18px;min-height:44px" href="${e[0]===24?'#s1':LK[e[0]]}"><span class="small" style="font-weight:700">${e[0]===90?'예고편':e[0]+'편'}</span><br><b style="font-size:18px">${e[1]}</b><br><span class="small">${e[2]}</span></a>`).join('')}</div>`).join('');
 
 myths($('#my'),[
  {claim:'검정은 자료를 다 모은 뒤, 결과를 보면서 맞는 것을 고르면 된다.',exp:'결과를 보고 고르면 고를 길이 하나 늘 때마다 거짓 경보가 늘어납니다. <a href="21-which-test-1.html">① 편</a>에서 두 묶음이 똑같은 세계를 돌려 보니, 한 가지만 정해 쓰면 1,000번 중 약 50번이던 거짓 경보가 t검정과 맨-휘트니 중 유리한 쪽을 고르면 약 57번이 됐습니다. 이 지도의 세 질문은 자료를 보기 전에 답할 수 있는 질문입니다.'},

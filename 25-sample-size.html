@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>25. 몇 명을 조사해야 할까 — 표본 크기와 검정력</title>
+<meta name="claude:search" content="문과를 위한 확률·통계 시리즈 25편. 여론조사 오차범위로 사람 수를 정하는 법과, 진짜 효과를 놓치지 않으려면 몇 명이 필요한지(검정력)를 다루는 인터랙티브 학습 페이지. 시범 운영 100번 돌려 보기, 겹치는 두 산 그림, 사람 수 계산기, 도중에 들여다보기 모의실험이 있다.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121419);--ink:light-dark(#171a22,#eef0f5);--sub:light-dark(#5b6273,#a5acbc);--line:light-dark(#dfe2ea,#2c313e);--card:light-dark(#ffffff,#1a1d25);--hl:#ffd54a;--ok:light-dark(#2a8a57,#4cc27e);--t:light-dark(#2f4fd8,#7d93ff);--t2:#f0a020;--band:light-dark(#2f4fd8,#26389c);--tint:light-dark(color-mix(in srgb,#2f4fd8 6%,#ffffff),color-mix(in srgb,#7d93ff 8%,#121419));--on:light-dark(#ffffff,#171a22);--grey:light-dark(#b9bfcc,#4a5161)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.7 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.wrap{max-width:1120px;margin:0 auto;padding:0 18px}
+p,li{max-width:64em}.txt p{max-width:38em}
+h1,h2,h3{font-weight:900;line-height:1.2;margin:0 0 .5em}
+h1{font-size:clamp(34px,5.4vw,54px)}h2{font-size:clamp(27px,4.6vw,40px)}h3{font-size:21px;line-height:1.35}
+a{color:var(--t);text-underline-offset:3px}
+small,.small{font-size:14px;color:var(--sub)}
+mark{background:linear-gradient(transparent 60%,var(--hl) 60%);color:inherit;padding:0 1px}
+:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+section{padding:60px 0}section.alt{background:var(--tint)}
+.stepno{color:var(--t);font-size:15px;font-weight:700;margin:0 0 6px}
+.band{background:var(--band);color:#fff;padding:34px 0 44px}
+.band a{color:#fff}
+.hero{display:grid;gap:26px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.hero{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);align-items:start}}
+.series{font-size:15px;font-weight:700;opacity:.92;margin:0 0 12px}
+.prev{font-size:15px;background:rgba(255,255,255,.14);border-radius:12px;padding:8px 12px;margin:0 0 16px}
+.band .lead{font-size:18px}
+.band .card{color:var(--ink)}
+nav.top{border-bottom:2px solid var(--line);background:var(--bg);z-index:20}
+@media(min-width:900px){nav.top{position:sticky;top:0}}
+nav.top .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:8px;padding-bottom:8px}
+nav.top a{flex:none;font-size:15px;font-weight:500;color:var(--sub);text-decoration:none;padding:9px 12px;border-radius:10px;min-height:44px;display:flex;align-items:center}
+nav.top a:hover{color:var(--ink);background:var(--tint)}
+.card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:20px}
+.grid2{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:820px){.grid2{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.grid3{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:760px){.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1040px){.grid3{grid-template-columns:repeat(3,minmax(0,1fr))}}
+button{font:inherit;color:inherit;cursor:pointer}
+.btn,.btn2,.chip{min-height:44px;border-radius:12px;padding:8px 16px;font-size:16px;font-weight:700;border:2px solid var(--ink)}
+.btn{background:var(--ink);color:var(--bg)}
+.btn2,.chip{background:transparent}
+.chip{border-color:var(--line);font-weight:500}
+.chip[aria-pressed=true],.btn2[aria-pressed=true]{background:var(--t);border-color:var(--t);color:var(--on)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.big{font-size:clamp(46px,7vw,56px);font-weight:900;color:var(--t);line-height:1.05}
+.say{border-left:5px solid var(--t);padding:6px 0 6px 16px;margin:18px 0;font-weight:500}
+.opts{display:grid;gap:8px;margin:12px 0}
+.opts button{text-align:left;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--card);padding:10px 14px;font-size:16px;line-height:1.5}
+.opts button.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card))}
+.opts button.no{border-color:var(--t);border-width:3px;background:color-mix(in srgb,var(--t) 10%,var(--card))}
+.opts button:disabled{cursor:default;color:inherit}
+.verdict{font-weight:900}.verdict.ok{color:var(--ok)}.verdict.no{color:var(--t)}
+.exp{margin-top:8px;font-size:16px}
+.q{font-weight:700;margin:0 0 4px}
+svg{display:block;width:100%;height:auto;overflow:visible}
+svg text{font-family:"Noto Sans KR",sans-serif;fill:var(--ink)}
+svg .halo{paint-order:stroke;stroke:var(--card);stroke-width:5px;stroke-linejoin:round}
+.fig{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:14px}
+.stats{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-top:12px}
+.stat{border:2px solid var(--line);border-radius:16px;padding:12px 14px;background:var(--card)}
+.stat b{display:block;font-size:26px;font-weight:900;line-height:1.2}
+.stat span{font-size:14px;color:var(--sub)}
+.tree .path{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.tree .path span{font-size:14px;border:2px solid var(--line);border-radius:999px;padding:4px 10px;color:var(--sub)}
+.leaf{border:3px solid var(--t);border-radius:18px;padding:16px;margin-top:6px}
+.leaf .nm{font-size:24px;font-weight:900;color:var(--t);line-height:1.3}
+.pairtag{display:inline-block;font-size:14px;font-weight:700;border-radius:8px;padding:2px 8px;background:var(--t2);color:#171a22;margin-right:6px}
+.myth .claim{font-weight:700;font-size:18px}
+table.t{border-collapse:collapse;width:100%;font-size:16px}
+table.t th,table.t td{border-bottom:2px solid var(--line);padding:10px 8px;text-align:left;vertical-align:top}
+table.t th{font-size:14px;color:var(--sub)}
+.scroll{overflow-x:auto}
+details.formula{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:6px 20px}
+details.formula summary{font-weight:900;font-size:21px;min-height:44px;display:flex;align-items:center;cursor:pointer}
+.fx{font-size:19px;margin:14px 0 6px;line-height:2}
+.sym{min-height:44px;min-width:44px;border-radius:10px;border:2px solid var(--t);background:transparent;color:var(--t);font-weight:900;font-size:18px;padding:2px 10px;margin:2px}
+.symout{font-size:16px;color:var(--sub);min-height:1.7em}
+.real{border:2px solid var(--line);border-radius:20px;padding:20px;background:var(--card)}
+.real .tag,.link .tag{font-size:14px;font-weight:700;color:var(--t);margin:0 0 6px}
+footer{border-top:2px solid var(--line);padding:30px 0 50px;color:var(--sub);font-size:14px}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:14px;color:var(--sub);margin-top:8px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:4px}
+.score{font-weight:900;color:var(--t)}
+@media(max-width:600px){table.t{font-size:15px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:2px solid var(--line)}table.t.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;font-size:14px;color:var(--sub)}}
+</style></head><body>
+<header class="band"><div class="wrap hero">
+<div>
+<p class="series">문과를 위한 확률·통계 · 25 · 표본 크기와 검정력</p>
+<h1>25. 몇 명을 조사해야 할까 — 표본 크기와 검정력</h1>
+<p class="lead">여론조사는 보통 1,000명쯤 묻고 "오차범위 ±3.1%p"라고 적습니다. 그런데 교육청이 새 <b>독서 토론 수업</b>의 효과를 시범 운영으로 확인하려 한다면, 몇 명을 모아야 할까요? <mark style="color:#171a22">사람 수는 결과를 보고 정하는 게 아니라, 시작하기 전에 정합니다.</mark></p>
+<p>이번 편은 계획의 편입니다. 자, 먼저 감으로 하나 골라 볼까요?</p>
+<p class="small" style="color:#fff;opacity:.85">이 페이지의 숫자는 실제 사례 카드를 빼고 모두 설명용 가상 수치입니다.</p>
+</div>
+<div class="card"><p class="stepno">먼저 예측</p><div id="pred"></div></div>
+</div></header>
+<nav class="top" aria-label="단계"><div class="wrap" id="navlinks"></div></nav>
+
+<section id="s1" data-nav="1 오차범위로 정하기"><div class="wrap">
+<p class="stepno">1단계 · 추정의 길: 오차범위로 정하기</p>
+<h2>원하는 그물 폭이 사람 수를 정한다</h2>
+<div class="grid2">
+<div class="txt"><p>먼저 익숙한 길부터 갑니다. 여론조사의 목적은 "지지율이 몇 %인가"를 재는 것, 곧 추정입니다. 그러면 사람 수는 <a href="09-confidence-interval.html">신뢰구간 편</a>의 그물을 얼마나 좁게 던지고 싶은지로 정해집니다.</p>
+<p>버튼으로 원하는 오차범위를 골라 보세요(95% 그물, 지지율이 50% 근처일 때). 폭을 절반으로 줄이려면 사람은 네 배가 필요합니다. <a href="08-normal-2.html">정규분포 ② 편</a>에서 본 "4배면 자 절반" 그대로죠.</p>
+<div class="say">추정이 목적이면 "얼마나 정확히 재고 싶은가"를 먼저 정합니다. 이 편의 나머지는 다른 목적, "효과가 있는지 판정하고 싶을 때"의 길입니다.</div></div>
+<div><div class="row" id="mgb"></div>
+<div class="card"><p class="small" style="margin:0">필요한 사람 수</p><p class="big" id="mgn"></p><div id="mgbars"></div></div></div>
+</div>
+</div></section>
+
+<section id="s2" class="alt" data-nav="2 시범 운영 100번"><div class="wrap">
+<p class="stepno">2단계 · 시범 운영을 100번 돌려 보면</p>
+<h2>효과가 진짜 있어도 놓친다</h2>
+<div class="txt"><p>이 가상 세계에서 독서 토론 수업은 진짜로 독해 점수를 <b>평균 5점</b> 올립니다. 학생들의 점수 흩어짐(표준편차)은 15점입니다. 한 반은 토론 수업, 한 반은 기존 수업을 듣게 하고, <a href="14-t-test.html">t검정</a>으로 5% 기준 판정을 합니다.</p>
+<p>반마다 몇 명씩 모을지 고른 뒤, 시범 운영을 100번 돌려 보세요. 칸 하나가 시범 운영 한 번입니다.</p></div>
+<div class="row"><span class="small">한 반에</span><button type="button" class="chip" data-n="20" aria-pressed="true">20명씩</button><button type="button" class="chip" data-n="50" aria-pressed="false">50명씩</button><button type="button" class="chip" data-n="150" aria-pressed="false">150명씩</button><button type="button" class="btn" id="run">100번 돌려 보기</button></div>
+<div class="grid2">
+<div class="fig"><svg id="grid" role="img" aria-label="시범 운영 100번의 판정 결과 격자"></svg><div class="legend"><span><i style="background:var(--ok);border-radius:2px"></i>효과를 잡음(가는 칸)</span><span><i style="background:transparent;border:3px solid var(--t);border-radius:2px"></i>놓침(굵은 테두리)</span></div></div>
+<div class="txt"><p id="gridtxt" class="say" style="margin-top:0">버튼을 눌러 돌려 보세요.</p>
+<p>2만 번씩 돌려 1,000번 기준으로 환산하면, 진짜 효과를 잡는 횟수는 20명씩일 때 약 180번, 50명씩일 때 약 380번, 150명씩일 때 약 820번입니다. 진짜 효과를 잡아내는 이 비율을 <a href="12-hypothesis-test-2.html">가설검정 ② 편</a>에서 <mark>검정력</mark>이라고 불렀습니다.</p>
+<p>20명씩으로는 효과가 분명히 있는데도 다섯 번 중 네 번을 "효과 없음"으로 끝냅니다. 그 시범 사업은 대개 "해 봤는데 별로더라"로 끝나겠죠.</p></div>
+</div>
+</div></section>
+
+<section id="s3" data-nav="3 두 산의 겹침"><div class="wrap">
+<p class="stepno">3단계 · 왜 놓칠까: 두 산의 겹침</p>
+<h2>우연의 산과 효과의 산</h2>
+<div class="grid2">
+<div class="txt"><p>두 반 평균 차이가 어떻게 흔들리는지 두 산으로 그려 봅니다. 회색 산은 <b>효과가 없는 세계</b>(차이 0점 중심), 남색 산은 <b>효과가 5점인 세계</b>입니다. 점선은 5% 판정선이에요. 회색 산의 꼬리가 선 밖으로 나간 몫이 거짓 경보(1,000번 중 50번)입니다.</p>
+<p>남색 산에서 선 밖(초록)이 효과를 잡는 몫, 선 안(남색 굵은 테두리)이 놓치는 몫입니다. 사람 수를 늘려 보세요. 차이의 흔들림(<a href="07-normal-1.html">자</a>)이 줄면서 두 산이 가늘어지고, 겹침이 줄어듭니다.</p>
+<div class="say">검정력이란 결국 "효과의 산이 판정선 밖에 얼마나 나와 있나"입니다. 산을 가늘게 하는 방법은 사람을 늘리는 것뿐입니다.</div></div>
+<div><div class="row" id="hnb"></div>
+<div class="fig"><svg id="hills" role="img" aria-label="효과 없는 세계와 효과 있는 세계의 평균 차이 분포"></svg><div class="legend"><span><i style="background:var(--grey)"></i>효과 없는 세계</span><span><i style="background:var(--ok)"></i>잡음</span><span><i style="background:transparent;border:3px solid var(--t)"></i>놓침</span><span>점선 = 5% 판정선</span></div></div>
+<div class="stats" id="hst"></div></div>
+</div>
+</div></section>
+
+<section id="s4" class="alt" data-nav="4 네 손잡이"><div class="wrap">
+<p class="stepno">4단계 · 네 손잡이</p>
+<h2>사람 수는 네 숫자로 정해진다</h2>
+<div class="grid2">
+<div class="txt"><p>필요한 사람 수를 정하는 손잡이는 넷입니다.</p>
+<p><b>기대 효과</b>가 작을수록, <b>흩어짐</b>이 클수록 두 산이 겹쳐서 사람이 많이 필요합니다. <b>판정 기준</b>을 5%에서 1%로 엄하게 하거나, <b>원하는 검정력</b>을 80%에서 90%로 높여도 사람이 늘어납니다.</p>
+<p>손잡이를 움직여 보세요. 기대 효과를 5점에서 2.5점으로 절반으로 줄이면, 한 반에 143명이던 것이 약 570명으로, 거의 네 배가 됩니다. 1단계의 오차범위와 같은 법칙입니다.</p>
+<p class="small">검정력 80%, 기준 5%는 연구에서 가장 흔히 쓰는 약속입니다. 꼭 그래야 하는 것은 아닙니다.</p></div>
+<div class="card">
+<label class="q" for="eff">기대 효과 <span id="effv" style="color:var(--t);font-size:22px"></span></label>
+<input type="range" id="eff" min="1" max="15" step="0.5" value="5" style="width:100%;height:44px;accent-color:var(--t)">
+<label class="q" for="sdv">흩어짐(표준편차) <span id="sdvv" style="color:var(--t);font-size:22px"></span></label>
+<input type="range" id="sdv" min="5" max="30" step="1" value="15" style="width:100%;height:44px;accent-color:var(--t)">
+<div class="row"><span class="small">판정 기준</span><button type="button" class="chip" data-a=".05" aria-pressed="true">5%</button><button type="button" class="chip" data-a=".01" aria-pressed="false">1%</button></div>
+<div class="row"><span class="small">원하는 검정력</span><button type="button" class="chip" data-p=".8" aria-pressed="true">80%</button><button type="button" class="chip" data-p=".9" aria-pressed="false">90%</button></div>
+<p class="small" style="margin:10px 0 0">한 반에 필요한 사람</p><p class="big" id="calc"></p><p class="small" id="calc2" style="color:var(--ink)"></p>
+</div>
+</div>
+</div></section>
+
+<section id="s5" data-nav="5 효과는 어디서"><div class="wrap">
+<p class="stepno">5단계 · 기대 효과는 어디서 오나</p>
+<h2>모르는 숫자를 넣어야 하는 계산</h2>
+<div class="txt"><p>4단계 계산기에는 이상한 점이 하나 있습니다. 효과가 있는지 알아보려는 실험인데, 효과의 크기를 미리 넣어야 하죠. 그래서 이 숫자를 어디서 가져오는지가 계획의 핵심입니다.</p></div>
+<div class="grid3" style="margin-top:12px">
+<div class="card"><h3>이 정도는 돼야 의미 있다</h3><p style="margin:0">"이 수업을 전 학교로 넓히려면 독해 점수가 적어도 5점은 올라야 비용 값을 한다"처럼, 놓치면 아쉬운 가장 작은 효과를 정책의 눈으로 정합니다. 가장 권할 만한 방법입니다.</p></div>
+<div class="card"><h3>앞선 연구</h3><p style="margin:0">비슷한 수업을 시험한 연구의 효과를 빌려 옵니다. 다만 발표된 효과는 부풀려져 있기 쉽습니다. 왜 그런지는 7단계 흔한 오해에서 봅니다.</p></div>
+<div class="card"><h3>흩어짐은 기존 자료에서</h3><p style="margin:0">작년 독해 시험 점수처럼 이미 있는 자료로 흩어짐을 잽니다. 모르겠으면 넉넉하게(크게) 잡는 편이 안전합니다.</p></div>
+</div>
+<div class="say">불확실한 숫자로 하는 계산이니, 사람 수는 "딱 143명"이 아니라 "150명 남짓은 있어야 한다"처럼 넉넉한 계획으로 읽습니다.</div>
+</div></section>
+
+<section id="s6" class="alt" data-nav="6 미리 정하는 이유"><div class="wrap">
+<p class="stepno">6단계 · 미리 정해 두는 이유</p>
+<h2>도중에 들여다보며 멈추면</h2>
+<div class="grid2">
+<div class="txt"><p>"일단 10명씩 모아 보고, 유의하면 멈추고, 아니면 10명씩 더 모으자." 그럴듯해 보이지만 이것은 판정을 여러 번 하는 것과 같습니다. <a href="12-hypothesis-test-2.html">가설검정 ② 편</a>의 다중비교처럼, 볼 때마다 우연히 선을 넘을 기회가 한 번씩 더 생깁니다.</p>
+<p>효과가 <b>전혀 없는</b> 세계에서 10명씩 늘려 가며 150명이 될 때까지 15번 들여다본다고 해 봅시다. 버튼을 누르면 한 번의 시범 운영이 어떻게 흘러가는지 보입니다. 선(5% 판정선)을 넘는 순간 멈추면 "효과 있음"이 됩니다.</p>
+<p>2만 번 돌려 1,000번 기준으로 환산하면, 처음부터 150명으로 정해 한 번만 판정할 때 약 50번이던 거짓 경보가 약 232번으로 늘어납니다.</p></div>
+<div><div class="row"><button type="button" class="btn" id="peek">효과 없는 세계에서 한 번 해 보기</button></div>
+<div class="fig"><svg id="pk" role="img" aria-label="사람을 늘려 가며 본 t값의 흐름"></svg></div>
+<p class="small" id="pktxt" style="color:var(--ink)"></p></div>
+</div>
+</div></section>
+
+<section id="s7" data-nav="7 흔한 오해"><div class="wrap">
+<p class="stepno">7단계 · 흔한 오해</p>
+<h2>사람 수에 대한 착각</h2>
+<div class="grid3" id="my"></div>
+</div></section>
+
+<section id="s8" class="alt" data-nav="8 정리"><div class="wrap">
+<p class="stepno">8단계 · 정리</p>
+<h2>몇 명을 조사해야 할까</h2>
+<div class="grid2">
+<div class="txt">
+<p><b>1. 목적부터 정합니다.</b> 얼마인지 재는 게 목적이면 원하는 오차범위로, 효과가 있는지 판정하는 게 목적이면 검정력으로 정합니다.</p>
+<p><b>2. 검정의 길은 네 손잡이.</b> 기대 효과, 흩어짐, 판정 기준, 원하는 검정력. 효과가 절반이면 사람은 네 배입니다.</p>
+<p><b>3. 시작 전에 정하고, 정한 만큼 모읍니다.</b> 도중에 들여다보며 멈추면 거짓 경보가 늘어납니다.</p>
+<div class="say">작은 연구는 진짜 효과를 자주 놓치고, 잡았을 때는 효과를 부풀려 보고합니다. 사람 수는 판정의 정직함을 정합니다.</div>
+</div>
+<div class="scroll"><table class="t stack"><thead><tr><th>목적</th><th>정할 것</th><th>예</th></tr></thead><tbody>
+<tr><td>추정 (얼마인가)</td><td>원하는 오차범위</td><td>±3%p → 약 1,068명</td></tr>
+<tr><td>검정 (있는가)</td><td>기대 효과, 흩어짐, 기준, 검정력</td><td>5점, 15점, 5%, 80% → 한 반 143명</td></tr>
+</tbody></table></div>
+</div>
+<div class="grid3" style="margin-top:26px">
+<div class="real link"><p class="tag">다른 편과 잇기 · <a href="12-hypothesis-test-2.html">가설검정 ② 편</a></p><h3>실력자를 몇 명이나 알아볼까</h3><p>가설검정 ② 편에서는 찍기 예측가 900명 사이에 실력자 100명을 섞고, 100번 예측으로 5% 기준 판정을 했습니다. 실력자 가운데 약 38명을 놓쳤죠. 그 편의 "횟수를 늘린다" 칩이 바로 이번 편의 사람 수 손잡이입니다. 판정 횟수를 미리 늘려 두면 놓치는 실력자가 줄어듭니다.</p></div>
+<div class="real"><p class="tag">실제 사례 카드</p><h3>경제학 연구의 검정력은 18%</h3><p>세 연구자가 경제학 실증 연구 159개 분야, 6,700여 편에서 나온 추정치 64,076개를 모아 검정력을 따져 봤습니다. 중앙값은 18% 이하였습니다. 진짜 효과가 있어도 다섯 번 중 네 번은 못 잡는 설계가 흔했다는 뜻입니다. 검정력이 충분한 결과와 견주면 보고된 효과의 80% 가까이가 부풀려져 있었고, 대개 두 배였습니다.</p><p class="small">출처: Ioannidis, J. P. A., Stanley, T. D. &amp; Doucouliagos, H. (2017). The Power of Bias in Economics Research. <i>Economic Journal</i>, 127(605), F236–F265.</p></div>
+<div class="real"><p class="tag">다음 편</p><h3>26. 컴퓨터로 섞어 보는 통계</h3><p>이 시리즈 내내 써 온 "이름표 섞기"는 사실 그 자체로 검정 방법입니다. 공식 대신 컴퓨터로 수천 번 섞고 다시 뽑는 순열 검정과 부트스트랩을 봅니다.</p><p><a href="26-permutation-bootstrap.html">26편 보러 가기 →</a></p></div>
+</div>
+</div></section>
+
+<section><div class="wrap">
+<details class="formula"><summary>수식으로 번역하면</summary>
+<div class="fxwrap">
+<p>1단계 오차범위 ±3%p의 사람 수입니다.</p>
+<p class="fx">n = <button type="button" class="sym" data-exp="1.96: 95% 그물의 폭, 자 1.96칸.">1.96</button>² × <button type="button" class="sym" data-exp="0.5 × 0.5: 지지율이 50%일 때 한 사람 응답의 흩어짐(분산). 50%일 때 가장 커서, 모를 때는 이 값을 씁니다.">0.5×0.5</button> ÷ <button type="button" class="sym" data-exp="E: 원하는 오차범위 0.03(3%p).">E</button>² = 3.84 × 0.25 ÷ 0.0009 ≈ 1,068명</p>
+<p>4단계 기본값(효과 5점, 흩어짐 15점, 기준 5%, 검정력 80%)의 한 반 사람 수입니다.</p>
+<p class="fx">n = 2 × (<button type="button" class="sym" data-exp="1.96: 5% 판정선, 자 1.96칸(양쪽).">1.96</button> + <button type="button" class="sym" data-exp="0.84: 효과의 산 가운데 80%가 판정선 밖에 나오도록 하는 거리, 자 0.84칸.">0.84</button>)² × (<button type="button" class="sym" data-exp="σ: 흩어짐 15점.">σ</button> ÷ <button type="button" class="sym" data-exp="δ: 기대 효과 5점.">δ</button>)² = 2 × 7.84 × 9 ≈ 141명</p>
+<p class="fx">사람이 적을수록 자가 흔들리는 몫(<a href="10-t-distribution.html">t분포</a>)까지 고치면 143명이 됩니다.</p>
+<p class="symout" aria-live="polite">기호를 누르면 본문의 어느 숫자인지 알려 드려요.</p>
+</div>
+</details>
+</div></section>
+<footer><div class="wrap"><p>이 페이지의 숫자는 실제 사례 카드를 빼고 모두 설명용 가상 수치입니다. 가상 세계에서 독서 토론 수업의 진짜 효과는 독해 점수 +5점, 학생 점수의 흩어짐은 15점으로 만들었습니다. 모의실험 숫자는 페이지와 같은 조건으로 2만 번 돌려 1,000번 기준으로 환산했습니다.</p><p>문과를 위한 확률·통계 · 25 · 몇 명을 조사해야 할까 — 표본 크기와 검정력</p></div></footer>
+
+
+
+<script>{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function gauss(r){let u=0;while(!u)u=r();const v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+function lgam(x){const c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,0.1208650973866179e-2,-0.5395239384953e-5];let y=x,t=x+5.5;t-=(x+0.5)*Math.log(t);let s=1.000000000190015;for(const k of c)s+=k/++y;return -t+Math.log(2.5066282746310005*s/x)}
+function betacf(a,b,x){const T=1e-30;let qab=a+b,qap=a+1,qam=a-1,c=1,d=1-qab*x/qap;if(Math.abs(d)<T)d=T;d=1/d;let h=d;for(let m=1;m<=300;m++){const m2=2*m;let aa=m*(b-m)*x/((qam+m2)*(a+m2));d=1+aa*d;if(Math.abs(d)<T)d=T;c=1+aa/c;if(Math.abs(c)<T)c=T;d=1/d;h*=d*c;aa=-(a+m)*(qab+m)*x/((a+m2)*(qap+m2));d=1+aa*d;if(Math.abs(d)<T)d=T;c=1+aa/c;if(Math.abs(c)<T)c=T;d=1/d;const del=d*c;h*=del;if(Math.abs(del-1)<3e-13)break}return h}
+function ibeta(x,a,b){if(x<=0)return 0;if(x>=1)return 1;const bt=Math.exp(lgam(a+b)-lgam(a)-lgam(b)+a*Math.log(x)+b*Math.log(1-x));return x<(a+1)/(a+b+2)?bt*betacf(a,b,x)/a:1-bt*betacf(b,a,1-x)/b}
+const tp2=(t,df)=>ibeta(df/(df+t*t),df/2,.5);
+function gammq(a,x){if(x<=0)return 1;if(x<a+1){let ap=a,s=1/a,d=s;for(let n=0;n<1000;n++){ap++;d*=x/ap;s+=d;if(Math.abs(d)<Math.abs(s)*1e-15)break}return Math.max(0,1-s*Math.exp(-x+a*Math.log(x)-lgam(a)))}let b=x+1-a,c=1e300,d=1/b,h=d;for(let i=1;i<1000;i++){const an=-i*(i-a);b+=2;d=an*d+b;if(Math.abs(d)<1e-300)d=1e-300;c=b+an/c;if(Math.abs(c)<1e-300)c=1e-300;d=1/d;const del=d*c;h*=del;if(Math.abs(del-1)<1e-15)break}return Math.exp(-x+a*Math.log(x)-lgam(a))*h}
+const chi2p=(x,k)=>gammq(k/2,x/2);
+const fp=(F,d1,d2)=>ibeta(d2/(d2+d1*F),d2/2,d1/2);
+const mean=a=>a.reduce((s,v)=>s+v,0)/a.length;
+const vari=a=>{const m=mean(a);return a.reduce((s,v)=>s+(v-m)**2,0)/(a.length-1)};
+function ttest(a,b){const n1=a.length,n2=b.length,sp=((n1-1)*vari(a)+(n2-1)*vari(b))/(n1+n2-2),t=(mean(b)-mean(a))/Math.sqrt(sp*(1/n1+1/n2));return{t,p:tp2(t,n1+n2-2)}}
+function ranks(v){const idx=v.map((x,i)=>[x,i]).sort((p,q)=>p[0]-q[0]),r=new Array(v.length);for(let i=0;i<idx.length;){let j=i;while(j+1<idx.length&&idx[j+1][0]===idx[i][0])j++;const rr=(i+j)/2+1;for(let k=i;k<=j;k++)r[idx[k][1]]=rr;i=j+1}return r}
+function mwU(a,b){const r=ranks(a.concat(b)),n1=a.length;let R=0;for(let i=0;i<n1;i++)R+=r[i];const U1=R-n1*(n1+1)/2;return{R,U:Math.min(U1,n1*b.length-U1)}}
+const _mw={};
+function mwP(U,n1,n2){const key=n1+','+n2;if(!_mw[key]){const T=[];for(let n=0;n<=n1;n++){T[n]=[];for(let m=0;m<=n2;m++){if(!n||!m){T[n][m]=[1];continue}const A=T[n-1][m],B=T[n][m-1],len=n*m+1,c=new Array(len);for(let u=0;u<len;u++)c[u]=(u-m>=0&&u-m<A.length?A[u-m]:0)+(u<B.length?B[u]:0);T[n][m]=c}}_mw[key]=T[n1][n2]}const d=_mw[key],tot=d.reduce((s,v)=>s+v,0);let cum=0;for(let u=0;u<=Math.floor(U+1e-9);u++)cum+=d[u];return Math.min(1,2*cum/tot)}
+const lf=n=>n<2?0:lgam(n+1);
+function fisher(a,b,c,d){const r1=a+b,r2=c+d,c1=a+c,n=r1+r2,lp=x=>lf(r1)+lf(r2)+lf(c1)+lf(n-c1)-lf(n)-lf(x)-lf(r1-x)-lf(c1-x)-lf(r2-c1+x),p0=lp(a);let s=0;for(let x=Math.max(0,c1-r2);x<=Math.min(r1,c1);x++){const q=lp(x);if(q<=p0+1e-7)s+=Math.exp(q)}return Math.min(1,s)}
+function chi22(a,b,c,d){const n=a+b+c+d,r=[a+b,c+d],k=[a+c,b+d],o=[[a,b],[c,d]],E=[];let x=0;for(let i=0;i<2;i++)for(let j=0;j<2;j++){const e=r[i]*k[j]/n;E.push(e);x+=(o[i][j]-e)**2/e}return{x,p:chi2p(x,1),E}}
+function pearson(x,y){const mx=mean(x),my=mean(y);let sxy=0,sx=0,sy=0;for(let i=0;i<x.length;i++){sxy+=(x[i]-mx)*(y[i]-my);sx+=(x[i]-mx)**2;sy+=(y[i]-my)**2}return sxy/Math.sqrt(sx*sy)}
+const spearman=(x,y)=>pearson(ranks(x),ranks(y));
+function per1000(p){const n=p*1000;return n<0.5?'1번 미만':'약 '+Math.round(n).toLocaleString('ko-KR')+'번'}
+const fmt=(v,d=2)=>Number(v).toFixed(d);
+function sw(el){return Math.max(280,el.clientWidth||320)}
+function watch(el,fn){const ro=new ResizeObserver(()=>fn());ro.observe(el);return ro}
+
+/* 확인 문제 */
+function quiz(el,d,onAnswer){
+  el.innerHTML=(d.q?`<p class="q">${d.q}</p>`:'')+`<div class="opts">${d.opts.map((o,i)=>`<button type="button" data-i="${i}">${o}</button>`).join('')}</div><div class="exp" hidden></div>`;
+  const bs=$$('button',el),ex=$('.exp',el);
+  bs.forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.i,ok=i===d.ans;
+    bs.forEach((x,j)=>{x.disabled=true;if(j===d.ans)x.classList.add('ok');});
+    if(!ok)b.classList.add('no');
+    bs[d.ans].insertAdjacentText('afterbegin','✓ ');if(!ok)b.insertAdjacentText('afterbegin','✗ ');
+    ex.hidden=false;ex.innerHTML=`<span class="verdict ${ok?'ok':'no'}">${ok?'맞았어요.':'아쉬워요. 정답은 ✓ 표시한 것.'}</span> ${d.exp}`;
+    onAnswer&&onAnswer(ok)}));
+}
+/* 케이스 카드 묶음 */
+function cases(el,list,opts,scoreEl){
+  let done=0,right=0;
+  el.innerHTML=list.map((c,i)=>`<div class="card"><p class="small" style="margin:0 0 4px">케이스 ${i+1}</p><div class="cq"></div></div>`).join('');
+  const upd=()=>{if(scoreEl)scoreEl.innerHTML=`고른 케이스 <b>${done}</b> / ${list.length} · 처음 고른 답으로 맞힌 케이스 <span class="score">${right}</span>`};
+  $$('.cq',el).forEach((q,i)=>quiz(q,{q:list[i].q,opts:list[i].opts||opts,ans:(list[i].opts||opts).indexOf(list[i].a),exp:list[i].exp},ok=>{done++;if(ok)right++;upd()}));
+  upd();
+}
+/* 흔한 오해 */
+function myths(el,list){
+  el.innerHTML=list.map(m=>`<div class="card myth"><p class="small" style="margin:0 0 4px">맞는 말일까요?</p><p class="claim">“${m.claim}”</p><div class="row"><button type="button" class="btn2" data-v="1">맞다</button><button type="button" class="btn2" data-v="0">아니다</button></div><div class="exp" hidden></div></div>`).join('');
+  $$('.myth',el).forEach((c,i)=>{$$('button',c).forEach(b=>b.addEventListener('click',()=>{$$('button',c).forEach(x=>x.setAttribute('aria-pressed',x===b));const ex=$('.exp',c);ex.hidden=false;const ok=b.dataset.v==='0';ex.innerHTML=`<span class="verdict ${ok?'ok':'no'}">${ok?'맞아요, 틀린 말이에요.':'아니에요, 틀린 말이에요.'}</span> ${list[i].exp}`;list[i].after&&list[i].after(c)}))});
+}
+/* 갈림길 */
+function tree(el,N,start){
+  let path=[];
+  const draw=id=>{const n=N[id];
+    let h=`<div class="path">${path.map(p=>`<span>${p}</span>`).join('')}</div>`;
+    if(n.leaf){h+=`<div class="leaf"><p class="small" style="margin:0">도착</p><div class="nm">${n.name}</div>${n.pair?`<p style="margin:8px 0 0"><span class="pairtag">짝꿍</span>${n.pair}</p>`:''}${n.note?`<p class="small" style="margin:8px 0 0;color:var(--ink)">${n.note}</p>`:''}${n.link?`<p style="margin:8px 0 0;font-size:15px">${n.link}</p>`:''}</div>`}
+    else h+=`<p class="q" style="font-size:19px">${n.q}</p>${n.hint?`<p class="small" style="margin:0 0 6px">${n.hint}</p>`:''}<div class="opts">${n.opts.map((o,i)=>`<button type="button" data-i="${i}">${o[0]}</button>`).join('')}</div>`;
+    h+=`<div class="row">${path.length?'<button type="button" class="btn2" data-back>한 칸 뒤로</button><button type="button" class="btn2" data-reset>처음부터</button>':''}</div>`;
+    el.innerHTML=h;
+    $$('.opts button',el).forEach(b=>b.addEventListener('click',()=>{const o=n.opts[+b.dataset.i];hist.push(id);path.push(o[0].replace(/<[^>]+>/g,''));draw(o[1])}));
+    const bk=$('[data-back]',el);bk&&bk.addEventListener('click',()=>{path.pop();draw(hist.pop())});
+    const rs=$('[data-reset]',el);rs&&rs.addEventListener('click',()=>{path=[];hist=[];draw(start)});
+  };
+  let hist=[];draw(start);
+}
+/* 수식 기호 */
+$$('.sym').forEach(b=>b.addEventListener('click',()=>{const o=b.closest('.fxwrap').querySelector('.symout');o.textContent=b.dataset.exp;$$('.sym',b.closest('.fxwrap')).forEach(x=>x.setAttribute('aria-pressed',x===b))}));
+/* 단계 내비 */
+{const nav=$('#navlinks');if(nav)nav.innerHTML=$$('section[data-nav]').map(s=>`<a href="#${s.id}">${s.dataset.nav}</a>`).join('')}
+/* 좁은 표 라벨 */
+$$('table.stack').forEach(t=>{const hs=$$('thead th',t).map(h=>h.textContent);$$('tbody tr',t).forEach(r=>$$('td',r).forEach((c,i)=>c.dataset.l=hs[i]||''))});
+
+
+function ncdf(z){const t=1/(1+.2316419*Math.abs(z)),d=.3989423*Math.exp(-z*z/2),p=d*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return z>0?1-p:p}
+function tinv(a,df){let lo=0,hi=50;for(let i=0;i<80;i++){const m=(lo+hi)/2;if(tp2(m,df)>a)lo=m;else hi=m}return(lo+hi)/2}
+function pow(n,d,a=.05){const df=2*n-2,tc=tinv(a,df),m=d*Math.sqrt(n/2);return 1-ncdf(tc-m)+ncdf(-tc-m)}
+function needN(d,a,pw){let n=2;while(pow(n,d,a)<pw&&n<200000)n+=n<500?1:Math.ceil(n/400);return n}
+const r1000=p=>'약 '+(Math.round(p*100)*10).toLocaleString('ko-KR')+'번';
+
+quiz($('#pred'),{q:'독서 토론 수업이 독해 점수를 평균 5점 올린다고 합시다(학생 점수의 흩어짐은 15점). 토론 반과 기존 반을 비교해서 이 효과를 1,000번 중 800번은 잡아내려면, 한 반에 몇 명이 필요할까요?',opts:['20명씩','50명씩','150명씩','500명씩'],ans:2,exp:'정확히는 약 143명씩, 두 반 합쳐 286명입니다. 대부분 20~50명쯤을 떠올리는데, 흩어짐에 비해 효과가 작으면 사람이 생각보다 훨씬 많이 필요합니다. 2단계에서 20명씩이면 어떻게 되는지 직접 봅니다.'});
+
+const MG=[[5,385],[3,1068],[2,2401],[1,9604]];let mg=1;
+$('#mgb').innerHTML=MG.map((m,i)=>`<button type="button" class="chip" data-m="${i}" aria-pressed="${i===1}">±${m[0]}%p</button>`).join('');
+$$('#mgb .chip').forEach(b=>b.addEventListener('click',()=>{mg=+b.dataset.m;$$('#mgb .chip').forEach(x=>x.setAttribute('aria-pressed',x===b));drawMg()}));
+function drawMg(){$('#mgn').textContent=MG[mg][1].toLocaleString('ko-KR')+'명';$('#mgbars').innerHTML=MG.map((m,i)=>`<div style="display:flex;align-items:center;gap:8px;margin:6px 0"><span style="width:62px;font-size:15px;font-weight:${i===mg?900:500}">±${m[0]}%p</span><div style="flex:1;background:var(--line);border-radius:6px;height:22px"><div style="width:${Math.max(1.5,m[1]/9604*100)}%;height:22px;border-radius:6px;background:${i===mg?'var(--t)':'var(--grey)'}"></div></div><span style="width:64px;font-size:15px;text-align:right">${m[1].toLocaleString('ko-KR')}</span></div>`).join('')}
+drawMg();
+
+let gn=20,gres=null,gseed=1;
+$$('[data-n]').forEach(b=>b.addEventListener('click',()=>{gn=+b.dataset.n;$$('[data-n]').forEach(x=>x.setAttribute('aria-pressed',x===b));gres=null;drawGrid()}));
+$('#run').addEventListener('click',()=>{const r=rng(gn*1000+gseed++);gres=[];for(let k=0;k<100;k++){const a=[],b=[];for(let i=0;i<gn;i++){a.push(60+15*gauss(r));b.push(65+15*gauss(r))}const t=ttest(a,b);gres.push(t.p<.05&&t.t>0)}drawGrid()});
+function drawGrid(){const s=$('#grid'),W=sw(s),c=(W-8)/10,H=c*10+8;let h='';
+ for(let i=0;i<100;i++){const x=4+(i%10)*c,y=4+Math.floor(i/10)*c,v=gres?gres[i]:null;h+=v===null?`<rect x="${x+3}" y="${y+3}" width="${c-6}" height="${c-6}" rx="4" fill="var(--line)" opacity=".5"/>`:v?`<rect x="${x+3}" y="${y+3}" width="${c-6}" height="${c-6}" rx="4" fill="var(--ok)"/>`:`<rect x="${x+4.5}" y="${y+4.5}" width="${c-9}" height="${c-9}" rx="4" fill="none" stroke="var(--t)" stroke-width="3"/>`}
+ s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.innerHTML=h;
+ const k=gres?gres.filter(Boolean).length:null;$('#gridtxt').innerHTML=gres?`한 반 ${gn}명씩, 100번 중 <b style="font-size:24px;color:var(--t)">${k}번</b> 효과를 잡았고 ${100-k}번 놓쳤습니다. 효과는 매번 진짜로 5점 있었습니다.`:`한 반 ${gn}명씩으로 정했습니다. 버튼을 눌러 돌려 보세요.`}
+watch($('#grid'),drawGrid);
+
+const HN=[20,50,100,150,300];let hn=20;
+$('#hnb').innerHTML='<span class="small">한 반에</span>'+HN.map(n=>`<button type="button" class="chip" data-h="${n}" aria-pressed="${n===20}">${n}명</button>`).join('');
+$$('#hnb .chip').forEach(b=>b.addEventListener('click',()=>{hn=+b.dataset.h;$$('#hnb .chip').forEach(x=>x.setAttribute('aria-pressed',x===b));drawHills()}));
+function drawHills(){const s=$('#hills'),W=sw(s),H=250,L=10,R=W-10,B=200,T=20,se=15*Math.sqrt(2/hn),tc=tinv(.05,2*hn-2)*se,x0=-12,x1=17,X=v=>L+(v-x0)/(x1-x0)*(R-L),pk=1/(se*Math.sqrt(2*Math.PI)),pkm=1/(15*Math.sqrt(2/300)*Math.sqrt(2*Math.PI)),Y=v=>B-v/pkm*(B-T)*.95,f=(v,m)=>Math.exp(-((v-m)**2)/(2*se*se))*pk;
+ const path=(m,a,b)=>{let d=`M${X(a)} ${B}`;for(let v=a;v<=b+1e-9;v+=(b-a)/120)d+=` L${X(v)} ${Y(f(v,m))}`;return d+` L${X(b)} ${B}Z`};
+ let h=`<line x1="${L}" x2="${R}" y1="${B}" y2="${B}" stroke="var(--line)" stroke-width="2"/>`;
+ h+=`<path d="${path(0,x0,x1)}" fill="var(--grey)" opacity=".45"/>`;
+ h+=`<path d="${path(5,Math.max(x0,-tc),Math.min(x1,tc))}" fill="color-mix(in srgb,var(--t) 15%,transparent)" stroke="var(--t)" stroke-width="3"/>`;
+ h+=`<path d="${path(5,Math.min(tc,x1),x1)}" fill="var(--ok)" opacity=".85"/>`;
+ [tc,-tc].forEach(v=>{if(v>x0&&v<x1)h+=`<line x1="${X(v)}" x2="${X(v)}" y1="${T}" y2="${B}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="5 4"/>`});
+ for(let v=-10;v<=15;v+=5)h+=`<text x="${X(v)}" y="${B+20}" font-size="14" text-anchor="middle" fill="var(--sub)">${v>0?'+':''}${v}점</text>`;
+ h+=`<text x="${L}" y="${H-6}" font-size="14" fill="var(--sub)">두 반 평균 차이</text>`;
+ s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.innerHTML=h;
+ $('#hst').innerHTML=`<div class="stat"><span>효과를 잡는 횟수</span><b style="color:var(--t)">${r1000({20:.177,50:.379,100:.650,150:.821,300:.983}[hn])}</b><span>1,000번 중 · 한 반 ${hn}명</span></div><div class="stat"><span>거짓 경보</span><b>약 50번</b><span>1,000번 중 · 사람 수와 무관</span></div>`}
+watch($('#hills'),drawHills);
+
+let A=.05,PW=.8;
+$$('[data-a]').forEach(b=>b.addEventListener('click',()=>{A=+b.dataset.a;$$('[data-a]').forEach(x=>x.setAttribute('aria-pressed',x===b));calc()}));
+$$('[data-p]').forEach(b=>b.addEventListener('click',()=>{PW=+b.dataset.p;$$('[data-p]').forEach(x=>x.setAttribute('aria-pressed',x===b));calc()}));
+['eff','sdv'].forEach(id=>$('#'+id).addEventListener('input',calc));
+function calc(){const e=+$('#eff').value,sd=+$('#sdv').value,n=needN(e/sd,A,PW);$('#effv').textContent=e+'점';$('#sdvv').textContent=sd+'점';$('#calc').textContent=n.toLocaleString('ko-KR')+'명';$('#calc2').textContent=`두 반 합쳐 ${(2*n).toLocaleString('ko-KR')}명 · 효과가 흩어짐의 ${(e/sd).toFixed(2)}배`}
+calc();
+
+let pseed=1;
+$('#peek').addEventListener('click',()=>{pseed++;drawPk(true)});
+function drawPk(go){const s=$('#pk'),W=sw(s),H=240,L=40,R=W-12,T=14,B=200,X=n=>L+(n-10)/(150-10)*(R-L),Y=v=>(T+B)/2-v/4*((B-T)/2);
+ let h=`<rect x="${L}" y="${Y(1.97)}" width="${R-L}" height="${Y(-1.97)-Y(1.97)}" fill="var(--grey)" opacity=".2"/>`;[1.97,-1.97].forEach(v=>h+=`<line x1="${L}" x2="${R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="5 4"/>`);
+ h+=`<line x1="${L}" x2="${R}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(1.97)+5}" font-size="14" text-anchor="end" fill="var(--sub)">선</text><text x="${L-6}" y="${Y(-1.97)+5}" font-size="14" text-anchor="end" fill="var(--sub)">선</text>`;
+ [10,50,100,150].forEach(n=>h+=`<text x="${X(n)}" y="${B+20}" font-size="14" text-anchor="middle" fill="var(--sub)">${n}명</text>`);
+ let txt='버튼을 눌러 보세요. 효과가 전혀 없는 세계에서 10명씩 늘려 가며 15번 들여다봅니다.';
+ if(go){const r=rng(pseed*31),a=[],b=[];for(let i=0;i<150;i++){a.push(60+15*gauss(r));b.push(60+15*gauss(r))}const pts=[];let stop=null;for(let n=10;n<=150;n+=10){const t=ttest(a.slice(0,n),b.slice(0,n));pts.push([n,Math.max(-3.9,Math.min(3.9,t.t))]);if(stop===null&&t.p<.05)stop=[n,t.t]}
+  h+=`<polyline points="${pts.map(p=>X(p[0])+','+Y(p[1])).join(' ')}" fill="none" stroke="var(--t)" stroke-width="3"/>`+pts.map(p=>`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="4" fill="var(--t)"/>`).join('');
+  if(stop){h+=`<circle cx="${X(stop[0])}" cy="${Y(Math.max(-3.9,Math.min(3.9,stop[1])))}" r="10" fill="none" stroke="var(--t2)" stroke-width="4"/>`;txt=`한 반 ${stop[0]}명일 때 선을 넘었습니다. 여기서 멈추면 효과가 없는데도 "효과 있음"이 됩니다(거짓 경보).`}else txt='이번에는 150명까지 한 번도 선을 넘지 않았습니다. 여러 번 눌러 보세요. 생각보다 자주 넘습니다.'}
+ s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.innerHTML=h;$('#pktxt').textContent=txt}
+watch($('#pk'),()=>drawPk(false));
+
+myths($('#my'),[
+ {claim:'인구가 5,000만 명인 나라는 5만 명인 도시보다 훨씬 많이 조사해야 같은 오차범위를 얻는다.',exp:'오차범위를 정하는 것은 조사한 사람 수이지 전체 인구가 아닙니다. 1,000명을 조사하면 인구 5만 명 도시에서 ±3.07%p, 5,000만 명 나라에서 ±3.10%p로 거의 같습니다. 국 한 솥의 간을 볼 때, 잘 저었다면 솥 크기와 상관없이 한 숟가락이면 되는 것과 같습니다. 1단계 표가 인구와 상관없이 그대로 쓰이는 이유입니다.'},
+ {claim:'작은 연구라도 유의하게 나왔다면, 그 연구가 보고한 효과 크기는 믿을 만하다.',exp:'2단계의 20명씩 시범 운영을 떠올려 보세요. 5% 선을 넘으려면 우연히 크게 튄 경우여야 합니다. 2만 번 돌려 보면 유의하게 나온 경우(1,000번 중 약 176번)의 평균 효과는 약 11.8점으로, 진짜 효과 5점의 두 배가 넘습니다. 가장 작게 나온 것도 5.9점이었습니다. 150명씩이면 약 5.6점으로 진짜에 가깝습니다. 작은 연구의 "유의한 효과"는 부풀려지기 쉽습니다.'},
+ {claim:'10만 명씩 비교해서 유의하게 나왔으니, 중요한 효과임이 틀림없다.',exp:'사람이 아주 많으면 3단계의 두 산이 바늘처럼 가늘어져서, 아주 작은 차이도 선을 넘습니다. 한 반 10만 명씩이면 진짜 차이가 0.3점(흩어짐 15점의 50분의 1)뿐이어도 1,000번 중 약 994번 유의하게 나옵니다. "유의하다"는 우연이 아니라는 뜻이지, 크다는 뜻이 아닙니다. 차이가 얼마나 큰지는 따로 봐야 합니다(<a href="14-t-test.html">t검정 편</a>의 효과 크기).'}]);
+
+}</script>
+</body></html>

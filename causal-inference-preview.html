@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>예고편 · 원인을 말하려면 — 인과추론으로 가는 다리</title>
+<meta name="claude:search" content="문과를 위한 확률·통계 시리즈의 예고편. 상관에서 인과로 넘어가는 다리 페이지로, 한 사람의 두 세계(반사실), 스스로 고른 비교와 제비뽑기 비교 모의실험, 실험할 수 없을 때 쓰는 도구 미리보기(통제, 원인 그림, 이중차분, 회귀 불연속, 도구변수)를 담은 인터랙티브 학습 페이지.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121419);--ink:light-dark(#171a22,#eef0f5);--sub:light-dark(#5b6273,#a5acbc);--line:light-dark(#dfe2ea,#2c313e);--card:light-dark(#ffffff,#1a1d25);--hl:#ffd54a;--ok:light-dark(#2a8a57,#4cc27e);--t:light-dark(#d9661f,#ff9a52);--t2:#2f6fd8;--band:light-dark(#d9661f,#9a4512);--tint:light-dark(color-mix(in srgb,#d9661f 6%,#ffffff),color-mix(in srgb,#ff9a52 8%,#121419));--on:light-dark(#ffffff,#171a22);--grey:light-dark(#b9bfcc,#4a5161)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.7 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.wrap{max-width:1120px;margin:0 auto;padding:0 18px}
+p,li{max-width:64em}.txt p{max-width:38em}
+h1,h2,h3{font-weight:900;line-height:1.2;margin:0 0 .5em}
+h1{font-size:clamp(34px,5.4vw,54px)}h2{font-size:clamp(27px,4.6vw,40px)}h3{font-size:21px;line-height:1.35}
+a{color:var(--t);text-underline-offset:3px}
+small,.small{font-size:14px;color:var(--sub)}
+mark{background:linear-gradient(transparent 60%,var(--hl) 60%);color:inherit;padding:0 1px}
+:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+section{padding:60px 0}section.alt{background:var(--tint)}
+.stepno{color:var(--t);font-size:15px;font-weight:700;margin:0 0 6px}
+.band{background:var(--band);color:#fff;padding:34px 0 44px}
+.band a{color:#fff}
+.hero{display:grid;gap:26px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.hero{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);align-items:start}}
+.series{font-size:15px;font-weight:700;opacity:.92;margin:0 0 12px}
+.prev{font-size:15px;background:rgba(255,255,255,.14);border-radius:12px;padding:8px 12px;margin:0 0 16px}
+.band .lead{font-size:18px}
+.band .card{color:var(--ink)}
+nav.top{border-bottom:2px solid var(--line);background:var(--bg);z-index:20}
+@media(min-width:900px){nav.top{position:sticky;top:0}}
+nav.top .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:8px;padding-bottom:8px}
+nav.top a{flex:none;font-size:15px;font-weight:500;color:var(--sub);text-decoration:none;padding:9px 12px;border-radius:10px;min-height:44px;display:flex;align-items:center}
+nav.top a:hover{color:var(--ink);background:var(--tint)}
+.card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:20px}
+.grid2{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:820px){.grid2{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.grid3{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:760px){.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1040px){.grid3{grid-template-columns:repeat(3,minmax(0,1fr))}}
+button{font:inherit;color:inherit;cursor:pointer}
+.btn,.btn2,.chip{min-height:44px;border-radius:12px;padding:8px 16px;font-size:16px;font-weight:700;border:2px solid var(--ink)}
+.btn{background:var(--ink);color:var(--bg)}
+.btn2,.chip{background:transparent}
+.chip{border-color:var(--line);font-weight:500}
+.chip[aria-pressed=true],.btn2[aria-pressed=true]{background:var(--t);border-color:var(--t);color:var(--on)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.big{font-size:clamp(46px,7vw,56px);font-weight:900;color:var(--t);line-height:1.05}
+.say{border-left:5px solid var(--t);padding:6px 0 6px 16px;margin:18px 0;font-weight:500}
+.opts{display:grid;gap:8px;margin:12px 0}
+.opts button{text-align:left;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--card);padding:10px 14px;font-size:16px;line-height:1.5}
+.opts button.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card))}
+.opts button.no{border-color:var(--t);border-width:3px;background:color-mix(in srgb,var(--t) 10%,var(--card))}
+.opts button:disabled{cursor:default;color:inherit}
+.verdict{font-weight:900}.verdict.ok{color:var(--ok)}.verdict.no{color:var(--t)}
+.exp{margin-top:8px;font-size:16px}
+.q{font-weight:700;margin:0 0 4px}
+svg{display:block;width:100%;height:auto;overflow:visible}
+svg text{font-family:"Noto Sans KR",sans-serif;fill:var(--ink)}
+svg .halo{paint-order:stroke;stroke:var(--card);stroke-width:5px;stroke-linejoin:round}
+.fig{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:14px}
+.stats{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-top:12px}
+.stat{border:2px solid var(--line);border-radius:16px;padding:12px 14px;background:var(--card)}
+.stat b{display:block;font-size:26px;font-weight:900;line-height:1.2}
+.stat span{font-size:14px;color:var(--sub)}
+.tree .path{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.tree .path span{font-size:14px;border:2px solid var(--line);border-radius:999px;padding:4px 10px;color:var(--sub)}
+.leaf{border:3px solid var(--t);border-radius:18px;padding:16px;margin-top:6px}
+.leaf .nm{font-size:24px;font-weight:900;color:var(--t);line-height:1.3}
+.pairtag{display:inline-block;font-size:14px;font-weight:700;border-radius:8px;padding:2px 8px;background:var(--t2);color:#171a22;margin-right:6px}
+.myth .claim{font-weight:700;font-size:18px}
+table.t{border-collapse:collapse;width:100%;font-size:16px}
+table.t th,table.t td{border-bottom:2px solid var(--line);padding:10px 8px;text-align:left;vertical-align:top}
+table.t th{font-size:14px;color:var(--sub)}
+.scroll{overflow-x:auto}
+details.formula{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:6px 20px}
+details.formula summary{font-weight:900;font-size:21px;min-height:44px;display:flex;align-items:center;cursor:pointer}
+.fx{font-size:19px;margin:14px 0 6px;line-height:2}
+.sym{min-height:44px;min-width:44px;border-radius:10px;border:2px solid var(--t);background:transparent;color:var(--t);font-weight:900;font-size:18px;padding:2px 10px;margin:2px}
+.symout{font-size:16px;color:var(--sub);min-height:1.7em}
+.real{border:2px solid var(--line);border-radius:20px;padding:20px;background:var(--card)}
+.real .tag,.link .tag{font-size:14px;font-weight:700;color:var(--t);margin:0 0 6px}
+footer{border-top:2px solid var(--line);padding:30px 0 50px;color:var(--sub);font-size:14px}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:14px;color:var(--sub);margin-top:8px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:4px}
+.score{font-weight:900;color:var(--t)}
+@media(max-width:600px){table.t{font-size:15px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:2px solid var(--line)}table.t.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;font-size:14px;color:var(--sub)}}
+</style></head><body>
+<header class="band"><div class="wrap hero">
+<div>
+<p class="series">문과를 위한 확률·통계 · 예고편 · 다음 시리즈 「문과를 위한 인과추론」</p>
+<h1>예고편 · 원인을 말하려면 — 인과추론으로 가는 다리</h1>
+<p class="lead">「스마트폰 오래 쓰는 대학생, 학점 낮다」. <a href="19-correlation-regression-1.html">상관·회귀 ① 편</a>의 가상 기사였죠. 그 편은 "상관은 원인이 아니다"에서 멈췄습니다. 그럼 학생에게 <mark style="color:#171a22">"스마트폰을 줄이면 학점이 오른다"고 말해도 되려면</mark> 무엇이 필요할까요?</p>
+<p>이 질문을 다루는 분야가 인과추론이고, 다음 시리즈의 주제입니다. 이번 예고편에서는 그 첫 장면만 미리 봅니다. 자, 먼저 하나 예측해 볼까요?</p>
+<p class="small" style="color:#fff;opacity:.85">이 페이지의 숫자는 모두 설명용 가상 수치입니다.</p>
+</div>
+<div class="card"><p class="stepno">먼저 예측</p><div id="pred"></div></div>
+</div></header>
+<nav class="top" aria-label="단계"><div class="wrap" id="navlinks"></div></nav>
+
+<section id="s1" data-nav="1 상관에서 멈춘 곳"><div class="wrap">
+<p class="stepno">1단계 · 상관에서 멈춘 곳</p>
+<h2>"관련 있다"와 "때문이다"는 다른 말</h2>
+<div class="grid2">
+<div class="txt"><p>1부의 도구들은 모두 "이 차이가 우연일까?"를 물었습니다. <a href="24-which-test-4.html">시리즈 지도 편</a>에서 말했듯 검정은 우연만 걸러 줍니다. 우연이 아니라고 판정해도, 그 차이가 <b>무엇 때문에</b> 생겼는지는 따로 따져야 합니다.</p>
+<p>뉴스 제목 두 개로 감을 잡아 볼까요? 같은 자료에서 나온 제목인데, 하나는 자료가 말해 주는 범위 안에 있고 하나는 넘어갑니다.</p></div>
+<div class="grid2" style="grid-template-columns:minmax(0,1fr)"><div class="card" id="h1"></div><div class="card" id="h2"></div></div>
+</div>
+</div></section>
+
+<section id="s2" class="alt" data-nav="2 한 사람, 두 세계"><div class="wrap">
+<p class="stepno">2단계 · 한 사람, 두 세계</p>
+<h2>원인이란 "다른 세계와의 차이"</h2>
+<div class="txt"><p>"스마트폰을 줄이면 학점이 오른다"는 말을 한 사람에 대해 풀면 이렇습니다. 같은 사람이 <b>스마트폰을 줄인 세계</b>와 <b>줄이지 않은 세계</b>에서 받을 학점의 차이. 이 차이가 그 사람에게 생긴 효과입니다.</p>
+<p>아래 여덟 명에게는 두 세계의 학점이 모두 적혀 있습니다. 버튼을 눌러 신의 눈과 현실을 번갈아 보세요.</p></div>
+<div class="row"><button type="button" class="chip" data-v="god" aria-pressed="true">신의 눈: 두 세계 모두</button><button type="button" class="chip" data-v="real" aria-pressed="false">현실: 한 세계만</button></div>
+<div class="grid3" id="pp" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))"></div>
+<div class="say" id="ppsay"></div>
+<div class="txt"><p>현실에서 한 사람은 한 세계만 삽니다. 줄인 사람의 "안 줄였다면"은 영영 볼 수 없죠. 이 보이지 않는 쪽을 <mark>반사실</mark>이라고 부릅니다. 인과추론은 보이지 않는 반사실을 어떻게든 그럴듯하게 채워 넣는 기술입니다. 한 사람의 효과는 못 보더라도, 여러 사람의 <b>평균 효과</b>는 잘만 비교하면 볼 수 있습니다.</p></div>
+</div></section>
+
+<section id="s3" data-nav="3 제비뽑기의 힘"><div class="wrap">
+<p class="stepno">3단계 · 제비뽑기의 힘</p>
+<h2>누가 줄일지를 누가 정했나</h2>
+<div class="grid2">
+<div class="txt"><p>대학생 1,000명의 가상 세계를 만들었습니다. 이 세계에서는 <b>수면</b>이 숨은 원인입니다. 잠을 잘 자는 학생일수록 스마트폰을 줄이는 쪽을 고르기 쉽고, 학점도 높습니다. 그리고 스마트폰을 줄이는 것 자체의 진짜 효과는 <b>학점 +0.10점</b>이 되도록 만들었습니다.</p>
+<p>버튼을 눌러 두 가지 방법으로 나눠 보세요. 학생이 <b>스스로 고르게</b> 하면 원래 잠을 잘 자던 학생들이 한쪽에 몰립니다. 그러면 학점 차이에 수면의 몫이 섞여 들어갑니다. <b>제비뽑기로</b> 나누면 수면이 양쪽에 고르게 퍼집니다.</p>
+<p>모의실험을 20만 명 규모로 돌려 보면, 스스로 고르게 했을 때의 차이는 약 0.47점으로 진짜 효과의 다섯 배 가까이 됩니다. 제비뽑기로 나누면 약 0.10점으로 진짜 효과와 거의 같습니다. 1,000명짜리 제비뽑기를 1,000번 되풀이해도 약 930번은 0.05~0.15점 사이에 들어옵니다.</p></div>
+<div><div class="row"><button type="button" class="chip" data-m="self" aria-pressed="true">스스로 고르게</button><button type="button" class="chip" data-m="rand" aria-pressed="false">제비뽑기로</button><button type="button" class="btn" id="again">1,000명 다시 뽑기</button></div>
+<div class="fig"><svg id="rc" role="img" aria-label="두 집단의 학점과 수면 비교 막대"></svg><div class="legend"><span><i style="background:var(--t)"></i>줄인 학생</span><span><i style="background:var(--t2);border-radius:2px"></i>안 줄인 학생</span></div></div>
+<div class="stats" id="rcs"></div></div>
+</div>
+</div></section>
+
+<section id="s4" class="alt" data-nav="4 실험할 수 없을 때"><div class="wrap">
+<p class="stepno">4단계 · 실험할 수 없을 때</p>
+<h2>제비뽑기 없이 원인에 다가가는 도구들</h2>
+<div class="txt"><p>제비뽑기는 가장 확실한 방법이지만, 늘 쓸 수는 없습니다. 최저임금을 지역마다 제비뽑기로 정할 수도, 누구를 대학에 보낼지 추첨할 수도 없죠. 다음 시리즈에서는 실험할 수 없을 때 쓰는 도구들을 하나씩 다룰 예정입니다. 아래 순서는 계획이고, 바뀔 수 있습니다.</p></div>
+<div class="grid3" id="tools" style="margin-top:14px"></div>
+<div class="real" style="margin-top:22px"><p class="tag">실제 사례 카드</p><h3>자연이 해 준 실험에 노벨상</h3><p>2021년 노벨 경제학상은 이 분야에 돌아갔습니다. 데이비드 카드는 최저임금·이민·교육처럼 실험할 수 없는 문제를, 우연히 생긴 "자연 실험"으로 분석한 공로를 인정받았습니다. 조슈아 앵그리스트와 귀도 임번스는 그런 자연 실험에서 원인과 결과를 어떻게 읽어 내야 하는지 방법을 세운 공로로 상을 함께 받았습니다.</p><p class="small">출처: The Royal Swedish Academy of Sciences (2021). The Sveriges Riksbank Prize in Economic Sciences in Memory of Alfred Nobel 2021, 보도자료. NobelPrize.org</p></div>
+</div></section>
+
+<section id="s5" data-nav="5 흔한 오해"><div class="wrap">
+<p class="stepno">5단계 · 흔한 오해</p>
+<h2>원인을 말할 때 자주 하는 착각</h2>
+<div class="grid2" id="my"></div>
+</div></section>
+
+<section id="s6" class="alt" data-nav="6 정리"><div class="wrap">
+<p class="stepno">6단계 · 정리</p>
+<h2>원인을 말하려면</h2>
+<div class="grid2">
+<div class="txt">
+<p><b>1. 원인은 두 세계의 차이입니다.</b> 같은 사람이 했을 때와 안 했을 때. 한쪽은 늘 보이지 않습니다(반사실).</p>
+<p><b>2. 비교 집단이 반사실을 대신합니다.</b> 그러려면 두 집단이 "그 일만 빼고" 닮아야 합니다.</p>
+<p><b>3. 제비뽑기가 그 닮음을 만들어 줍니다.</b> 숨은 원인까지 양쪽에 고르게 나눠 주니까요. 제비뽑기를 할 수 없을 때 쓰는 도구가 다음 시리즈의 주제입니다.</p>
+</div>
+<div class="real"><p class="tag">다음 시리즈</p><h3>문과를 위한 인과추론</h3><p>이 예고편의 질문에서 출발해, 통제·원인 그림·이중차분·회귀 불연속·도구변수를 같은 방식(예측 → 직접 해 보기 → 설명)으로 다룹니다. 1부에서 익힌 자, 이름표 섞기, 그물, "1,000번 중 몇 번"을 그대로 들고 갑니다.</p><p><a href="24-which-test-4.html">1부를 한눈에: 24. 시리즈 지도 →</a></p></div>
+</div>
+</div></section>
+
+<section><div class="wrap">
+<details class="formula"><summary>수식으로 번역하면</summary>
+<div class="fxwrap">
+<p>2단계의 한 사람 효과와 평균 효과입니다.</p>
+<p class="fx">한 사람의 효과 = <button type="button" class="sym" data-exp="Y(1): 스마트폰을 줄인 세계의 학점.">Y(1)</button> − <button type="button" class="sym" data-exp="Y(0): 줄이지 않은 세계의 학점. 줄인 사람에게는 이 값이 반사실이라 보이지 않습니다.">Y(0)</button></p>
+<p class="fx">평균 효과 = (0.2 + 0 + 0.3 − 0.1 + 0.1 + 0.1 + 0 + 0.2) ÷ 8 = 0.8 ÷ 8 = 0.10</p>
+<p>3단계에서 실제로 계산할 수 있는 것은 두 집단 평균의 차이입니다(20만 명 규모 모의실험).</p>
+<p class="fx">스스로 고르게: 3.49 − 3.01 ≈ 0.47 = 진짜 효과 0.10 + <button type="button" class="sym" data-exp="치우침: 두 집단이 원래부터 달랐던 몫. 이 세계에서는 수면 차이(평균 7.0시간 대 6.0시간)에서 옵니다.">치우침</button> 약 0.37</p>
+<p class="fx">제비뽑기로: 3.30 − 3.20 ≈ 0.10 = 진짜 효과 0.10 + 치우침 약 0</p>
+<p class="symout" aria-live="polite">기호를 누르면 본문의 어느 숫자인지 알려 드려요.</p>
+</div>
+</details>
+</div></section>
+<footer><div class="wrap"><p>이 페이지의 숫자는 모두 설명용 가상 수치입니다. 가상 세계는 수면만이 스마트폰 줄이기 선택과 학점을 함께 움직이고, 스마트폰 줄이기의 진짜 효과가 학점 +0.10점이 되도록 만들었습니다. 실제 세계도 그렇다는 뜻은 아닙니다. 배우 지망생 세계는 연기력과 외모가 서로 아무 관련 없도록 만들었습니다.</p><p>문과를 위한 확률·통계 · 예고편 · 원인을 말하려면</p></div></footer>
+
+
+
+<script>{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function gauss(r){let u=0;while(!u)u=r();const v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+function lgam(x){const c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,0.1208650973866179e-2,-0.5395239384953e-5];let y=x,t=x+5.5;t-=(x+0.5)*Math.log(t);let s=1.000000000190015;for(const k of c)s+=k/++y;return -t+Math.log(2.5066282746310005*s/x)}
+function betacf(a,b,x){const T=1e-30;let qab=a+b,qap=a+1,qam=a-1,c=1,d=1-qab*x/qap;if(Math.abs(d)<T)d=T;d=1/d;let h=d;for(let m=1;m<=300;m++){const m2=2*m;let aa=m*(b-m)*x/((qam+m2)*(a+m2));d=1+aa*d;if(Math.abs(d)<T)d=T;c=1+aa/c;if(Math.abs(c)<T)c=T;d=1/d;h*=d*c;aa=-(a+m)*(qab+m)*x/((a+m2)*(qap+m2));d=1+aa*d;if(Math.abs(d)<T)d=T;c=1+aa/c;if(Math.abs(c)<T)c=T;d=1/d;const del=d*c;h*=del;if(Math.abs(del-1)<3e-13)break}return h}
+function ibeta(x,a,b){if(x<=0)return 0;if(x>=1)return 1;const bt=Math.exp(lgam(a+b)-lgam(a)-lgam(b)+a*Math.log(x)+b*Math.log(1-x));return x<(a+1)/(a+b+2)?bt*betacf(a,b,x)/a:1-bt*betacf(b,a,1-x)/b}
+const tp2=(t,df)=>ibeta(df/(df+t*t),df/2,.5);
+function gammq(a,x){if(x<=0)return 1;if(x<a+1){let ap=a,s=1/a,d=s;for(let n=0;n<1000;n++){ap++;d*=x/ap;s+=d;if(Math.abs(d)<Math.abs(s)*1e-15)break}return Math.max(0,1-s*Math.exp(-x+a*Math.log(x)-lgam(a)))}let b=x+1-a,c=1e300,d=1/b,h=d;for(let i=1;i<1000;i++){const an=-i*(i-a);b+=2;d=an*d+b;if(Math.abs(d)<1e-300)d=1e-300;c=b+an/c;if(Math.abs(c)<1e-300)c=1e-300;d=1/d;const del=d*c;h*=del;if(Math.abs(del-1)<1e-15)break}return Math.exp(-x+a*Math.log(x)-lgam(a))*h}
+const chi2p=(x,k)=>gammq(k/2,x/2);
+const fp=(F,d1,d2)=>ibeta(d2/(d2+d1*F),d2/2,d1/2);
+const mean=a=>a.reduce((s,v)=>s+v,0)/a.length;
+const vari=a=>{const m=mean(a);return a.reduce((s,v)=>s+(v-m)**2,0)/(a.length-1)};
+function ttest(a,b){const n1=a.length,n2=b.length,sp=((n1-1)*vari(a)+(n2-1)*vari(b))/(n1+n2-2),t=(mean(b)-mean(a))/Math.sqrt(sp*(1/n1+1/n2));return{t,p:tp2(t,n1+n2-2)}}
+function ranks(v){const idx=v.map((x,i)=>[x,i]).sort((p,q)=>p[0]-q[0]),r=new Array(v.length);for(let i=0;i<idx.length;){let j=i;while(j+1<idx.length&&idx[j+1][0]===idx[i][0])j++;const rr=(i+j)/2+1;for(let k=i;k<=j;k++)r[idx[k][1]]=rr;i=j+1}return r}
+function mwU(a,b){const r=ranks(a.concat(b)),n1=a.length;let R=0;for(let i=0;i<n1;i++)R+=r[i];const U1=R-n1*(n1+1)/2;return{R,U:Math.min(U1,n1*b.length-U1)}}
+const _mw={};
+function mwP(U,n1,n2){const key=n1+','+n2;if(!_mw[key]){const T=[];for(let n=0;n<=n1;n++){T[n]=[];for(let m=0;m<=n2;m++){if(!n||!m){T[n][m]=[1];continue}const A=T[n-1][m],B=T[n][m-1],len=n*m+1,c=new Array(len);for(let u=0;u<len;u++)c[u]=(u-m>=0&&u-m<A.length?A[u-m]:0)+(u<B.length?B[u]:0);T[n][m]=c}}_mw[key]=T[n1][n2]}const d=_mw[key],tot=d.reduce((s,v)=>s+v,0);let cum=0;for(let u=0;u<=Math.floor(U+1e-9);u++)cum+=d[u];return Math.min(1,2*cum/tot)}
+const lf=n=>n<2?0:lgam(n+1);
+function fisher(a,b,c,d){const r1=a+b,r2=c+d,c1=a+c,n=r1+r2,lp=x=>lf(r1)+lf(r2)+lf(c1)+lf(n-c1)-lf(n)-lf(x)-lf(r1-x)-lf(c1-x)-lf(r2-c1+x),p0=lp(a);let s=0;for(let x=Math.max(0,c1-r2);x<=Math.min(r1,c1);x++){const q=lp(x);if(q<=p0+1e-7)s+=Math.exp(q)}return Math.min(1,s)}
+function chi22(a,b,c,d){const n=a+b+c+d,r=[a+b,c+d],k=[a+c,b+d],o=[[a,b],[c,d]],E=[];let x=0;for(let i=0;i<2;i++)for(let j=0;j<2;j++){const e=r[i]*k[j]/n;E.push(e);x+=(o[i][j]-e)**2/e}return{x,p:chi2p(x,1),E}}
+function pearson(x,y){const mx=mean(x),my=mean(y);let sxy=0,sx=0,sy=0;for(let i=0;i<x.length;i++){sxy+=(x[i]-mx)*(y[i]-my);sx+=(x[i]-mx)**2;sy+=(y[i]-my)**2}return sxy/Math.sqrt(sx*sy)}
+const spearman=(x,y)=>pearson(ranks(x),ranks(y));
+function per1000(p){const n=p*1000;return n<0.5?'1번 미만':'약 '+Math.round(n).toLocaleString('ko-KR')+'번'}
+const fmt=(v,d=2)=>Number(v).toFixed(d);
+function sw(el){return Math.max(280,el.clientWidth||320)}
+function watch(el,fn){const ro=new ResizeObserver(()=>fn());ro.observe(el);return ro}
+
+/* 확인 문제 */
+function quiz(el,d,onAnswer){
+  el.innerHTML=(d.q?`<p class="q">${d.q}</p>`:'')+`<div class="opts">${d.opts.map((o,i)=>`<button type="button" data-i="${i}">${o}</button>`).join('')}</div><div class="exp" hidden></div>`;
+  const bs=$$('button',el),ex=$('.exp',el);
+  bs.forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.i,ok=i===d.ans;
+    bs.forEach((x,j)=>{x.disabled=true;if(j===d.ans)x.classList.add('ok');});
+    if(!ok)b.classList.add('no');
+    bs[d.ans].insertAdjacentText('afterbegin','✓ ');if(!ok)b.insertAdjacentText('afterbegin','✗ ');
+    ex.hidden=false;ex.innerHTML=`<span class="verdict ${ok?'ok':'no'}">${ok?'맞았어요.':'아쉬워요. 정답은 ✓ 표시한 것.'}</span> ${d.exp}`;
+    onAnswer&&onAnswer(ok)}));
+}
+/* 케이스 카드 묶음 */
+function cases(el,list,opts,scoreEl){
+  let done=0,right=0;
+  el.innerHTML=list.map((c,i)=>`<div class="card"><p class="small" style="margin:0 0 4px">케이스 ${i+1}</p><div class="cq"></div></div>`).join('');
+  const upd=()=>{if(scoreEl)scoreEl.innerHTML=`고른 케이스 <b>${done}</b> / ${list.length} · 처음 고른 답으로 맞힌 케이스 <span class="score">${right}</span>`};
+  $$('.cq',el).forEach((q,i)=>quiz(q,{q:list[i].q,opts:list[i].opts||opts,ans:(list[i].opts||opts).indexOf(list[i].a),exp:list[i].exp},ok=>{done++;if(ok)right++;upd()}));
+  upd();
+}
+/* 흔한 오해 */
+function myths(el,list){
+  el.innerHTML=list.map(m=>`<div class="card myth"><p class="small" style="margin:0 0 4px">맞는 말일까요?</p><p class="claim">“${m.claim}”</p><div class="row"><button type="button" class="btn2" data-v="1">맞다</button><button type="button" class="btn2" data-v="0">아니다</button></div><div class="exp" hidden></div></div>`).join('');
+  $$('.myth',el).forEach((c,i)=>{$$('button',c).forEach(b=>b.addEventListener('click',()=>{$$('button',c).forEach(x=>x.setAttribute('aria-pressed',x===b));const ex=$('.exp',c);ex.hidden=false;const ok=b.dataset.v==='0';ex.innerHTML=`<span class="verdict ${ok?'ok':'no'}">${ok?'맞아요, 틀린 말이에요.':'아니에요, 틀린 말이에요.'}</span> ${list[i].exp}`;list[i].after&&list[i].after(c)}))});
+}
+/* 갈림길 */
+function tree(el,N,start){
+  let path=[];
+  const draw=id=>{const n=N[id];
+    let h=`<div class="path">${path.map(p=>`<span>${p}</span>`).join('')}</div>`;
+    if(n.leaf){h+=`<div class="leaf"><p class="small" style="margin:0">도착</p><div class="nm">${n.name}</div>${n.pair?`<p style="margin:8px 0 0"><span class="pairtag">짝꿍</span>${n.pair}</p>`:''}${n.note?`<p class="small" style="margin:8px 0 0;color:var(--ink)">${n.note}</p>`:''}${n.link?`<p style="margin:8px 0 0;font-size:15px">${n.link}</p>`:''}</div>`}
+    else h+=`<p class="q" style="font-size:19px">${n.q}</p>${n.hint?`<p class="small" style="margin:0 0 6px">${n.hint}</p>`:''}<div class="opts">${n.opts.map((o,i)=>`<button type="button" data-i="${i}">${o[0]}</button>`).join('')}</div>`;
+    h+=`<div class="row">${path.length?'<button type="button" class="btn2" data-back>한 칸 뒤로</button><button type="button" class="btn2" data-reset>처음부터</button>':''}</div>`;
+    el.innerHTML=h;
+    $$('.opts button',el).forEach(b=>b.addEventListener('click',()=>{const o=n.opts[+b.dataset.i];hist.push(id);path.push(o[0].replace(/<[^>]+>/g,''));draw(o[1])}));
+    const bk=$('[data-back]',el);bk&&bk.addEventListener('click',()=>{path.pop();draw(hist.pop())});
+    const rs=$('[data-reset]',el);rs&&rs.addEventListener('click',()=>{path=[];hist=[];draw(start)});
+  };
+  let hist=[];draw(start);
+}
+/* 수식 기호 */
+$$('.sym').forEach(b=>b.addEventListener('click',()=>{const o=b.closest('.fxwrap').querySelector('.symout');o.textContent=b.dataset.exp;$$('.sym',b.closest('.fxwrap')).forEach(x=>x.setAttribute('aria-pressed',x===b))}));
+/* 단계 내비 */
+{const nav=$('#navlinks');if(nav)nav.innerHTML=$$('section[data-nav]').map(s=>`<a href="#${s.id}">${s.dataset.nav}</a>`).join('')}
+/* 좁은 표 라벨 */
+$$('table.stack').forEach(t=>{const hs=$$('thead th',t).map(h=>h.textContent);$$('tbody tr',t).forEach(r=>$$('td',r).forEach((c,i)=>c.dataset.l=hs[i]||''))});
+
+
+quiz($('#pred'),{q:'대학생 1,000명 중 스스로 스마트폰을 줄인 학생들의 학점이 안 줄인 학생들보다 0.47점 높았습니다. "스마트폰을 줄이면 학점이 0.47점 오른다"고 말해도 될까요?',opts:['그렇다. 1,000명이나 비교했으니까','아니다. 스스로 줄인 학생들은 원래부터 다른 학생들이었을 수 있다','아니다. 효과는 틀림없이 0이다'],ans:1,exp:'이 가상 세계의 진짜 효과는 +0.10점입니다. 나머지 0.37점은 "누가 줄이기를 골랐나"에서 왔습니다. 사람 수를 늘려도 이 몫은 줄지 않습니다. 3단계에서 직접 봅니다.'});
+
+quiz($('#h1'),{q:'제목 A: 「스마트폰 사용 시간 긴 대학생, 학점 낮은 편」',opts:['자료가 말해 주는 범위 안이다','자료를 넘어선 주장이다'],ans:0,exp:'함께 움직인다는 관찰(상관)만 말합니다.'});
+quiz($('#h2'),{q:'제목 B: 「스마트폰 줄이면 학점 오른다」',opts:['자료가 말해 주는 범위 안이다','자료를 넘어선 주장이다'],ans:1,exp:'"줄이면"은 바꿨을 때 생길 일, 곧 원인에 대한 주장입니다. 관찰 자료만으로는 수면 같은 숨은 원인을 걸러 낼 수 없습니다(<a href="19-correlation-regression-1.html">상관·회귀 ① 편</a>).'});
+
+const PP=[['가윤',3.1,3.3,1],['나래',3.8,3.8,0],['다온',2.7,3.0,1],['라희',3.5,3.4,0],['마루',3.0,3.1,0],['바다',4.0,4.1,1],['사랑',2.9,2.9,1],['아린',3.4,3.6,0]];let pv='god';
+$$('[data-v]').forEach(b=>b.addEventListener('click',()=>{pv=b.dataset.v;$$('[data-v]').forEach(x=>x.setAttribute('aria-pressed',x===b));drawPP()}));
+function drawPP(){const g=pv==='god';
+ $('#pp').innerHTML=PP.map(p=>{const d=Math.round((p[2]-p[1])*10)/10,s0=g||!p[3]?p[1].toFixed(1):'?',s1=g||p[3]?p[2].toFixed(1):'?';
+  return `<div class="card" style="padding:14px"><p style="margin:0;font-weight:900">${p[0]}</p><p class="small" style="margin:2px 0 6px">${g?'':(p[3]?'현실: 줄였다':'현실: 안 줄였다')}</p><p style="margin:0;font-size:15px">안 줄인 세계 <b style="font-size:20px;color:${s0==='?'?'var(--sub)':'var(--t2)'}">${s0}</b></p><p style="margin:0;font-size:15px">줄인 세계 <b style="font-size:20px;color:${s1==='?'?'var(--sub)':'var(--t)'}">${s1}</b></p><p style="margin:6px 0 0;font-size:15px">효과 <b>${g?(d>0?'+':'')+d.toFixed(1):'알 수 없음'}</b></p></div>`}).join('');
+ $('#ppsay').innerHTML=g?'신의 눈으로 보면 효과는 사람마다 다릅니다. 라희는 오히려 −0.1점이에요. 여덟 명의 평균 효과는 <b>+0.10점</b>입니다.':'현실에서는 사람마다 한 세계의 학점만 보입니다. "?" 자리가 반사실입니다. 이제 한 사람의 효과는 한 명도 계산할 수 없습니다.'}
+drawPP();
+
+let mode='self',seed=1;
+$$('[data-m]').forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.m;$$('[data-m]').forEach(x=>x.setAttribute('aria-pressed',x===b));drawRc()}));
+$('#again').addEventListener('click',()=>{seed++;drawRc()});
+function world(){const r=rng(seed*7919+(mode==='self'?1:2)),T=[],C=[];for(let i=0;i<1000;i++){const s=gauss(r),y0=Math.min(4.5,Math.max(0,3.2+.35*s+.25*gauss(r))),y1=Math.min(4.5,y0+.1),t=mode==='self'?r()<1/(1+Math.exp(-1.5*s)):r()<.5;(t?T:C).push({y:t?y1:y0,sl:6.5+s})}return{T,C}}
+function drawRc(){const {T,C}=world(),yT=mean(T.map(o=>o.y)),yC=mean(C.map(o=>o.y)),sT=mean(T.map(o=>o.sl)),sC=mean(C.map(o=>o.sl)),s=$('#rc'),W=sw(s),H=230,L=8,R=W-8,half=(R-L)/2;
+ const bars=(x0,label,a,b,lo,hi,unit,dec)=>{const w=half-24,bw=w/2-10,Y=v=>190-(v-lo)/(hi-lo)*140;return `<text x="${x0+w/2}" y="18" font-size="15" font-weight="700" text-anchor="middle">${label}</text>`+[[a,'var(--t)'],[b,'var(--t2)']].map((p,i)=>{const x=x0+i*(bw+20);return `<rect x="${x}" y="${Y(p[0])}" width="${bw}" height="${190-Y(p[0])}" rx="4" fill="${p[1]}" ${i?'':''}/><text class="halo" x="${x+bw/2}" y="${Y(p[0])-8}" font-size="15" font-weight="900" text-anchor="middle">${p[0].toFixed(dec)}${unit}</text>`}).join('')+`<line x1="${x0}" x2="${x0+w}" y1="190" y2="190" stroke="var(--line)" stroke-width="2"/><text x="${x0+w/2}" y="${H-10}" font-size="14" text-anchor="middle" fill="var(--sub)">${lo}${unit}부터</text>`};
+ s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.innerHTML=bars(L,'학점 평균',yT,yC,2.5,3.7,'',2)+bars(L+half+12,'수면 평균',sT,sC,5.5,7.5,'시간',1);
+ const d=yT-yC;$('#rcs').innerHTML=`<div class="stat"><span>계산된 차이</span><b style="color:var(--t);font-size:40px">+${d.toFixed(2)}</b><span>줄인 학생 ${T.length}명 − 안 줄인 학생 ${C.length}명</span></div><div class="stat"><span>진짜 효과(이 세계에 심어 둔 값)</span><b style="font-size:40px">+0.10</b><span>${mode==='self'?'차이의 대부분이 수면에서 온 몫':'차이가 진짜 효과 근처'}</span></div>`}
+watch($('#rc'),drawRc);
+
+const TL=[['교란과 통제','"경력이 같은 사람끼리 비교하면" — 다중회귀로 조건을 맞추는 법과 그 한계'],['원인 그림','무엇을 통제해야 하고, 무엇을 통제하면 오히려 틀리나'],['이중차분','최저임금을 올린 지역과 안 올린 지역의 "변화"를 견주기'],['회귀 불연속','커트라인 바로 위와 바로 아래는 사실상 제비뽑기'],['도구변수와 자연 실험','우연처럼 정해진 것(추첨, 날씨, 생일)을 실마리로 쓰기']];
+$('#tools').innerHTML=TL.map((t,i)=>`<div class="card"><p class="small" style="margin:0;font-weight:700">계획 ${i+1}</p><h3 style="margin:4px 0 6px">${t[0]}</h3><p style="margin:0">${t[1]}</p></div>`).join('');
+
+myths($('#my'),[
+ {claim:'상관계수가 0.9쯤 될 만큼 아주 강하면, 원인이라고 봐도 된다.',exp:'숨은 원인이 강하면 상관도 얼마든지 강해집니다. <a href="19-correlation-regression-1.html">상관·회귀 ① 편</a>의 실제 사례 카드에서, 나라별 초콜릿 소비량과 노벨상 수상자 수의 상관은 0.791이었습니다. 상관의 크기는 "얼마나 함께 움직이나"이지 "왜"가 아닙니다.'},
+ {claim:'조건을 더 많이 맞춰서(통제해서) 비교할수록 원인에 가까워진다.',exp:'맞추면 안 되는 조건도 있습니다. 배우 지망생 1,000명의 연기력과 외모가 서로 아무 관련 없는 가상 세계를 만들고(상관 약 0), 둘의 합이 상위 10%인 사람만 데뷔시켜 봅니다. 데뷔한 배우들만 놓고 보면 상관이 약 −0.71로 나옵니다(4,000번 되풀이한 평균). "잘생긴 배우는 연기를 못한다"는 엉뚱한 결론이 "데뷔한 사람"이라는 조건에서 생긴 것이죠. 무엇을 맞추고 무엇을 맞추면 안 되는지가 다음 시리즈의 "원인 그림" 편 주제입니다.'}]);
+
+}</script>
+</body></html>
